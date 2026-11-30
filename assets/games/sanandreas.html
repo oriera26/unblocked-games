@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Grand Theft Auto: San Andreas</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0b0b0d;
+      color: #f5f5f7;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      box-sizing: border-box;
+    }
+    .box { max-width: 34rem; }
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      margin: 0 0 1rem;
+      letter-spacing: 0.02em;
+    }
+    p { color: #b9b9c3; line-height: 1.55; margin: 0 0 1.5rem; }
+    .count {
+      display: inline-flex;
+      gap: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      font-weight: 600;
+    }
+    .cell {
+      background: #17171c;
+      border: 1px solid #2a2a33;
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.9rem;
+      min-width: 4.2rem;
+    }
+    .cell small {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #8b8b96;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 0.2rem;
+    }
+    .when { margin-top: 1rem; color: #8b8b96; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Grand Theft Auto: San Andreas</h1>
+    <p>
+      Aquest joc encara no està disponible perquè ocupa massa espai per
+      servir-se des d'aquesta web. S'està preparant una còpia jugable.
+    </p>
+    <div class="count" id="count" aria-live="polite">
+      <span class="cell"><span id="d">00</span><small>dies</small></span>
+      <span class="cell"><span id="h">00</span><small>hores</small></span>
+      <span class="cell"><span id="m">00</span><small>min</small></span>
+      <span class="cell"><span id="s">00</span><small>seg</small></span>
+    </div>
+    <p class="when">Data prevista: 10/12/2026</p>
+  </div>
+  <script>
+    (function () {
+      // 10/12/2026 = 10 de desembre de 2026, a les 00:00 (hora local).
+      var target = new Date(2026, 11, 10, 0, 0, 0).getTime();
+      var d = document.getElementById('d');
+      var h = document.getElementById('h');
+      var m = document.getElementById('m');
+      var s = document.getElementById('s');
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function tick() {
+        var left = Math.max(0, target - Date.now());
+        var days = Math.floor(left / 86400000);
+        var hours = Math.floor(left / 3600000) % 24;
+        var mins = Math.floor(left / 60000) % 60;
+        var secs = Math.floor(left / 1000) % 60;
+        d.textContent = pad(days);
+        h.textContent = pad(hours);
+        m.textContent = pad(mins);
+        s.textContent = pad(secs);
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>

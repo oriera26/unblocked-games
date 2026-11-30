@@ -3,6 +3,45 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
+## Categoria GTA's: GTA III i Vice City com a còpies pròpies (dades a catbox)
+
+S'afegeix la categoria **GTA's** (icona Rockstar pròpia) i es netegen les
+entrades GTA disperses. El catàleg queda amb: Grand Theft Auto, GTA III,
+GTA: Vice City, GTA: San Andreas (pàgina informativa amb compte enrere) i
+GTA V.
+
+- `assets/games/_mirror/loader.js` — carregador compartit: baixa les parts
+  `.tar.gz` de `files.catbox.moe`, les descomprimeix (gzip + tar en
+  streaming) i les instal·la a l'OPFS; després intercepta `fetch` i
+  `XMLHttpRequest` perquè el motor llegeixi les dades del navegador. Un cop
+  instal·lat, el joc no fa cap petició externa.
+- `assets/games/gta3/` i `assets/games/vicecity/` — còpies del motor
+  (petites) amb la CSP, el carregador i les rutes absolutes reescrites a
+  relatives. A Vice City també es treu la redirecció a quenq.com del
+  `index.html` i del motor, i la font de Google es serveix local.
+- Les dades grosses (GTA 3: 111 MiB; Vice City: ~339 MiB amb els efectes de
+  so) es parteixen en `*.tar.gz` de menys de 200 MB (`tools/quenq-mirror`,
+  no versionat) per pujar-les a catbox. Fins que no es pujin, els
+  `parts.json` estan buits i el carregador ho avisa.
+- `assets/games/sanandreas.html` — San Andreas no es pot servir des d'aquesta
+  web: el seu codi només permet `san.quenq.com`/`localhost` i té un avís que
+  prohibeix tocar les comprovacions d'amfitrió; a més la seva CSP no permet
+  embeder-lo des del nostre domini. De moment queda una pàgina informativa amb
+  compte enrere fins al 10/12/2026.
+- Portades noves (`clgta3`, `clgtavicecity`, `clgtasanandreas`) amb variants
+  400×400, 140×140 i lqip.
+- `assets/js/config.js`, `assets/js/icons.js`, `assets/lang/*.json`,
+  `assets/js/gameList.js`, `assets/js/ui.js` — categoria, icona, traduccions,
+  entrades i àlies de cerca.
+
+### Verificació
+
+- Playwright (Chromium): GTA III i Vice City instal·len les parts a l'OPFS,
+  arrenquen (canvas 1280×720), tornen a obrir-se sense descarregar res, i amb
+  la xarxa tallada segueixen servint les dades; zero peticions externes i zero
+  errors de consola.
+- `npm run check` → **8/8 correctes**.
+
 ## Penalty Shooters 1, 2 i 3: còpies completes i offline
 
 El catàleg tenia només el 3, i era un wrapper que carregava el joc de

@@ -822,7 +822,11 @@ export function shownCount() {
  * `matches` els té en compte a més del nom.
  */
 const SEARCH_ALIASES = {
-    'clgta.html': ['gta', 'gta i', 'gta 1']
+    'clgta.html': ['gta', 'gta i', 'gta 1'],
+    'gta3/index.html': ['gta 3', 'gta iii', 'gta 3 re3'],
+    'vicecity/index.html': ['gta vice city', 'gta vc', 'vice city'],
+    'sanandreas.html': ['gta san andreas', 'gta sa', 'san andreas'],
+    'clgta5.html': ['gta 5', 'gta v']
 };
 
 function matches(game) {

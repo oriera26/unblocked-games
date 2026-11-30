@@ -84,6 +84,7 @@ export const CATEGORIES = [
     { id: 'puzle', label: 'Puzle', key: 'cat.puzle', icon: 'brain' },
     { id: 'esports', label: 'Esports', key: 'cat.esports', icon: 'trophy' },
     { id: 'retro', label: 'Retro', key: 'cat.retro', icon: 'joystick' },
+    { id: 'gta', label: "GTA's", key: 'cat.gta', icon: 'rockstar' },
     { id: 'offline', label: 'Offline', key: 'cat.offline', icon: 'download' },
     { id: 'ula', label: 'Ula', key: 'cat.ula', icon: 'volleyball' },
     { id: 'altres', label: 'Altres', key: 'cat.altres', icon: 'more-horizontal' }

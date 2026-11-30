@@ -22,6 +22,27 @@ function toPascalCase(kebab) {
 }
 
 /**
+ * Icones que no són de Lucide.
+ *
+ * Lucide és un paquet de traç (stroke), però hi ha marques que es dibuixen
+ * amb ompliment (fill) i que no tenen equivalent allà: el logotip de
+ * Rockstar, per exemple. Aquí es defineixen amb el mateix codi de
+ * retorn que Lucide (etiqueta + atributs), de manera que el dibuix és
+ * exactament el mateix.
+ *
+ * Amb `fill="currentColor"` la icona agafa el color del text on se posa, i
+ * així funciona amb el tema clar i el fosc.
+ */
+const CUSTOM_ICONS = {
+    rockstar: [
+        ['path', {
+            d: 'M5.971 6.816h3.241c1.469 0 2.741-.448 2.741-2.084c0-1.3-1.117-1.576-2.19-1.576H6.748zm12.834 8.753h5.168l-4.664 3.228l.755 5.087l-4.041-3.07L10.599 24l2.536-5.392s-2.95-3.075-2.947-3.075c-.198-.262-.265-.936-.265-1.226c0-.367.024-.739.049-1.134c.028-.451.058-.933.058-1.476c0-1.338-.59-2.038-2.036-2.038H5.283l-1.18 5.525H.026L3.269 0h7.672c2.852 0 5.027.702 5.027 3.936c0 2.276-1.12 3.894-3.592 4.233v.045c1.162.276 1.598 1.062 1.598 2.527c0 .585-.018 1.098-.034 1.581c-.015.428-.03.834-.03 1.243c0 .525.137 1.382.48 1.968h.567l3.028-5.06zm-1.233-2.948l-2.187 3.654h-3.457l2.103 2.189l-1.73 3.672l3.777-2.218l2.976 2.263l-.553-3.731l3.093-2.139h-3.43z'
+        }]
+    ]
+};
+
+
+/**
  * Els nodes d'una icona de Lucide són parelles `[etiqueta, atributs]`.
  * Retorna l'etiqueta d'aquest parell, o '' si no té la forma esperada.
  */
@@ -42,6 +63,7 @@ function nodesFor(name) {
 
 /** Existeix aquesta icona al paquet carregat? */
 export function hasIcon(name) {
+    if (CUSTOM_ICONS[name]) return true;
     return nodesFor(name) !== null;
 }
 
@@ -72,6 +94,37 @@ export function iconMarkup(name, opts = {}) {
     const key = `${name}|${size}|${className}|${fill}|${style}`;
     const hit = markupCache.get(key);
     if (hit !== undefined) return hit;
+
+    // Les icones pròpies són de traç ple: no porten `stroke`, sinó que
+    // s'omplen amb el color del text (o amb el que demani `opts.fill`).
+    const custom = CUSTOM_ICONS[name];
+    if (custom) {
+        let inner = '';
+        for (const node of custom) {
+            const tag = tagOf(node);
+            if (!tag) continue;
+
+            const attrs = node[1] ?? {};
+            let attrText = '';
+            for (const [key_, value] of Object.entries(attrs)) {
+                if (value === null || value === undefined || value === false) continue;
+                attrText += ` ${key_}="${escapeAttr(value)}"`;
+            }
+            inner += `<${tag}${attrText}/>`;
+        }
+
+        let attrs =
+            'xmlns="http://www.w3.org/2000/svg"' +
+            ` width="${size}" height="${size}" viewBox="0 0 24 24"` +
+            ` fill="${escapeAttr(fill || 'currentColor')}"` +
+            ' stroke="none"';
+        if (className) attrs += ` class="${escapeAttr(className)}"`;
+        if (style) attrs += ` style="${escapeAttr(style)}"`;
+
+        const svg = `<svg ${attrs}>${inner}</svg>`;
+        markupCache.set(key, svg);
+        return svg;
+    }
 
     const nodes = nodesFor(name);
     if (!nodes) return '';
