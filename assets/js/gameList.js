@@ -1196,7 +1196,7 @@ export const GAMES = [
    { name: "Grand Theft Auto III", url: "gta3/index.html", image: "assets/images/clgta3.webp", type: "gta" },
    { name: "Grand Theft Auto: Vice City", url: "vicecity/index.html", image: "assets/images/clgtavicecity.webp", type: "gta" },
    { name: "Grand Theft Auto: San Andreas", url: "sanandreas.html", image: "assets/images/clgtasanandreas.webp", type: "gta" },
-   { name: "Grand Theft Auto V", url: "clgta5.html", image: "", type: "gta" },
+   { name: "Grand Theft Auto V", url: "clgta5.html", image: "assets/images/clgta5.webp", type: "gta" },
    { name: "Gunblood", url: "clgunblood.html", image: "assets/images/clgunblood.webp", type: "accio" },
    { name: "Gun Knight", url: "clgunknight.html", image: "assets/images/clgunknight.webp", type: "accio" },
    { name: "Gun Mayhem", url: "clgunmayhem.html", image: "assets/images/clgunmayhem.webp", type: "accio" },
