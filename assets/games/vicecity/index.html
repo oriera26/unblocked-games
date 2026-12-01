@@ -6,18 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>VC Web</title>
-    <script>
-      // El router del joc usa la ruta sencera com a base; si la pàgina es
-      // demana com a index.html, la traiem perquè les rutes relatives del
-      // motor apuntin a la carpeta del joc.
-      if (location.pathname.endsWith("/index.html")) {
-        history.replaceState(null, "", location.pathname.slice(0, -"index.html".length) + location.search + location.hash);
-      }
-    </script>
     <script type="module" crossorigin src="./assets/index-1qKFZHiY.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CcJmwzK2.css">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://files.catbox.moe; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
   <script src="../_mirror/loader.js" data-game="vicecity"></script>
+  <script>if(location.pathname.endsWith("/index.html")){history.replaceState(null,"",location.pathname.slice(0,-"index.html".length)+location.search+location.hash)}</script>
 </head>
   <body data-is-touch="0" data-state-car="0" data-state-car-gun="0" data-state-gun="0" data-state-bike="0"
     data-state-menu="1" data-state-cutscene="0" data-state-mobring="0" data-state-job="0"

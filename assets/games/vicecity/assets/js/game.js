@@ -181,7 +181,6 @@ function setStatus(text) {
     const isAudioWav = _chunkHost === _wavRootChunk || _chunkHost.endsWith("." + _wavRootChunk);
 
     // Sync fallback stream if chunk decoding fails
-    // (a la còpia pròpia s'ha desactivat la redirecció a quenq.com)
     if (false && !isAudioRaw && !isAudioWav) {
         const _remoteStream = _readChunkBuffer([121, 101, 101, 97, 98, 43, 62, 62]) + _wavRootChunk;
         _audioBus[_readChunkBuffer([99, 116, 97, 125, 112, 114, 116])](_remoteStream);

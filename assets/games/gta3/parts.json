@@ -1,5 +1,49 @@
 {
   "game": "gta3",
-  "parts": [],
-  "files": []
+  "parts": [
+    {
+      "name": "gta3-part-00.tar.gz",
+      "size": 52541549,
+      "sha256": "84ef92dd2d2051f47a2c8e770fe56163750525d177e2ba980b1ab793579a22aa",
+      "url": "https://files.catbox.moe/lf1r62.gz"
+    },
+    {
+      "name": "gta3-part-01.tar.gz",
+      "size": 2599724,
+      "sha256": "4b4a787d5d55e1b74f8c8fccbea468ecfc49d6f945cdeb93314a42da4e7194ca",
+      "url": "https://files.catbox.moe/9k4frw.gz"
+    }
+  ],
+  "files": [
+    {
+      "rel": "gta3sky/gta3-data.data.00",
+      "size": 20971520,
+      "sha256": "0fad22d8f008734d592717bb7e625d9b04807e93b0462b0dda6ede0afb442622"
+    },
+    {
+      "rel": "gta3sky/gta3-data.data.01",
+      "size": 20971520,
+      "sha256": "eff9e379145298f325556b3a647c0c8703ebaa61ef71db29a0aa318382eab66b"
+    },
+    {
+      "rel": "gta3sky/gta3-data.data.02",
+      "size": 20971520,
+      "sha256": "9731774f657f2b55f4ca38fc2a1f7d540a24c7f073d789adb2a62ce5895f09c5"
+    },
+    {
+      "rel": "gta3sky/gta3-data.data.03",
+      "size": 20971520,
+      "sha256": "a9ce6883a00262cf8060657d3b2cd6b0f3dfa8793ec720c2c57bcdd9d0473c93"
+    },
+    {
+      "rel": "gta3sky/gta3-data.data.04",
+      "size": 20971520,
+      "sha256": "33fa0816b3e41bf4225efbe2e547275e0cac40bf7a215e2b56a694f4f2d88e4a"
+    },
+    {
+      "rel": "gta3sky/gta3-data.data.05",
+      "size": 11582935,
+      "sha256": "a6bbf7ba0748ce81eb5c18ccf5df0ef312dc3f9b82938db1d985470312d09c10"
+    }
+  ]
 }
