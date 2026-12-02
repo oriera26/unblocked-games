@@ -282,6 +282,22 @@ async function withVolumeTag(response, url) {
         headers.delete('content-length');
         headers.delete('content-encoding');
 
+        /* Aïllament entre orígens (cross-origin isolation).
+         *
+         * alguns jocs (GTA San Andreas, GTA Liberty City Stories) fan servir
+         * fils compartits (`SharedArrayBuffer`) i el navegador només els
+         * deixa executar en una pàgina "cross-origin isolated": una pàgina
+         * de dalt amb `Cross-Origin-Opener-Policy` i
+         * `Cross-Origin-Embedder-Policy`. GitHub Pages no permet posar
+         * capçaleres, però el service worker sí que pot: si la URL del joc
+         * porta `?coi=1`, la resposta s'hi serveix amb aquestes capçaleres
+         * i la pestanya nova on s'obre el joc queda aïllada. */
+        if (url.searchParams.has('coi')) {
+            headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+            headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+            headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+        }
+
         return new Response(patched, {
             status: response.status,
             statusText: response.statusText,

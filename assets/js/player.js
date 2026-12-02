@@ -140,6 +140,33 @@ function hideGate() {
 
 /* --- Obertura ----------------------------------------------------- */
 
+/**
+ * Els jocs que demanen aïllament (cross-origin isolation).
+ *
+ * GTA San Andreas i GTA Liberty City Stories fan servir fils compartits
+ * (`SharedArrayBuffer`) i el navegador només els deixa executar en una
+ * pàgina aïllada. Dins del modal del catàleg no hi ha manera (el
+ * requadre del joc seria una pàgina que no es pot aïllar), així que
+ * s'obren en una pestanya nova: el service worker hi posa les capçaleres
+ * (`?coi=1`) i el joc hi funciona.
+ *
+ * @param {object} game
+ * @returns {boolean} si el joc s'ha d'obrir en una pestanya nova
+ */
+function needsIsolation(game) {
+    return Boolean(game && game.coi === true);
+}
+
+/** Obre el joc aïllat en una pestanya nova. */
+function openIsolated(game) {
+    const src = gameSrc(game);
+    const url = `${src}${src.includes('?') ? '&' : '?'}coi=1`;
+    const win = window.open(url, '_blank', 'noopener');
+    // Si el navegador bloqueja la pestanya nova, es deixa el joc en la
+    // pestanya actual: la pàgina detecta que no és aïllada i avisa.
+    if (!win) window.location.href = url;
+}
+
 export function launch(game) {
     cancelTimers();
     hideLoader();
@@ -149,6 +176,13 @@ export function launch(game) {
     // joc ja es pot obrir. Així no es baixen 50 MB per accident.
     if (isOfflineGame(game) && !isOfflineReady(game)) {
         downloadGame(game);
+        return;
+    }
+
+    // Els jocs aïllats no caben dins del modal: s'obren en una pestanya
+    // nova, que és l'únic lloc on el navegador els deixa fer fils.
+    if (needsIsolation(game)) {
+        openIsolated(game);
         return;
     }
 
@@ -193,6 +227,13 @@ function openGame(game) {
     const iframe = document.getElementById('gameIframe');
     const modal = document.getElementById('gameModal');
     if (!iframe || !modal) return;
+
+    // Un joc aïllat no pot jugar dins del modal (ni quan l'usuari
+    // accepta l'avís de mòbil): s'obre en una pestanya nova.
+    if (needsIsolation(game)) {
+        openIsolated(game);
+        return;
+    }
 
     currentGame = game;
     sessionStart = Date.now();
@@ -295,7 +336,10 @@ function createGameIframe() {
     iframe.id = 'gameIframe';
     iframe.title = 'Joc';
     iframe.setAttribute('sandbox', GAME_SANDBOX);
-    iframe.allow = 'autoplay; fullscreen';
+    // Els mateixos permisos que el `iframe` del markup: el comandament i
+    // l'aïllament entre orígens no es poden deixar de costat quan el
+    // requadre es crea de zero després de tancar un joc.
+    iframe.allow = 'autoplay; fullscreen; gamepad; cross-origin-isolated';
     iframe.referrerPolicy = 'no-referrer';
     iframe.src = 'about:blank';
     return iframe;
