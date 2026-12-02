@@ -17,7 +17,7 @@
          pàgina abans d'obrir el popup, i sense ell el popup ni s'obre.
          Si el domini del projecte canviés, això i firebase-config.js
          haurien de canviar alhora: tools/check-firebase.mjs ho comprova. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ibb.co https://*.ibb.co; media-src 'self' blob:; font-src 'self'; frame-src 'self' https://unblocked-games-by-ula.firebaseapp.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://unblocked-games-by-ula.firebaseapp.com https://api.imgbb.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ibb.co https://*.ibb.co; media-src 'self' blob:; font-src 'self'; frame-src 'self' https://unblocked-games-by-ula.firebaseapp.com https://ported2browser.app https://gamea.azgame.io; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://unblocked-games-by-ula.firebaseapp.com https://api.imgbb.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>UnblockedGames by Ula</title>
     <!-- Amb `defer` a propòsit: són 436 KB i, bloquejant, aturaven
          l'anàlisi de tot l'HTML — la barra de navegació no apareixia
@@ -341,7 +341,7 @@
                  amb window.frameElement. Serveix per aturar accidents: que
                  un joc no navegui la finestra de dalt, no obri formularis
                  fora, no baixi fitxers ni obri popups sense control. -->
-            <iframe id="gameIframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-orientation-lock allow-modals allow-downloads allow-presentation" allow="autoplay; fullscreen" referrerpolicy="no-referrer" title="Joc"></iframe>
+            <iframe id="gameIframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-orientation-lock allow-modals allow-downloads allow-presentation" allow="autoplay; fullscreen; gamepad; cross-origin-isolated" referrerpolicy="no-referrer" title="Joc"></iframe>
             <div id="loaderOverlay" class="game-loader-overlay" style="display: none;">
                 <div class="spinner"></div>
             </div>

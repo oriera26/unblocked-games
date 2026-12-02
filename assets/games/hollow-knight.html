@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://ported2browser.app https://gamea.azgame.io; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
+  <title>Hollow Knight</title>
+  <!--
+    Hollow Knight · l'encuem des de ported2browser.app.
+
+    El joc (motor i dades) no es copia en aquest lloc: aquí només hi ha el
+    requadre que el mostra. Si el navegador el rebutja, el botó "Obrir el
+    joc" l'obre en una pestanya nova, on el joc és sempre accessible.
+  -->
+  <link rel="stylesheet" href="_embed/embed.css">
+</head>
+<body data-game="hollowknight">
+
+  <div class="ug-stage">
+    <iframe id="ug-frame" class="ug-frame" title="Hollow Knight"></iframe>
+  </div>
+
+  <div id="ug-loading" class="ug-loading">
+    <div class="ug-spinner"></div>
+    <div>Carregant el joc...</div>
+  </div>
+
+  <header id="ug-bar" class="ug-bar">
+    <div class="ug-title">
+      <span id="ug-title">Hollow Knight</span>
+      <small id="ug-note">Metroidvania</small>
+    </div>
+    <button id="ug-full" class="ug-btn" type="button" title="Pantalla completa">Pantalla completa</button>
+    <a id="ug-open" class="ug-btn is-primary" href="https://ported2browser.app/game/hollow-knight/" target="_blank" rel="noopener">Obrir el joc</a>
+    <button id="ug-help-btn" class="ug-btn" type="button" title="Ajuda">?</button>
+  </header>
+
+  <aside id="ug-help" class="ug-help" hidden>
+    <h2>Com es juga</h2>
+    <p>Aquest joc l'encuem des de <a href="https://ported2browser.app/game/hollow-knight/" target="_blank" rel="noopener">ported2browser.app</a>;
+      el motor i les dades no es copien en aquest lloc.</p>
+    <ul>
+      <li>Al requadre apareix un botó per començar la partida: fes-hi clic
+        i el joc s'engega dins del marc.</li>
+      <li>Si el requadre no carrega, prem <strong>Obrir el joc</strong>:
+        s'obre en una pestanya nova i es juga igual.</li>
+      <li>La partida es guarda al navegador, com sempre.</li>
+      <li>Es pot jugar amb teclat, ratolí i comandament.</li>
+    </ul>
+  </aside>
+
+  <script src="_embed/embed.js"></script>
+</body>
+</html>

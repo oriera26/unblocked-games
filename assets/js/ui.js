@@ -823,10 +823,16 @@ export function shownCount() {
  */
 const SEARCH_ALIASES = {
     'clgta.html': ['gta', 'gta i', 'gta 1'],
-    'gta3/index.html': ['gta 3', 'gta iii', 'gta 3 re3'],
-    'vicecity/index.html': ['gta vice city', 'gta vc', 'vice city'],
+    'gta2.html': ['gta 2', 'gta ii'],
+    'gta3.html': ['gta 3', 'gta iii', 'gta 3 re3'],
+    'gta-liberty-city-stories.html': ['gta lcs', 'liberty city stories', 'gta liberty city'],
+    'vicecity.html': ['gta vice city', 'gta vc', 'vice city'],
     'sanandreas.html': ['gta san andreas', 'gta sa', 'san andreas'],
-    'clgta5.html': ['gta 5', 'gta v']
+    'gta5.html': ['gta 5', 'gta v'],
+    'rocket-league.html': ['rocket league', 'rocket'],
+    'zelda-ocarina-of-time.html': ['zelda', 'ocarina', 'zelda oot', 'ocarina of time'],
+    'hollow-knight.html': ['hollow knight', 'hollowknight'],
+    'escape-road-3.html': ['escape road 3', 'escape road', 'escape 3']
 };
 
 function matches(game) {
