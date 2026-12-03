@@ -13,9 +13,11 @@
     requadre que el mostra.
 
     Aquest joc fa servir fils compartits (`SharedArrayBuffer`), i el
-    navegador només els deixa executar en una pàgina aïllada. Per això
-    s'obre en una pestanya nova (`?coi=1`): el service worker hi posa les
-    capçaleres d'aïllament i el joc funciona.
+    navegador només els deixa executar en una pàgina aïllada. Al catàleg
+    el requadre del modal carrega la pàgina del joc directament: el
+    navegador només permet que un requadre tingui fils compartits si és
+    el fill directe de la pàgina aïllada. Aquesta pàgina, quan s'obre
+    sola en una pestanya nova, es substitueix per la del joc.
   -->
   <link rel="stylesheet" href="_embed/embed.css">
 </head>
@@ -42,14 +44,15 @@
 
   <aside id="ug-help" class="ug-help" hidden>
     <h2>Com es juga</h2>
-    <p>Aquest joc l'encuem des de <a href="https://ported2browser.pages.dev/games/san-andreas/" target="_blank" rel="noopener">ported2browser.app</a>;
+    <p>Aquest joc l'encuem des de <a href="https://ported2browser.pages.dev/games/san-andreas/" target="_blank" rel="noopener">ported2browser.pages.dev</a>;
       el motor i les dades no es copien en aquest lloc.</p>
     <ul>
-      <li>El joc s'obre en una pestanya nova: allà dins hi ha el botó
-        <strong>PLAY GAME</strong> per començar la partida.</li>
-      <li>Cal jugar en aquesta pestanya (no dins del catàleg) perquè el joc
-        fa servir fils compartits i el navegador només els deixa executar
-        en una pàgina aïllada.</li>
+      <li>Dins del catàleg, el joc s'obre al requadre del modal i hi mostra
+        el seu propi menú: prem <strong>PLAY GAME</strong> per començar la
+        partida.</li>
+      <li>El joc fa servir fils compartits i només funciona si el catàleg
+        està aïllada. Si no arrenca, torna a carregar la pàgina del catàleg
+        o obre el joc en una pestanya nova.</li>
       <li>Si el requadre no carrega, prem <strong>Obrir el joc</strong>:
         s'obre en una pestanya nova i es juga igual.</li>
       <li>La partida es guarda al navegador, com sempre.</li>

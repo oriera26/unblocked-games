@@ -372,7 +372,19 @@ async function googleEntry() {
 
     try {
         const { auth, api } = await loadSdk();
-        await api.signInWithPopup(auth, new api.GoogleAuthProvider());
+        const provider = new api.GoogleAuthProvider();
+
+        /* El lloc va aïllat entre orígens (`Cross-Origin-Opener-Policy:
+         * same-origin`, que posa el service worker). Aïllat, la finestra
+         * emergent del navegador queda separada de la nostra pàgina i el
+         * SDK de Firebase no hi pot tornar a parlar: el login es fa amb
+         * redirecció, que no necessita cap finestra auxiliar. */
+        if (window.crossOriginIsolated) {
+            await api.signInWithRedirect(auth, provider);
+            return;
+        }
+
+        await api.signInWithPopup(auth, provider);
         closeModal();
     } catch (error) {
         showError(describe(error));

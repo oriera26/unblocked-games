@@ -145,22 +145,106 @@ function hideGate() {
  *
  * GTA San Andreas i GTA Liberty City Stories fan servir fils compartits
  * (`SharedArrayBuffer`) i el navegador només els deixa executar en una
- * pàgina aïllada. Dins del modal del catàleg no hi ha manera (el
- * requadre del joc seria una pàgina que no es pot aïllar), així que
- * s'obren en una pestanya nova: el service worker hi posa les capçaleres
- * (`?coi=1`) i el joc hi funciona.
+ * pàgina aïllada.
  *
  * @param {object} game
- * @returns {boolean} si el joc s'ha d'obrir en una pestanya nova
+ * @returns {boolean} si el joc ha de tenir la pàgina aïllada
  */
 function needsIsolation(game) {
     return Boolean(game && game.coi === true);
 }
 
+/**
+ * El catàleg (la pàgina de dalt del modal) està aïllat?
+ *
+ * Un joc que demana fils compartits només hi pot córrer dins si tota la
+ * cadena està aïllada: el requadre del joc, el modal i el catàleg. El
+ * serveix el service worker, que posa les capçaleres d'aïllament a
+ * `index.html`. Si no hi ha service worker (app d'Electron, primera
+ * visita), el catàleg no està aïllat i el joc s'ha d'obrir en una
+ * pestanya nova, que sí que es pot aïllar.
+ *
+ * @returns {boolean}
+ */
+function topIsIsolated() {
+    return window.crossOriginIsolated === true;
+}
+
+/**
+ * L'adreça del joc amb la marca que demana l'aïllament.
+ *
+ * El service worker posa les capçaleres d'aïllament a les pàgines que
+ * es demanen amb `?coi=1`.
+ *
+ * @param {object} game
+ * @returns {string}
+ */
+function isolatedSrc(game) {
+    const src = gameSrc(game);
+    return `${src}${src.includes('?') ? '&' : '?'}coi=1`;
+}
+
+/**
+ * Els jocs que s'han d'obrir en una pestanya nova.
+ *
+ * Les pàgines nostres que encauen un joc d'un altre domini (el requadre
+ * interior és de tercers) no poden viure dins del catàleg aïllat: el
+ * navegador els bloqueja el requadre interior, perquè la resposta de
+ * tercer no declara cap política d'aïllament. Quan el catàleg està
+ * aïllat, aquests jocs s'obren en una pestanya nova, on sí que
+ * funcionen.
+ *
+ * @param {object} game
+ * @returns {boolean}
+ */
+function opensInTab(game) {
+    return Boolean(game && game.tab === true);
+}
+
+/** Obre el joc en una pestanya nova. */
+function openInTab(game) {
+    const url = gameSrc(game);
+    const win = window.open(url, '_blank', 'noopener');
+    if (!win) window.location.href = url;
+}
+
+/**
+ * El joc es serveix des d'un altre lloc?
+ *
+ * Els GTA que necessiten fils compartits s'encuen directament des de
+ * la pàgina del joc (`direct`), que és d'un altre domini. El navegador
+ * no deixa llegir el document d'aquests requadres, de manera que el
+ * codi no pot saber si han carregat.
+ *
+ * @param {object} game
+ * @returns {boolean}
+ */
+function isExternalGame(game) {
+    if (!game) return false;
+    if (typeof game.direct === 'string' && /^https?:/i.test(game.direct)) return true;
+    return /^https?:/i.test(gameSrc(game));
+}
+
+/**
+ * L'adreça del joc dins del modal.
+ *
+ * Els jocs aïllats s'han d'obrir a la pàgina del joc directament: el
+ * navegador només deixa que un requadre tingui fils compartits si el
+ * document que hi viu és el fill directe de la pàgina aïllada. Si al mig
+ * hi ha una pàgina nostra (que és el que fa la pestanya nova), el joc es
+ * queda sense aïllament i no pot jugar.
+ *
+ * @param {object} game
+ * @returns {string}
+ */
+function modalSrc(game) {
+    if (needsIsolation(game) && game.direct) return game.direct;
+    return gameSrc(game);
+}
+
 /** Obre el joc aïllat en una pestanya nova. */
 function openIsolated(game) {
-    const src = gameSrc(game);
-    const url = `${src}${src.includes('?') ? '&' : '?'}coi=1`;
+    const url = isolatedSrc(game);
     const win = window.open(url, '_blank', 'noopener');
     // Si el navegador bloqueja la pestanya nova, es deixa el joc en la
     // pestanya actual: la pàgina detecta que no és aïllada i avisa.
@@ -179,10 +263,18 @@ export function launch(game) {
         return;
     }
 
-    // Els jocs aïllats no caben dins del modal: s'obren en una pestanya
-    // nova, que és l'únic lloc on el navegador els deixa fer fils.
-    if (needsIsolation(game)) {
+    // Els jocs aïllats només caben dins del modal si el catàleg està
+    // aïllat; si no ho està, s'obren en una pestanya nova, que és l'únic
+    // lloc on el navegador els deixa fer fils compartits.
+    if (needsIsolation(game) && !topIsIsolated()) {
         openIsolated(game);
+        return;
+    }
+
+    // Els jocs que encauen un altre domini no poden viure dins del catàleg
+    // aïllat: s'obren en una pestanya nova.
+    if (opensInTab(game) && topIsIsolated()) {
+        openInTab(game);
         return;
     }
 
@@ -228,10 +320,18 @@ function openGame(game) {
     const modal = document.getElementById('gameModal');
     if (!iframe || !modal) return;
 
-    // Un joc aïllat no pot jugar dins del modal (ni quan l'usuari
-    // accepta l'avís de mòbil): s'obre en una pestanya nova.
-    if (needsIsolation(game)) {
+    // Un joc aïllat només pot jugar dins del modal si el catàleg està
+    // aïllat (ni quan l'usuari accepta l'avís de mòbil): altrament
+    // s'obre en una pestanya nova.
+    if (needsIsolation(game) && !topIsIsolated()) {
         openIsolated(game);
+        return;
+    }
+
+    // Els jocs que encauen un altre domini no poden viure dins del catàleg
+    // aïllat: s'obren en una pestanya nova.
+    if (opensInTab(game) && topIsIsolated()) {
+        openInTab(game);
         return;
     }
 
@@ -244,7 +344,9 @@ function openGame(game) {
     applyPlayerPreferences(game);
     document.dispatchEvent(new CustomEvent('ula:player', { detail: { game, open: true } }));
 
-    iframe.src = gameSrc(game);
+    // Els jocs aïllats s'open a la pàgina del joc, que és on el navegador
+    // els deixa fer fils compartits dins del requadre.
+    iframe.src = modalSrc(game);
     modal.classList.add('active');
     showLoader();
 
@@ -268,15 +370,24 @@ function openGame(game) {
     const fallbackMs = isOfflineGame(game) ? FALLBACK_DURATION * 4 : FALLBACK_DURATION;
     fallbackTimeout = setTimeout(() => {
         fallbackTimeout = null;
+        let doc = null;
         try {
-            const doc = iframe.contentDocument;
-            if (!doc || doc.readyState !== 'complete') showOffline();
+            doc = iframe.contentDocument;
         } catch {
-            // El navegador bloqueja l'accés si el joc és d'un altre
-            // origen. Sense poder comprovar-ho, donem per fet que és
-            // trencat i mostrem l'error.
-            showOffline();
+            doc = null;
         }
+        if (doc) {
+            if (doc.readyState !== 'complete') showOffline();
+            return;
+        }
+        /* El joc és d'un altre origen (GTA San Andreas, Liberty City
+         * Stories): el navegador no en deixa llegir el document, així que
+         * no es pot saber si ha carregat. Aquests jocs es descarreguen el
+         * motor (104 MB) després de la partida, de manera que el document
+         * pot trigar una estona: no se substitueix per la pàgina
+         * d'error. Si el joc no funciona, el seu propi menú ho diu. */
+        if (isExternalGame(game)) return;
+        showOffline();
     }, fallbackMs);
 
     if (onIframeLoad) iframe.removeEventListener('load', onIframeLoad);

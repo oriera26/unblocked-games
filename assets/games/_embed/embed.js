@@ -142,57 +142,47 @@
         setTimeout(() => loading.remove(), 400);
     }, 20000);
 
-    /* --- jocs que necessiten aïllament ---------------------------------- */
+    /* --- com s'obre el joc ---------------------------------------------- */
 
     /* GTA San Andreas i GTA Liberty City Stories fan servir fils
      * compartits (`SharedArrayBuffer`). El navegador només ho permet en
      * una pàgina "cross-origin isolated", és a dir, una pàgina de dalt
-     * amb `Cross-Origin-Opener-Policy` i `Cross-Origin-Embedder-Policy`.
-     * Dins del requadre del catàleg no hi ha manera d'aconseguir-ho: la
-     * pestanya nova on s'obre el joc (`?coi=1`) sí que va aïllada, perquè
-     * el service worker hi posa les capçaleres. */
+     * aïllada. El serveix el service worker: la URL del joc es demana
+     * amb `?coi=1` i la resposta s'hi serveix amb les capçaleres
+     * d'aïllament. */
     const needsIsolation = game.coi === true;
 
     if (needsIsolation && !window.crossOriginIsolated) {
-        // La pestanya s'ha obert demanant l'aïllament però encara no el té:
-        // potser el service worker encara no controlava la pàgina. Es torna
-        // a carregar una sola vegada i, si tampoc així, es mostra l'avís.
-        const askedForIsolation = new URLSearchParams(location.search).has('coi');
-        if (askedForIsolation && window.top === window.self && retryIsolation()) return;
         showIsolationNotice();
         return;
     }
 
-    frame.src = needsIsolation ? game.direct : game.src;
-
-    /**
-     * Torna a carregar la pàgina una vegada perquè el service worker hi
-     * posi les capçaleres d'aïllament.
+    /* El joc ÉS el document.
      *
-     * @returns {boolean} si s'ha demanat el recàrrega
-     */
-    function retryIsolation() {
-        if (!('serviceWorker' in navigator)) return false;
-
-        const key = 'ug-coi-retry';
-        try {
-            if (sessionStorage.getItem(key) === '1') return false;
-            sessionStorage.setItem(key, '1');
-        } catch {
-            return false;
-        }
-
-        navigator.serviceWorker.ready
-            .then(() => location.reload())
-            .catch(() => {});
-        return true;
+     * En lloc d'encuar-lo (un requadre dins d'un altre), la pàgina es
+     * substitueix per la del joc: així s'executa exactament com una pàgina
+     * normal, amb els seus fils compartits i sense cap nivell extra. La
+     * pàgina del joc ja s'envia ella mateixa amb les capçaleres
+     * d'aïllament (`Cross-Origin-Opener-Policy` i
+     * `Cross-Origin-Embedder-Policy`), de manera que funciona sense cap
+     * tractament més.
+     *
+     * Això val tant dins del modal del catàleg (el requadre del joc és
+     * la pàgina del joc) com en una pestanya nova. */
+    if (game.direct) {
+        location.replace(game.direct);
+        return;
     }
 
+    frame.src = game.src;
+
     /**
-     * Avís per als jocs que no es poden jugar dins del requadre.
+     * Avís per als jocs que no es poden jugar de moment.
      *
      * En lloc del text d'error del navegador (anglès i poc útil), s'explica
-     * què passa i s'ofereix la pestanya nova, que és on el joc funciona.
+     * què passa i s'ofereixen les dues sortides: recarregar la pàgina (que
+     * el service worker serveix aïllada) o obrir el joc en una pestanya
+     * nova.
      */
     function showIsolationNotice() {
         loading.classList.add('is-done');
@@ -204,22 +194,25 @@
             <div class="ug-notice-box">
                 <h1>${game.title} necessita una pestanya aïllada</h1>
                 <p>Aquest joc fa servir fils compartits (<code>SharedArrayBuffer</code>) i el
-                   navegador només els deixa executar en una pàgina aïllada. Dins del requadre
-                   del catàleg no es pot, així que s'obre en una pestanya nova on sí que es juga.</p>
+                   navegador només els deixa executar en una pàgina aïllada. Aquesta pàgina
+                   encara no ho és: torna a carregar-la per jugar dins del catàleg, o obre el
+                   joc en una pestanya nova.</p>
                 <div class="ug-notice-actions">
-                    <button type="button" class="ug-btn is-primary" data-ug-tab>Jugar en una pestanya nova</button>
+                    <button type="button" class="ug-btn is-primary" data-ug-reload>Tornar a carregar</button>
+                    <button type="button" class="ug-btn" data-ug-tab>Jugar en una pestanya nova</button>
                     <a class="ug-btn" href="${game.page}" target="_blank" rel="noopener">Obrir el joc directament</a>
                 </div>
             </div>`;
 
         document.body.appendChild(notice);
 
-        // Des de dins del catàleg es pot demanar la pestanya aïllada; si la
-        // pàgina ja és de dalt (o no hi ha service worker) es va directament
-        // a la pàgina del joc, que ja va aïllada de per sí.
-        const url = window.top === window.self
-            ? game.page
-            : `${location.pathname}?coi=1`;
+        // La pestanya aïllada és aquesta mateixa pàgina demanada amb
+        // `?coi=1`: el service worker la serveix amb les capçaleres.
+        const url = `${location.pathname}?coi=1`;
+
+        notice.querySelector('[data-ug-reload]').addEventListener('click', () => {
+            location.reload();
+        });
 
         notice.querySelector('[data-ug-tab]').addEventListener('click', () => {
             const win = window.open(url, '_blank', 'noopener');

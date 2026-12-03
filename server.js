@@ -132,6 +132,51 @@ const GAPI_ORIGIN = 'https://apis.google.com';
 const IMGBB_UPLOAD = 'https://api.imgbb.com';
 const IMGBB_IMAGES = ['https://i.ibb.co', 'https://*.ibb.co'];
 
+/**
+ * Els orígens dels jocs que s'encuen dins del requadre del modal.
+ *
+ * Els GTA que necessiten fils compartits (San Andreas i Liberty City
+ * Stories) substitueixen el document del requadre per la pàgina del
+ * joc: sense aquests orígens a `frame-src`, el navegador el bloqueja.
+ */
+const GAME_FRAME_ORIGINS = [
+    'https://ported2browser.app',
+    'https://ported2browser.pages.dev',
+    'https://gamea.azgame.io'
+];
+
+/**
+ * Capçaleres d'aïllament entre orígens (cross-origin isolation).
+ *
+ * Els GTA que fan servir fils compartits (`SharedArrayBuffer`: San Andreas
+ * i Liberty City Stories) només poden córrer en una pàgina aïllada, i per
+ * això el catàleg ha de ser una pàgina aïllada: aleshores el requadre del
+ * modal pot allotjar-los.
+ *
+ * A la web ho fa el service worker (GitHub Pages no deixa posar capçaleres);
+ * aquí, al servidor local i a l'app d'Electron, es posen directament: la
+ * carcassa del lloc sempre, i les pàgines de joc que es demanen amb
+ * `?coi=1`.
+ *
+ * `Cross-Origin-Opener-Policy: same-origin` talla la relació amb la finestra
+ * que s'obre: per això el login amb Google es fa amb redirecció i no amb
+ * finestra emergent (`assets/js/auth.js` ho té en compte).
+ */
+const ISOLATION_HEADERS = {
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Embedder-Policy': 'credentialless',
+    'Cross-Origin-Resource-Policy': 'cross-origin'
+};
+
+/** L'adreça demana la pàgina aïllada (`?coi=1`). */
+function wantsIsolation(rawUrl) {
+    try {
+        return new URL(rawUrl ?? '', 'http://localhost').searchParams.get('coi') === '1';
+    } catch {
+        return false;
+    }
+}
+
 function csp(frameAncestors) {
     return [
         "default-src 'self'",
@@ -140,7 +185,7 @@ function csp(frameAncestors) {
         `img-src 'self' data: blob: ${IMGBB_IMAGES.join(' ')}`,
         "media-src 'self' blob:",
         "font-src 'self'",
-        `frame-src 'self' ${AUTH_DOMAIN}`,
+        `frame-src 'self' ${AUTH_DOMAIN} ${GAME_FRAME_ORIGINS.join(' ')}`,
         `connect-src 'self' ${AUTH_ORIGINS.join(' ')} ${IMGBB_UPLOAD}`,
         "worker-src 'self' blob:",
         "object-src 'none'",
@@ -187,7 +232,13 @@ function securityHeadersFor(filePath) {
 const GAME_SECURITY_HEADERS = {
     'Content-Security-Policy': "frame-ancestors 'self'",
     'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'no-referrer'
+    'Referrer-Policy': 'no-referrer',
+    /* El catàleg és una pàgina aïllada: perquè el navegador deixi
+     * encuar-hi els jocs, cal que la resposta en permeti el framing i
+     * declari la seva pròpia política d'aïllament. */
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'Cross-Origin-Embedder-Policy': 'credentialless',
+    'Cross-Origin-Opener-Policy': 'same-origin'
 };
 
 /* Volum: els HTML dels jocs surten amb el pedaç de volum a dins.
@@ -330,10 +381,11 @@ export function createStaticServer() {
         if (isHtmlGame || isOfflineGame) {
             // Els offline no es llegeixen sencers per pedaçar-los: es
             // transmeten tal qual.
-            const body = isHtmlGame
+            const html = isHtmlGame ? readFileSync(file, 'utf8') : null;
+            const body = html
                 ? Buffer.from(
                       injectVolumeTag(
-                          readFileSync(file, 'utf8'),
+                          html,
                           `<script src="${new URL(
                               '/assets/js/game-volume.js',
                               `http://${request.headers.host || `127.0.0.1:${DEFAULT_PORT}`}`
@@ -343,11 +395,23 @@ export function createStaticServer() {
                   )
                 : null;
 
+            /* Les pàgines nostres que encauen un joc d'un altre domini
+             * (`ug-frame`) no declaren política d'aïllament: altrament el
+             * navegador els bloquejaria el requadre interior, que és de
+             * tercers. Aquestes pàgines s'obren fora del catàleg. */
+            const embedsThirdParty = Boolean(html && html.includes('ug-frame'));
+
+            const gameHeaders = { ...GAME_SECURITY_HEADERS };
+            if (embedsThirdParty) delete gameHeaders['Cross-Origin-Embedder-Policy'];
+
             response.writeHead(200, {
                 'Content-Type': type,
                 'Content-Length': body ? body.length : size,
                 'Cache-Control': 'no-cache',
-                ...GAME_SECURITY_HEADERS
+                ...gameHeaders,
+                // Les pàgines de joc que es demanen amb `?coi=1` surten
+                // aïllades: hi poden fer servir fils compartits.
+                ...(wantsIsolation(request.url) ? ISOLATION_HEADERS : {})
             });
 
             if (request.method === 'HEAD') {
@@ -369,7 +433,10 @@ export function createStaticServer() {
             // L'aplicació es desa durant la sessió, però els fitxers es
             // poden tornar a baixar si l'usuari neteja la memòria cau.
             'Cache-Control': 'no-cache',
-            ...securityHeadersFor(file)
+            ...securityHeadersFor(file),
+            // La carcassa del lloc surt aïllada: així el requadre del modal
+            // pot allotjar els jocs que demanen fils compartits.
+            ...(file === join(ROOT, 'index.html') ? ISOLATION_HEADERS : {})
         });
 
         if (request.method === 'HEAD') {

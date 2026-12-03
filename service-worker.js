@@ -282,6 +282,23 @@ async function withVolumeTag(response, url) {
         headers.delete('content-length');
         headers.delete('content-encoding');
 
+        /* Els jocs s'encuen des del catàleg, que és una pàgina aïllada
+         * (`Cross-Origin-Embedder-Policy`). En una pàgina així, el
+         * navegador només deixa carregar un document que també declari la
+         * seva política d'aïllament i en permeti el framing.
+         *
+         * Les pàgines nostres que encauen un joc d'un altre domini
+         * (`ug-frame`) se'n queden fora: si no, el navegador els
+         * bloquejaria el requadre interior, que és de tercers i no
+         * declara cap política d'aïllament. Aquestes pàgines s'obren
+         * fora del catàleg (en una pestanya nova), on no hi ha cap
+         * restricció. */
+        headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+        headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+        if (!patched.includes('ug-frame')) {
+            headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+        }
+
         /* Aïllament entre orígens (cross-origin isolation).
          *
          * alguns jocs (GTA San Andreas, GTA Liberty City Stories) fan servir
@@ -584,6 +601,7 @@ function offlineFallbackResponse() {
  */
 async function serveNavigation(request, event) {
     const names = await getCacheNames();
+    const shell = isAppShell(request.url);
 
     try {
         const response = await fetch(request);
@@ -599,13 +617,69 @@ async function serveNavigation(request, event) {
             );
         }
 
-        return response;
+        return shell ? withIsolation(response) : response;
     } catch (err) {
         const cached = await caches.match(request, { ignoreVary: true });
-        if (cached) return cached;
+        if (cached) return shell ? withIsolation(cached) : cached;
 
         const offline = await caches.match(rel('./offline.html'), { ignoreVary: true });
         return offline || offlineFallbackResponse();
+    }
+}
+
+/**
+ * La carcassa del lloc (`index.html`) és la pàgina de dalt de tots els
+ * jocs que s'juguen dins del modal.
+ *
+ * @param {string} rawUrl
+ * @returns {boolean} si l'adreça és la pàgina principal del lloc
+ */
+function isAppShell(rawUrl) {
+    try {
+        const pathname = new URL(rawUrl).pathname;
+        return pathname === '/' || pathname.endsWith('/index.html');
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Aïlla la resposta entre orígens (cross-origin isolation).
+ *
+ * Perquè un joc pugui fer servir fils compartits (`SharedArrayBuffer`)
+ * dins d'un requadre, cal que tota la cadena estigui aïllada: la pàgina
+ * de dalt i cadascun dels seus ancestres. Això només es pot fer amb
+ * capçaleres, i GitHub Pages no deixa posar-ne; el service worker sí.
+ *
+ * `Cross-Origin-Opener-Policy: same-origin` talla la relació amb la
+ * finestra que s'obre des del lloc: per això el login amb Google es fa
+ * amb redirecció i no amb finestra emergent (`auth.js` ho té en compte).
+ *
+ * `Cross-Origin-Embedder-Policy: credentialless` és el mode tolerant:
+ * els recursos d'altres dominis es carreguen sense galetes i sense
+ * capçalera `Cross-Origin-Resource-Policy`, de manera que els jocs
+ * externs continuen carregant com sempre.
+ *
+ * @param {Response} response
+ * @returns {Response} la mateixa resposta, amb les capçaleres d'aïllament
+ */
+function withIsolation(response) {
+    if (!response || !response.ok || response.status === 204) return response;
+
+    try {
+        const headers = new Headers(response.headers);
+        headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+        headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+        headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+
+        return new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers
+        });
+    } catch (err) {
+        console.warn('[SW] No s\'han pogut posar les capçaleres d\'aïllament:', err);
+        return response;
     }
 }
 
