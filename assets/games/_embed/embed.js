@@ -1,4 +1,4 @@
-﻿/*!
+/*!
  * embed.js · encua jocs servits per altres webs dins el catàleg.
  *
  * Els jocs de la llista no es copien en aquest lloc: el motor i les dades
@@ -81,12 +81,6 @@
             note: 'Metroidvania',
             src: 'https://ported2browser.app/embed/hollow-knight/',
             page: 'https://ported2browser.app/game/hollow-knight/'
-        },
-        escaperoad3: {
-            title: 'Escape Road 3',
-            note: 'Escapa del trànsit',
-            src: 'https://gamea.azgame.io/escape-road-3/',
-            page: 'https://gamea.azgame.io/escape-road-3/'
         }
     };
 

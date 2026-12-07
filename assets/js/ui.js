@@ -12,9 +12,6 @@ import {
     CATEGORIES,
     CATEGORY_ALL,
     CHUNK_SIZE,
-    COVER_CONCURRENCY,
-    COVER_GAP_MS,
-    COVER_TIMEOUT_MS,
     LOGO_DARK,
     LOGO_LIGHT,
     MAX_DOM_CARDS,
@@ -24,13 +21,12 @@ import { filters, isFavorite, stats } from './state.js';
 import { getLevelForPoints } from './levels.js';
 import { iconMarkup } from './icons.js';
 import { localeOf, t } from './i18n.js';
-import { createQueue, SKIP } from './load-queue.js';
 import { isOfflineGame, stateOf } from './offline-games.js';
 
 export const $ = (id) => document.getElementById(id);
 
 // LQIP helpers from lqip.js (loaded via defer before this module)
-const { getImageUrls, attachImageListeners, HERO_SIZES } = window;
+const { getImageUrls, HERO_SIZES } = window;
 
 /* ================================================================
    Categories
@@ -162,24 +158,6 @@ export function setVisibleGames(games) {
     visibleGames = games;
 }
 
-/** Substitueix el contingut del grid per esqueletos de càrrega. */
-export function showSkeleton(count = CHUNK_SIZE) {
-    const grid = $('gameGrid');
-    if (!grid) return;
-
-    grid.classList.add('skeleton-grid');
-    const fragment = document.createDocumentFragment();
-
-    for (let i = 0; i < count; i++) {
-        const placeholder = document.createElement('div');
-        placeholder.className = 'skeleton skeleton-card skeleton-grid-item';
-        placeholder.style.animationDelay = `${i * 50}ms`;
-        fragment.appendChild(placeholder);
-    }
-
-    grid.replaceChildren(fragment);
-}
-
 /**
  * Dibuixa una targeta de joc.
  *
@@ -204,166 +182,146 @@ function safeCoverImage(src) {
     return /\.(webp|jpe?g|png|gif|avif)$/i.test(src) ? src : null;
 }
 
-/** La cua compartida que reparteix les portades de tot el grid. */
-const coverQueue = createQueue({ concurrency: COVER_CONCURRENCY, gap: COVER_GAP_MS });
+/* ================================================================
+   La portada de les targetes
+   ================================================================ */
 
 /**
- * Les portades que ja s'han pintat en aquesta sessió.
+ * Les tres mides de la mateixa portada.
  *
- * Sense això, cada canvi de filtre tornava a passar totes les portades
- * per la cua (dues alhora i 60 ms de pausa): la graella ja les tenia a
- * la memòria cau del navegador, però l'usuari veia esquelets durant
- * segons. Una portada ja coneguda es demana a l'instant i no espera
- * torn.
+ *   - `small` (140 px): el que es veu de seguida, desfocat. La
+ *     targeta ensenya què hi ha sense esperar la xarxa.
+ *   - `full`: la imatge de debò, la que es posa quan ja ha
+ *     arribat.
+ *   - `lqip`: un|text minuscule que va al fons (el CSS ho fa),
+ *     perquè el requadre mai no quedi buit.
+ *
+ * @param {object} game
+ * @returns {{full: string, small: string, lqip: string}|null}
  */
-const loadedCovers = new Set();
+function coverUrls(game) {
+    const src = game.image ? safeCoverImage(game.image) : null;
+    if (!src) return null;
+    return getImageUrls(src);
+}
 
 /**
- * Demana la imatge i espera que es pugui pintar, però amb una sortida
- * per als casos que abans deixaven la cua encallada:
+ * La portada d'una targeta: dues imatges, una damunt de l'altra.
  *
- *   - `cover-cancel`: la targeta s'ha desmuntat (canvi de filtre,
- *     cerca esborrada, poda). No té sentit esperar més.
- *   - temps màxim: si `decode()` no resol mai (imatge desmuntada a mig
- *     camí, xarxa penjada), la cua ha de poder continuar amb la resta.
+ * La petita (140 px) és la que es veu mentre carrega, desfocada
+ * pel CSS. La gran es posa a sota i només es veu quan ha carregat
+ * (i quan el vídeos del ratolí també ha carregat: `armCardMedia`).
  *
- * @param {HTMLImageElement} img
- * @returns {Promise<'decode'|'error'|'cancel'|'timeout'>}
+ * @param {object} game
+ * @param {{eager?: boolean, hero?: boolean}} [options]
+ * @returns {{fig: HTMLElement|null, blur: HTMLImageElement|null,
+ *            full: HTMLImageElement|null, urls: object|null}}
  */
-function waitForCover(img) {
-    return new Promise((resolve) => {
-        let settled = false;
+function buildCover(game, { eager = false, hero = false } = {}) {
+    const urls = coverUrls(game);
+    const height = hero ? 250 : 400;
 
-        const finish = (result) => {
-            if (settled) return;
-            settled = true;
-            img.removeEventListener('cover-cancel', onCancel);
-            window.clearTimeout(timer);
-            resolve(result);
+    if (!urls) {
+        /* Sense portada local no hi ha res a ensenyar: la targeta es
+           queda amb el fons de vidre. */
+        return { fig: null, blur: null, full: null, urls: null };
+    }
+
+    const fig = document.createElement('figure');
+    fig.className = hero ? 'img-wrap hero-cover' : 'img-wrap';
+    fig.style.setProperty('--lqip', `url('${urls.lqip}')`);
+
+    /* La petita: el que es veu de seguida. */
+    const blur = document.createElement('img');
+    blur.className = 'cover-blur';
+    blur.src = urls.small;
+    blur.width = 400;
+    blur.height = height;
+    blur.decoding = 'async';
+    blur.alt = '';
+    blur.setAttribute('aria-hidden', 'true');
+    blur.loading = eager ? 'eager' : 'lazy';
+    blur.addEventListener('error', () => blur.remove(), { once: true });
+
+    /* La gran: es queda amagada (opacitat 0) fins que ha carregat. */
+    const full = document.createElement('img');
+    full.className = 'cover-full';
+    full.src = urls.full;
+    full.width = 400;
+    full.height = height;
+    full.decoding = 'async';
+    full.alt = game.name;
+    full.loading = eager ? 'eager' : 'lazy';
+
+    fig.append(blur, full);
+    return { fig, blur, full, urls };
+}
+
+/**
+ * Quant s'espera el vídeo abans de deixar de bloquejar la portada.
+ *
+ * Si el vídeo no arriba (un 404, la xarxa peta), la portada no ha de
+ * quedar blavosa per sempre: passat aquest temps, el vídeo es dona
+ * per perdut i la imatge s'afina igual.
+ */
+const VIDEO_WAIT_MS = 8000;
+
+/**
+ * Quan es posa la imatge en alta qualitat.
+ *
+ * Hi ha dos avisos: la portada gran i el vídeo del ratolí. La
+ * imatge només s'afina quan els dos han arribat: així, quan el
+ * ratolí entra a la targeta, el vídeo ja pot sortir sense que la
+ * portada faci cap salt.
+ *
+ * @param {{fig: HTMLElement|null, full: HTMLImageElement|null,
+ *          video: HTMLVideoElement|null}} media
+ */
+function armCardMedia({ fig, full, video }) {
+    if (!fig || !full) return;
+
+    let imageReady = false;
+    let videoReady = !video;
+
+    const reveal = () => {
+        if (!imageReady || !videoReady) return;
+        fig.classList.add('loaded');
+    };
+
+    /* --- La portada gran ---------------------------------------- */
+    if (full.complete && full.naturalWidth > 0) {
+        imageReady = true;
+    } else {
+        full.addEventListener('load', () => {
+            imageReady = true;
+            reveal();
+        }, { once: true });
+
+        full.addEventListener('error', () => {
+            /* La gran no ha arribat: es queda la de 140 px, desfocada.
+               Millor un requadre amb el color de la portada que no
+               pas un forat negre. */
+            full.classList.add('error');
+        }, { once: true });
+    }
+
+    /* --- El vídeo del ratolí ------------------------------------ */
+    if (video) {
+        const mark = () => {
+            videoReady = true;
+            reveal();
         };
 
-        const onCancel = () => finish('cancel');
-        const timer = window.setTimeout(() => finish('timeout'), COVER_TIMEOUT_MS);
-
-        img.addEventListener('cover-cancel', onCancel);
-        img.decode().then(() => finish('decode'), () => finish('error'));
-    });
-}
-
-/** La imatge ja té píxels: es fon sobre l'esquelet i es dona per carregada. */
-function revealCover(media, img, cover) {
-    // Pot ser que la targeta encara no sigui al DOM: quan es construeix
-    // un bloc, `appendCover` corre abans que el fragment s'enganxi a la
-    // graella. La imatge ja té píxels igualment, i la classe de sortida
-    // la trobarà connectada en el proper fotograma.
-    if (img.naturalWidth === 0) return false;
-
-    loadedCovers.add(cover);
-    media.classList.add('card-done');
-    media.classList.remove('card-loading');
-    window.setTimeout(() => media.classList.remove('card-done'), 600);
-    return true;
-}
-
-/**
- * Acaba de carregar una portada que ja té `src`.
- *
- * @returns {Promise<symbol|undefined>} `SKIP` si no s'ha de fer res més
- */
-async function finishCover(media, img, cover) {
-    const result = await waitForCover(img);
-
-    if (result === 'cancel') return SKIP;
-
-    if (result === 'timeout' && img.naturalWidth === 0) {
-        // No bloquegem la cua per una imatge que encara pot arribar:
-        // es lleva l'esquelet i, si el navegador l'acaba tenint, es
-        // pinta sola. Si falla, s'elimina com qualsevol portada perduda.
-        media.classList.remove('card-loading');
-        img.addEventListener('load', () => revealCover(media, img, cover), { once: true });
-        img.addEventListener('error', () => img.remove(), { once: true });
-        if (img.complete && img.naturalWidth > 0) revealCover(media, img, cover);
-        return SKIP;
-    }
-
-    if (result === 'error' && img.naturalWidth === 0) {
-        // La portada no ha arribat (sense xarxa, 404...): es treu del
-        // DOM i es reintentarà quan convingui.
-        img.remove();
-        media.classList.remove('card-loading');
-        return SKIP;
-    }
-
-    revealCover(media, img, cover);
-    return undefined;
-}
-
-/**
- * Posa la portada a la caixa de la targeta, si el joc en té.
- *
- * La imatge no es demana a l'instant: passa per la cua compartida
- * (`load-queue.js`), que en serveix poques alhora i amb pausa per no
- * clavar la CPU ni la RAM. Mentrestant, la caixa és un esquelet
- * (`.card-loading`, `skeleton.css`): la graella no s'omple a trossos
- * —cada targeta ja és sencera— i, quan el bitmap arriba sencer, la
- * portada fa un fundido per sobre de l'esquelet (`card-done`) i la
- * caixa queda llesta.
- *
- * Una portada que no existeix o que no pot arribar (sense xarxa) es
- * treu del DOM: quedaria un requadre trencat al mig de la targeta, i
- * el fons és més digne. `retryCovers()` la tornarà a provar quan la
- * connexió torni, i també passa per la cua: una tanda de reintents no
- * torna a sacsejar l'equip.
- *
- * @returns {boolean} si el joc té portada per ensenyar
- */
-function appendCover(media, game) {
-    const cover = game.image ? safeCoverImage(game.image) : null;
-    if (!cover) return false;
-
-    const img = document.createElement('img');
-    img.decoding = 'async';
-    img.alt = '';
-
-    // Un reintent pot trobar la targeta encara dins del fundido: la
-    // classe de sortida es neta abans de tornar a l'esquelet.
-    media.classList.remove('card-done');
-    media.classList.add('card-loading');
-    media.prepend(img);
-
-    // Ja l'hem vista: el navegador la té a la cau, així que no cal fer
-    // esperar la cua. Si encara no és completa, `finishCover` espera el
-    // decode sense ocupar cap torn.
-    if (loadedCovers.has(cover)) {
-        img.src = cover;
-        if (img.complete && img.naturalWidth > 0) revealCover(media, img, cover);
-        else finishCover(media, img, cover);
-        return true;
-    }
-
-    coverQueue.add(async () => {
-        // La poda o un canvi de filtre poden haver desmuntat la targeta
-        // abans que li toqués el torn: no cal anar a la xarxa per res.
-        if (!img.isConnected) return SKIP;
-
-        img.src = cover;
-
-        // La cau del navegador pot tenir-la a punt abans que la cua
-        // arribi a esperar cap esdeveniment.
-        if (img.complete) {
-            if (img.naturalWidth > 0) {
-                revealCover(media, img, cover);
-                return undefined;
-            }
-            img.remove();
-            media.classList.remove('card-loading');
-            return SKIP;
+        if (video.readyState >= 1) {
+            mark();
+        } else {
+            video.addEventListener('loadedmetadata', mark, { once: true });
+            video.addEventListener('error', mark, { once: true });
+            window.setTimeout(mark, VIDEO_WAIT_MS);
         }
+    }
 
-        return finishCover(media, img, cover);
-    });
-
-    return true;
+    reveal();
 }
 
 /** Atura una portada que ja no interessa i allibera el seu bitmap. */
@@ -381,6 +339,8 @@ function buildCard(game, globalIndex = Infinity) {
     wrapper.className = 'card-wrapper';
     wrapper.dataset.url = game.url;
     if (favorite) wrapper.classList.add('favorite-card');
+    /* Targetes 2x2: ocupen dues files i dues columnes de la graella. */
+    if (game.featured) wrapper.classList.add('featured');
 
     const favButton = document.createElement('button');
     favButton.type = 'button';
@@ -393,46 +353,45 @@ function buildCard(game, globalIndex = Infinity) {
     const media = document.createElement('div');
     media.className = 'card';
 
-    const urls = getImageUrls(game.image);
-    if (urls) {
-        const fig = document.createElement('figure');
-        fig.className = 'img-wrap';
-        fig.style.setProperty('--lqip', `url('${urls.lqip}')`);
+    /* Les primeres targetes del llistat es demanen abans: la primera
+       de totes, amb prioritat alta. */
+    const eager = globalIndex < 6;
+    const cover = buildCover(game, { eager });
 
-        const img = document.createElement('img');
-        img.src = urls.full;  // Only load full image, LQIP shows via CSS
-        img.width = 400;
-        img.height = 400;
-        img.decoding = 'async';
-        img.alt = game.name;
-        img.dataset.fallbackStep = '0';
-        img.dataset.originalSrc = game.image;
-        img.dataset.full = urls.full;
-
-        if (globalIndex === 0) {
-            img.setAttribute('fetchpriority', 'high');
-            img.loading = 'eager';
-        } else if (globalIndex < 6) {
-            img.loading = 'eager';
-        } else {
-            img.loading = 'lazy';
-        }
-
-        fig.appendChild(img);
-        media.appendChild(fig);
-        attachImageListeners(img);
-    } else {
-        const img = document.createElement('img');
-        img.src = game.image;
-        img.width = 400;
-        img.height = 400;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.alt = game.name;
-        media.appendChild(img);
+    if (cover.fig) {
+        media.appendChild(cover.fig);
+        if (globalIndex === 0) cover.full.setAttribute('fetchpriority', 'high');
     }
 
     if (isOfflineGame(game)) media.appendChild(offlineBadge(game));
+
+    /* Vídeo de la miniatura (jocs de Poki).
+       Engegat en segon pla: el navegador en queda els metadades (uns
+       pocs KB) i el fitxer sencer només es baixa quan el ratolí
+       queda damunt de la targeta. */
+    let video = null;
+    if (game.video) {
+        video = document.createElement('video');
+        video.className = 'card-video';
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.src = game.video;
+        video.dataset.src = game.video;
+        /* El poster és el primer fotograma del vídeo, en petit. Sense
+           això, el vídeo es veu com un requadre negre fins que fa el
+           primer dibuix, i al fer passar el cursor per la targeta el
+           salt de la portada al vídeo es nota massa. */
+        const poster = game.video.replace(/\.webm$/, '.webp');
+        if (poster !== game.video) video.poster = poster;
+        video.setAttribute('aria-hidden', 'true');
+        media.appendChild(video);
+    }
+
+    /* La portada només s'afina quan la imatge gran i el vídeo han
+       arribat tots dos. */
+    armCardMedia({ fig: cover.fig, full: cover.full, video });
 
     const title = document.createElement('div');
     title.className = 'card-title';
@@ -462,39 +421,10 @@ function buildHeroCard(game, globalIndex = Infinity) {
     const cover = document.createElement('div');
     cover.className = 'hero-card__cover';
 
-    const urls = getImageUrls(game.image);
-    if (urls) {
-        const fig = document.createElement('figure');
-        fig.className = 'img-wrap hero-cover';
-        fig.style.setProperty('--lqip', `url('${urls.lqip}')`);
-
-        const img = document.createElement('img');
-        img.src = urls.full;  // Only load full image
-        img.width = 400;
-        img.height = 250;
-        img.decoding = 'async';
-        img.alt = game.name;
-        img.dataset.fallbackStep = '0';
-        img.dataset.originalSrc = game.image;
-        img.dataset.full = urls.full;
-        img.loading = 'eager';
-
-        if (globalIndex === 0) {
-            img.setAttribute('fetchpriority', 'high');
-        }
-
-        fig.appendChild(img);
-        cover.appendChild(fig);
-        attachImageListeners(img);
-    } else {
-        const img = document.createElement('img');
-        img.src = game.image;
-        img.width = 400;
-        img.height = 250;
-        img.loading = 'eager';
-        img.decoding = 'async';
-        img.alt = game.name;
-        cover.appendChild(img);
+    const art = buildCover(game, { eager: true, hero: true });
+    if (art.fig) {
+        cover.appendChild(art.fig);
+        armCardMedia({ fig: art.fig, full: art.full, video: null });
     }
 
     if (game.credit) {
@@ -634,10 +564,8 @@ export function resetGrid() {
     const grid = $('gameGrid');
     if (!grid) return;
 
-    grid.classList.remove('skeleton-grid');
-    // Igual que a la poda: s'avisa la cua (perquè no es quedi esperant
-    // un `decode()` que ja no acabarà) i, sense `src`, els bitmaps de
-    // les portades que es desmunten queden lliures per al navegador.
+    // Sense `src`, els bitmaps de les portades que es desmunten queden
+    // lliures per al navegador.
     for (const img of grid.querySelectorAll('img')) cancelCover(img);
     grid.replaceChildren();
     itemsShown = 0;
@@ -654,7 +582,7 @@ export function retryCovers() {
     if (!grid) return;
 
     for (const fig of grid.querySelectorAll('.img-wrap')) {
-        const img = fig.querySelector('img');
+        const img = fig.querySelector('.cover-full');
         if (!img || !img.classList.contains('error')) continue;
 
         const wrapper = fig.closest('.card-wrapper, .hero-card');
@@ -665,29 +593,40 @@ export function retryCovers() {
     }
 }
 
+/**
+ * Torna a demanar la portada d'una targeta que havia fallat.
+ *
+ * Es crea una imatge nova (la vella pot haver quedat a mitges) i
+ * es torna a deixar el requadre engegat: la petita desfocada
+ * continua a sota, i la gran es posa quan arriba.
+ */
 function rebuildImage(fig, game) {
-    const oldImg = fig.querySelector('img');
-    const retryCount = parseInt(oldImg.dataset.retryCount || '0', 10);
+    const oldImg = fig.querySelector('.cover-full');
+    const retryCount = parseInt(oldImg?.dataset.retryCount || '0', 10);
     if (retryCount >= 3) return;
 
-    const urls = getImageUrls(game.image);
+    const urls = coverUrls(game);
     if (!urls) return;
 
     const isHero = fig.classList.contains('hero-cover');
     const newImg = document.createElement('img');
-    newImg.src = urls.full;  // Only load full image
+    newImg.className = 'cover-full';
+    newImg.src = urls.full;
     newImg.width = 400;
     newImg.height = isHero ? 250 : 400;
     newImg.decoding = 'async';
     newImg.alt = game.name;
-    newImg.dataset.fallbackStep = '0';
-    newImg.dataset.originalSrc = game.image;
-    newImg.dataset.full = urls.full;
     newImg.loading = 'lazy';
     newImg.dataset.retryCount = String(retryCount + 1);
 
-    oldImg.replaceWith(newImg);
-    attachImageListeners(newImg);
+    oldImg?.replaceWith(newImg);
+
+    const blur = fig.querySelector('.cover-blur');
+    if (blur) blur.src = urls.small;
+    fig.classList.remove('loaded');
+
+    const video = fig.closest('.card-wrapper')?.querySelector('.card-video') ?? null;
+    armCardMedia({ fig, full: newImg, video });
 }
 
 /**
@@ -716,6 +655,52 @@ export function bindGrid({ onLaunch, onFavorite }) {
 
         const game = visibleGames.find((g) => g.url === card.dataset.url);
         if (game) onLaunch(game);
+    });
+
+    /* Vídeo en bucle al passar per damunt d'una targeta.
+       Un sol delegat per a tota la graella: es busca la targeta del
+       ratolí amb `closest` i es fa mantenir el vídeo només d'aquella.
+       El `relatedTarget` evita que el vídeo es torni a engegar quan
+       el ratolí es mou dins de la mateixa targeta. */
+    let playingVideo = null;
+
+    function startVideo(video) {
+        if (!video) return;
+        if (!video.getAttribute('src')) {
+            video.setAttribute('src', video.dataset.src || '');
+            video.load();
+        }
+        const promise = video.play();
+        if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+        video.classList.add('is-playing');
+    }
+
+    function stopVideo(video) {
+        if (!video) return;
+        video.classList.remove('is-playing');
+        try {
+            video.pause();
+        } catch {
+            /* el navegador ja l'ha aturat */
+        }
+    }
+
+    grid.addEventListener('mouseover', (event) => {
+        const card = event.target.closest('.card-wrapper');
+        if (!card || !grid.contains(card)) return;
+        if (event.relatedTarget && card.contains(event.relatedTarget)) return;
+
+        const video = card.querySelector('.card-video');
+        if (!video) return;
+        if (playingVideo && playingVideo !== video) stopVideo(playingVideo);
+        playingVideo = video;
+        startVideo(video);
+    });
+
+    grid.addEventListener('mouseleave', () => {
+        if (!playingVideo) return;
+        stopVideo(playingVideo);
+        playingVideo = null;
     });
 }
 
@@ -762,7 +747,6 @@ export function loadMore() {
     grid.appendChild(fragment);
 
     itemsShown += batch.length;
-    grid.classList.remove('skeleton-grid');
 
     requestAnimationFrame(() => {
         const fresh = grid.querySelectorAll('.card-wrapper:not(.visible), .hero-card:not(.visible)');

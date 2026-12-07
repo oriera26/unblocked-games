@@ -320,7 +320,51 @@ html[dir="rtl"] .lang-menu {
 }
 .settings-item.on .toggle::after { transform: translateX(16px); }
 
-/* --- CARDS — SQUIRCLE · ⚡ OPT #4, #5, #6: sense drop-shadow, amb content-visibility i contain --- */
+/* --- CARDS
+/* --- Botó d'actualització del contingut ---
+   Viu al nav, al costat del de la configuració. Mateix aspecte que
+   aquell (hereta la classe `settings-btn`), però gira mentre comprova
+   que hi hagi contingut nou. */
+.update-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.update-btn.is-busy svg {
+    animation: spin 1s linear infinite;
+}
+
+/* --- Avisos curts (actualització) ---
+   El lloc no té cap sistema de toasts: el que hi ha (la campana de les
+   notificacions) és per als avisos socials. Aquest avís viu sol, a la
+   cantonada de la pantalla, i no fa res si no hi ha res a dir. */
+.ula-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translate(-50%, 18px);
+    z-index: 3000;
+    max-width: min(90vw, 460px);
+    padding: 0.7rem 1.15rem;
+    border-radius: 0.9rem;
+    background: rgba(18, 20, 28, 0.94);
+    border: 1px solid var(--glass-border-soft);
+    color: var(--text-main);
+    font-size: 0.92rem;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.ula-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+.ula-toast[data-kind="ok"] { border-color: rgba(124, 252, 155, 0.45); }
+.ula-toast[data-kind="error"] { border-color: rgba(255, 138, 138, 0.45); }
+ — SQUIRCLE · ⚡ OPT #4, #5, #6: sense drop-shadow, amb content-visibility i contain --- */
 .card-wrapper {
     position: relative;
     display: flex;
@@ -343,42 +387,21 @@ html[dir="rtl"] .lang-menu {
     transform: translateY(0);
 }
 
-/* ⚡ OPT #4: ombra via pseudo-element, només en hover */
+/* ⚡ OPT #4: ombra via pseudo-element, només en hover
+   Els quadrats tenen el racó normal (14 px): el squircle
+   (`clip-path: shape()`) es va treure perquè era una cela
+   supèrflua que només es veia en els angles. */
 .card-wrapper::before {
     content: "";
     position: absolute;
     top: 0; left: 0; right: 0;
     aspect-ratio: 1;
-    border-radius: 24%;
+    border-radius: 14px;
     box-shadow: 0 16px 32px rgba(15, 20, 40, 0.18);
     opacity: 0;
     transition: opacity 0.25s ease;
     pointer-events: none;
     z-index: -1;
-}
-@supports (clip-path: shape(from 0 0, line to 100% 100%)) {
-    .card-wrapper::before {
-        --r: 50%;
-        --_r: clamp(0%, var(--r) / 2, 25%);
-        --_v: calc(var(--_r) * (1 - sqrt(2) / 4));
-        --_p: calc(var(--_v) - var(--_r) / 2);
-        border-radius: 0;
-        clip-path: shape(
-            from var(--_v) var(--_p),
-            curve to 50% 0 with var(--_r) 0,
-            curve to calc(100% - var(--_v)) var(--_p) with calc(100% - var(--_r)) 0,
-            curve to calc(100% - var(--_p)) var(--_v) with calc(100% - 2 * var(--_p)) calc(2 * var(--_p)),
-            curve to 100% 50% with 100% var(--_r),
-            curve to calc(100% - var(--_p)) calc(100% - var(--_v)) with 100% calc(100% - var(--_r)),
-            curve to calc(100% - var(--_v)) calc(100% - var(--_p)) with calc(100% - 2 * var(--_p)) calc(100% - 2 * var(--_p)),
-            curve to 50% 100% with calc(100% - var(--_r)) 100%,
-            curve to var(--_v) calc(100% - var(--_p)) with var(--_r) 100%,
-            curve to var(--_p) calc(100% - var(--_v)) with calc(2 * var(--_p)) calc(100% - 2 * var(--_p)),
-            curve to 0 50% with 0 calc(100% - var(--_r)),
-            curve to var(--_p) var(--_v) with 0 var(--_r),
-            curve to var(--_v) var(--_p) with calc(2 * var(--_p)) calc(2 * var(--_p))
-        );
-    }
 }
 .card-wrapper:hover::before { opacity: 1; }
 
@@ -404,37 +427,59 @@ html[dir="rtl"] .lang-menu {
        l'orba de fons es mou. El vidre el fa el fons translúcid; el
        gruix de vidre visible (nav, cercador, píndoles) es conserva. */
     overflow: hidden;
-    border-radius: 24%;
+    /* Racó normal: un quadrat, no un squircle. */
+    border-radius: 14px;
     border: 1px solid var(--glass-border-soft);
 }
 
-@supports (clip-path: shape(from 0 0, line to 100% 100%)) {
-    .card {
-        border: none;
-        border-radius: 0;
-        --r: 50%;
-        --_r: clamp(0%, var(--r) / 2, 25%);
-        --_v: calc(var(--_r) * (1 - sqrt(2) / 4));
-        --_p: calc(var(--_v) - var(--_r) / 2);
-        clip-path: shape(
-            from var(--_v) var(--_p),
-            curve to 50% 0 with var(--_r) 0,
-            curve to calc(100% - var(--_v)) var(--_p) with calc(100% - var(--_r)) 0,
-            curve to calc(100% - var(--_p)) var(--_v) with calc(100% - 2 * var(--_p)) calc(2 * var(--_p)),
-            curve to 100% 50% with 100% var(--_r),
-            curve to calc(100% - var(--_p)) calc(100% - var(--_v)) with 100% calc(100% - var(--_r)),
-            curve to calc(100% - var(--_v)) calc(100% - var(--_p)) with calc(100% - 2 * var(--_p)) calc(100% - 2 * var(--_p)),
-            curve to 50% 100% with calc(100% - var(--_r)) 100%,
-            curve to var(--_v) calc(100% - var(--_p)) with var(--_r) 100%,
-            curve to var(--_p) calc(100% - var(--_v)) with calc(2 * var(--_p)) calc(100% - 2 * var(--_p)),
-            curve to 0 50% with 0 calc(100% - var(--_r)),
-            curve to var(--_p) var(--_v) with 0 var(--_r),
-            curve to var(--_v) var(--_p) with calc(2 * var(--_p)) calc(2 * var(--_p))
-        );
-    }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+/* --- Vídeo en bucle al passar per damunt d'una targeta ---
+   Els jocs de Poki tenen un vídeo de la miniatura. En quedar-s'hi
+   damunt, el vídeo es posa en marxa per damunt de la portada; quan se
+   n'ha anat, torna a la portada i es para. El vídeo no es carrega fins
+   que el ratolí hi arriba: així la pàgina no baixa centenes de
+   vídeos que ningú no mira. */
+.card .card-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+    z-index: 2;
+}
+.card-wrapper:hover .card-video,
+.card-video.is-playing {
+    opacity: 1;
 }
 
-.card img { width: 100%; height: 100%; object-fit: cover; }
+/* La portada s'amaga sota el vídeo: si no, es transparenta una mica i
+   el vídeo sembla doble. */
+.card-wrapper:has(.card-video.is-playing) .img-wrap {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+/* --- Targetes 2x2 ---
+   Uns quants jocs ocupen dues files i dues columnes, com les
+   portades d'editorial. El requadre manté la proporció quadrada i el
+   títol va a sota, com a les targetes normals. */
+.card-wrapper.featured {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+.card-wrapper.featured .card {
+    aspect-ratio: 1;
+}
+.card-wrapper.featured .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 0.35rem;
+}
+
 .card svg.game-icon {
     width: 40px; height: 40px; stroke-width: 1.2;
     color: var(--text-main); opacity: 0.3; position: absolute;
@@ -1297,6 +1342,88 @@ td:last-child {
 .mobile-gate-accept:hover { transform: translateY(-1px); }
 .mobile-gate-accept:active { transform: scale(0.98); }
 .mobile-gate-accept:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* --- AVÍS DE JOC NO DISPONIBLE -------------------------------------- */
+/* El crea i el desa player.js. És un mur dins del modal, com l'avís
+   de mòbil: tapa l'iframe (que no carrega res, perquè el fitxer del
+   joc no hi és al servidor) i viu per sota dels botons de tancar i de
+   pantalla completa. */
+
+.game-unavailable {
+    position: absolute;
+    inset: 0;
+    z-index: 2140;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(160deg, var(--glass-bg-strong), var(--glass-bg));
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+    border-radius: 28px;
+    animation: mobile-gate-in 0.25s ease;
+}
+/* `hidden` no basta: el `display: flex` de dalt guanyaria l'estil
+   `display: none` que el navegador hi posa per defecte. */
+.game-unavailable[hidden] { display: none; }
+
+.game-unavailable-card {
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+.game-unavailable-ico {
+    width: 56px; height: 56px;
+    border-radius: 18px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+}
+.game-unavailable-ico svg { width: 26px; height: 26px; }
+
+.game-unavailable-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+}
+
+.game-unavailable-name {
+    font-size: 15px;
+    font-weight: 700;
+    opacity: 0.9;
+}
+.game-unavailable-name:empty { display: none; }
+
+.game-unavailable-text {
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0.7;
+}
+
+.game-unavailable-close {
+    margin-top: 6px;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 12px 30px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+.game-unavailable-close:hover { transform: translateY(-1px); }
+.game-unavailable-close:active { transform: scale(0.98); }
+.game-unavailable-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* --- EL COMPTE --- */
 /* El botó viu al nav, amb la classe `.settings-btn` per heretar-ne la

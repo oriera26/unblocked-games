@@ -51,11 +51,52 @@ export function t(key, params) {
     return esc(get(key, params));
 }
 
+/**
+ * Quant temps pot passar sense que algú doni seny de vida abans de
+ * considerar-lo desconnectat.
+ *
+ * La presença no té servidor: el que es desa al perfil és l'estat i
+ * l'instant en què es va actualitzar. Si el navegador s'ha tancat de
+ * cop, l'última escriptura es queda allà i el temps passa: passat
+ * aquest termini, la persona es veu vermella (desconnectada).
+ */
+export const PRESENCE_STALE_MS = 3 * 60 * 1000;
+
+/**
+ * L'estat de presència que es veu de debò, dades del perfil.
+ *
+ *   - `online`: verd. La pestanya és oberta i hi ha focus.
+ *   - `idle`:   taronja. La pestanya és oberta però no se la mira (o
+ *               acaba de tancar-se): actiu fa poc.
+ *   - `offline`: vermell. No hi ha pestanya o fa massa que no parla.
+ *
+ * @param {{ status?: string, at?: number }} person
+ * @returns {'online'|'idle'|'offline'}
+ */
+export function presenceState(person) {
+    const status = person?.status ?? 'offline';
+    const at = Number(person?.at ?? 0);
+
+    /* Sense marca de temps no hi ha res a comprovar: es creu el que diu
+       el camp `status`. */
+    if (!at) return status === 'online' || status === 'idle' ? status : 'offline';
+
+    const age = Date.now() - at;
+    if (age > PRESENCE_STALE_MS) return 'offline';
+    if (status === 'online' || status === 'idle') return status;
+    return 'offline';
+}
+
+/** La classe CSS del punt de presència d'una persona. */
+export function presenceClass(person) {
+    return `soc-avatar-${presenceState(person)}`;
+}
+
 /** El nom traduït d'un estat de presència. */
 export function statusLabel(status) {
     switch (status) {
         case 'online': return t('social.statusOnline');
-        case 'idle': return t('social.statusIdle');
+        case 'idle': return t('social.statusRecent');
         case 'dnd': return t('social.statusDnd');
         default: return t('social.statusOffline');
     }
@@ -64,7 +105,7 @@ export function statusLabel(status) {
 /** Què està fent algú: el joc si juga, o el seu estat. */
 export function activityLabel(person) {
     if (person?.game) return t('social.nowPlaying', { game: person.game });
-    return statusLabel(person?.status);
+    return statusLabel(presenceState(person));
 }
 
 /** Les inicials d'un nom, per quan no hi ha ni foto ni icona. */

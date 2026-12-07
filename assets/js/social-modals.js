@@ -23,7 +23,7 @@ import {
     fetchMedals,
     notify
 } from './social-store.js';
-import { esc, get, t, activityLabel, avatarMarkup, hydrate } from './social-ui.js';
+import { esc, get, t, activityLabel, avatarMarkup, presenceClass, hydrate } from './social-ui.js';
 import { getLevelForPoints } from './levels.js';
 import { uploadToImgbb } from './social-imgbb.js';
 import { GOAL_STEPS, GOAL_MIN } from './league-score.js';
@@ -147,7 +147,7 @@ export async function openProfile(uid) {
     const streak = person.streak ?? 0;
 
     const avatar = `
-        <span class="soc-avatar soc-avatar-xl soc-avatar-${esc(person.status ?? 'offline')}">
+        <span class="soc-avatar soc-avatar-xl ${presenceClass(person)}">
             ${avatarMarkup(person)}
         </span>`;
 
@@ -445,7 +445,7 @@ export function openLeagueCreate() {
         ? friends.map((friend) => `
             <label class="soc-league-pick">
                 <input type="checkbox" value="${esc(friend.uid)}">
-                <span class="soc-avatar soc-avatar-${esc(friend.status ?? 'offline')}">${avatarMarkup(friend)}</span>
+                <span class="soc-avatar ${presenceClass(friend)}">${avatarMarkup(friend)}</span>
                 <span class="soc-person-name">${esc(friend.name ?? 'Jugador')}</span>
             </label>
         `).join('')
@@ -516,7 +516,7 @@ export function openLeagueInvite(leagueId) {
         <div class="soc-list">
             ${candidates.length ? candidates.map((friend) => `
                 <div class="soc-person soc-league-invite-row">
-                    <span class="soc-avatar soc-avatar-${esc(friend.status ?? 'offline')}">${avatarMarkup(friend)}</span>
+                    <span class="soc-avatar ${presenceClass(friend)}">${avatarMarkup(friend)}</span>
                     <span class="soc-person-main">
                         <span class="soc-person-name">${esc(friend.name ?? 'Jugador')}</span>
                     </span>

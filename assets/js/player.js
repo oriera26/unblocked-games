@@ -19,6 +19,7 @@ import { bindVolumeGame, clearVolumeGame, gameKeyOf, syncVolumeGame, watchVolume
 import { perfModeEnabled } from './settings.js';
 import { gameSrc } from './game-path.js';
 import { downloadGame, isOfflineGame, isOfflineReady } from './offline-games.js';
+import { isAvailable } from './game-availability.js';
 
 // Es reexporta perquè les eines (tools/test-server.mjs) l'importen d'aquí.
 export { gameSrc } from './game-path.js';
@@ -108,6 +109,10 @@ export function initGate() {
         hideGate();
         if (game) openGame(game);
     });
+
+    /* El botó de l'avís de joc no disponible tanca el modal: el joc
+       no s'ha carregat i no hi ha res a veure-hi. */
+    document.getElementById('gameUnavailableClose')?.addEventListener('click', close);
 }
 
 /**
@@ -251,9 +256,19 @@ function openIsolated(game) {
     if (!win) window.location.href = url;
 }
 
-export function launch(game) {
+export async function launch(game) {
     cancelTimers();
     hideLoader();
+
+    /* Un joc que encara no s'ha publicat (els de Poki, ara mateix)
+       es detecta abans d'obrir-lo: si el servidor no el té, es
+       mostra l'avís «encara no està disponible» en lloc d'un
+       requadre trencat. La comprovació és asíncrona, així que
+       l'avís de mòbil i la càrrega es fan després. */
+    if (isLocalGame(game) && !(await isAvailable(gameSrc(game)))) {
+        showUnavailable(game);
+        return;
+    }
 
     // Un joc offline que encara no s'ha baixat no s'obre: s'engega la
     // baixada i prou. La targeta n'ensenya el progrés i, quan acaba, el
@@ -334,6 +349,10 @@ function openGame(game) {
         openInTab(game);
         return;
     }
+
+    // L'avís de joc no disponible és de l'obertura anterior: ara sí
+    // que hi ha un joc de debò.
+    hideUnavailable();
 
     currentGame = game;
     sessionStart = Date.now();
@@ -423,6 +442,59 @@ function cancelTimers() {
     fallbackTimeout = null;
 }
 
+/* --- Avís de joc no disponible --------------------------------------- */
+
+/**
+ * El joc es serveix des d'aquest mateix lloc?
+ *
+ * Els jocs que venen d'un altre domini no es poden comprovar amb un
+ * HEAD (el navegador rebutja la resposta per la CORS), així que es
+ * consideren disponibles sense preguntar.
+ *
+ * @param {object} game
+ * @returns {boolean}
+ */
+function isLocalGame(game) {
+    if (!game) return false;
+    if (isExternalGame(game)) return false;
+    if (isOfflineGame(game)) return false;
+    if (typeof game.direct === 'string' && /^https?:/i.test(game.direct)) return false;
+    return true;
+}
+
+/**
+ * Mostra l'avís de joc no disponible dins del modal.
+ *
+ * Es potxa com un mur: l'iframe no es toca (no hi ha res a
+ * carregar) i el joc queda pendent de tancar.
+ *
+ * @param {object} game
+ */
+function showUnavailable(game) {
+    const modal = document.getElementById('gameModal');
+    const notice = document.getElementById('gameUnavailable');
+    if (!modal) return;
+
+    if (notice) {
+        const title = notice.querySelector('[data-unavailable-title]');
+        if (title) title.textContent = game?.name || '';
+        notice.hidden = false;
+    }
+
+    modal.classList.add('active');
+    hideLoader();
+
+    // El joc no s'ha obert: el comptador de temps no ha de tirar.
+    currentGame = null;
+    sessionStart = null;
+}
+
+/** Amaga l'avís de joc no disponible. */
+function hideUnavailable() {
+    const notice = document.getElementById('gameUnavailable');
+    if (notice) notice.hidden = true;
+}
+
 /* --- L'iframe ------------------------------------------------------ */
 
 /**
@@ -502,6 +574,7 @@ export function close() {
     // Si l'usuari tanca amb l'avís a pantalla, el joc pendent es
     // descarta: no s'ha carregat i no hi ha res a tancar.
     hideGate();
+    hideUnavailable();
     clearVolumeGame();
 
     if (sessionStart && currentGame) {

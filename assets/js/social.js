@@ -27,8 +27,9 @@ import {
 } from './social-store.js';
 import { mountHub, destroyHub, invalidate as invalidateHub, refresh as refreshHub } from './social-hub.js';
 import { mountChat, destroyChat, invalidate as invalidateChat, refresh as refreshChat } from './social-chat.js';
+import { initSocialNotify } from './social-notify.js';
 import { openProfile } from './social-modals.js';
-import { esc, get, t, timeAgo, avatarMarkup, hydrate } from './social-ui.js';
+import { esc, get, t, timeAgo, avatarMarkup, presenceClass, hydrate } from './social-ui.js';
 import { onLangChange } from './i18n.js';
 import { currentView } from './router.js';
 
@@ -52,6 +53,19 @@ let profileSignature = '';
 
 /** Una sincronització manual alhora. */
 let syncing = false;
+
+/**
+ * El Social en segon pla.
+ *
+ * Connecta l'escolta del xat privat i l'avís flotant dels missatges
+ * sense muntar la interfície del Social. Així l'usuari rep els
+ * missatges i veu l'avís encara que no hagi entrat mai al Social: és
+ * justament el cas de qui està jugant.
+ */
+export function startSocialBackground() {
+    startSocialStore();
+    initSocialNotify();
+}
 
 /* ================================================================
    Entrada
@@ -416,7 +430,7 @@ function refreshSidebarProfile() {
     const name = root.querySelector('#sidebarName');
     const desc = root.querySelector('#sidebarDesc');
 
-    avatar.className = `soc-avatar soc-avatar-lg soc-avatar-${esc(me.status ?? 'offline')}`;
+    avatar.className = `soc-avatar soc-avatar-lg ${presenceClass(me)}`;
     avatar.innerHTML = avatarMarkup(me);
 
     name.textContent = me.name ?? 'Jugador';

@@ -43,13 +43,29 @@
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/components.css">
     <link rel="stylesheet" href="assets/css/skeleton.css">
+    <link rel="stylesheet" href="assets/css/boot.css">
     <link rel="stylesheet" href="assets/css/social.css">
+    <link rel="stylesheet" href="assets/css/social-notify.css">
     <!-- Darrer: responsive.css recull tots els punts de tall i ha de poder
          guanyar el que diuen els fitxers de dalt. -->
     <link rel="stylesheet" href="assets/css/responsive.css">
     <link rel="stylesheet" href="assets/css/lqip.css">
 </head>
 <body class="dark-theme">
+
+    <!-- La pàgina de càrrega: negra, amb la icona del mando que
+         respira. La tanca `main.js` quan l'aplicació arrenca (i
+         `boot-watch.js` si no arriba mai). -->
+    <div class="boot-screen" id="bootScreen" role="status" aria-label="S'està carregant">
+        <svg class="boot-screen-pad" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="6" x2="10" y1="11" y2="11"/>
+            <line x1="8" x2="8" y1="9" y2="13"/>
+            <line x1="15" x2="15.01" y1="12" y2="12"/>
+            <line x1="18" x2="18.01" y1="10" y2="10"/>
+            <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
+        </svg>
+    </div>
 
     <!-- Orbe única (blava) pre-desenfocada -->
     <div id="orb-1"></div>
@@ -79,6 +95,12 @@
                 <input type="text" class="search-bar" placeholder="Cerca un joc..." id="gameSearch" data-i18n-ph="search.placeholder">
                 <button type="button" class="search-trigger" aria-label="Cercar" aria-expanded="false" aria-controls="gameSearch" data-i18n-aria="search.aria">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </button>
+            </div>
+
+            <div class="update-wrap" id="updateWrap">
+                <button class="settings-btn update-btn" id="updateBtn" type="button" aria-label="Actualitza el contingut" data-i18n-aria="update.aria" title="Actualitza el contingut" data-i18n-title="update.title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
                 </button>
             </div>
 
@@ -186,24 +208,15 @@
                 <button type="button" class="offline-notice-btn" id="offlineRetry" data-i18n="ui.retry">Torna-ho a provar</button>
             </div>
 
-            <!-- Els esquelets del primer pintat. El mòdul d'arrencada els
-                 substitueix pel catàleg real (resetGrid els esborra); si el
-                 mòdul no arriba mai, boot-watch.js hi posa l'avís amb el
-                 botó de reintentar. -->
-            <div class="grid skeleton-grid" id="gameGrid">
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:0ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:50ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:100ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:150ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:200ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:250ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:300ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:350ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:400ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:450ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:500ms"></div>
-                <div class="skeleton skeleton-card skeleton-grid-item" aria-hidden="true" style="animation-delay:550ms"></div>
-            </div>
+            <!-- La graella. Buida de moment: el mòdul d'arrencada hi
+                 posa les targetes de debò, i cada una es veu de
+                 seguida amb la portada petita desfocada (LQIP) fins
+                 que arriba la gran. Cap esquelet: el que es veu
+                 carregant és la imatge, esborrada.
+
+                 Si el mòdul no arriba mai, boot-watch.js hi posa
+                 l'avís amb el botó de reintentar. -->
+            <div class="grid" id="gameGrid"></div>
             <div id="loadMoreTrigger" class="load-more"></div>
         </section>
 
@@ -267,14 +280,9 @@
     <div class="category-container" id="categoryContainer">
         <div class="category-pill-wrapper" id="pillWrapper">
             <div class="category-active-bg" id="activePill"></div>
-            <!-- Esquelets de la barra mentre el mòdul arrenca; el render
-                 de categories fa replaceChildren i se'ls emporta. -->
-            <span class="skeleton skeleton-cat" aria-hidden="true"></span>
-            <span class="skeleton skeleton-cat" aria-hidden="true"></span>
-            <span class="skeleton skeleton-cat" aria-hidden="true"></span>
-            <span class="skeleton skeleton-cat" aria-hidden="true"></span>
-            <span class="skeleton skeleton-cat" aria-hidden="true"></span>
-            <span class="skeleton skeleton-cat" aria-hidden="true"></span>
+            <!-- Les píldoles les dibuixa el mòdul d'arrencada (renderCategories).
+                 Fins llavors el contenidor és buit: no hi ha cap esquelet
+                 enlloc de la web. -->
         </div>
     </div>
 
@@ -347,6 +355,21 @@
             </div>
             <!-- Avís de mòbil: es mostra abans de carregar cap joc i no
                  toca l'iframe, que segueix a about:blank. El desa player.js. -->
+            <!-- Avís de joc no disponible: el crea player.js quan el
+                 servidor no té el fitxer del joc (els de Poki encara no
+                 es publiquen). És un mur com l'avís de mòbil: l'iframe
+                 no es toca. -->
+            <div id="gameUnavailable" class="game-unavailable" hidden>
+                <div class="game-unavailable-card">
+                    <div class="game-unavailable-ico">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                    </div>
+                    <h2 class="game-unavailable-title" data-i18n="game.unavailable.title">Aquest joc encara no està disponible</h2>
+                    <p class="game-unavailable-name" data-unavailable-title></p>
+                    <p class="game-unavailable-text" data-i18n="game.unavailable.text">Estem preparant la còpia local del joc. De moment, el pots veure a la llista però no jugar-hi.</p>
+                    <button type="button" class="game-unavailable-close" id="gameUnavailableClose" data-i18n="game.unavailable.close">Tancar</button>
+                </div>
+            </div>
             <div id="mobileGate" class="mobile-gate" hidden>
                 <div class="mobile-gate-card">
                     <div class="mobile-gate-ico">

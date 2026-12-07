@@ -74,11 +74,15 @@ const PRECACHE_URLS = [
     './assets/css/layout.css',
     './assets/css/components.css',
     './assets/css/skeleton.css',
+    './assets/css/boot.css',
     './assets/css/responsive.css',
     './assets/css/social.css',
+    './assets/css/social-notify.css',
     './assets/css/lqip.css',
     './assets/css/fonts.css',
     './assets/js/gameList.js',
+    './assets/js/lqip.js',
+    './assets/js/main.js',
     './assets/js/game-volume.js',
     './assets/js/offline.js',
     './assets/js/boot-watch.js',
@@ -147,6 +151,49 @@ async function getCacheNames() {
         games: version + '-games',
         runtime: version + '-runtime'
     };
+}
+
+/**
+ * Les caches que porten la versió al nom.
+ *
+ * Són les que es buiden quan hi ha contingut nou. Els jocs desats
+ * (`ula-offline-games`) i els LQIP (`lqip-v1`) no en tenen i no es
+ * toquen: no tenen res a veure amb la versió del catàleg.
+ *
+ * @param {string} key
+ * @returns {boolean}
+ */
+function isVersionedCache(key) {
+    return /^ula-v.*-(static|games|runtime)$/.test(key);
+}
+
+/**
+ * `version.json` sempre va a la xarxa.
+ *
+ * És el fitxer que diu quina versió hi ha desplegada. Si se servís
+ * des de la memòria cau, la comparació de versions no serviria de
+ * res: la pàgina compararia el fitxer vell amb el fitxer vell i
+ * creuria que tot és al dia.
+ *
+ * @param {Request} request
+ * @param {FetchEvent} event
+ */
+async function serveVersion(request, event) {
+    try {
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response && response.ok) {
+            const copy = response.clone();
+            keepAlive(event, caches.open(LQIP_CACHE).then((cache) => cache.put(request, copy)));
+        }
+        return response;
+    } catch (err) {
+        const cached = await caches.match(request, { ignoreVary: true });
+        if (cached) return cached;
+        return new Response(JSON.stringify({ version: FALLBACK_VERSION }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
 }
 
 /**
@@ -728,6 +775,12 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
+    /* La versió: sempre de la xarxa, mai de la memòria cau. */
+    if (url.pathname.endsWith('/version.json')) {
+        event.respondWith(serveVersion(request, event).catch(() => Response.error()));
+        return;
+    }
+
     /* LQIP: cache-first permanent, sense expiració */
     if (url.pathname.includes('/lqip/') && url.pathname.endsWith('.webp')) {
         event.respondWith(serveLQIP(request, event).catch(() => Response.error()));
@@ -836,6 +889,23 @@ self.addEventListener('message', (event) => {
 
     if (event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
+    }
+
+    /* Neteja del contingut versionat.
+       Buida només les caches que porten la versió al nom: els jocs
+       desats i els LQIP es queden, perquè no tenen res a veure amb la
+       versió del catàleg. */
+    if (event.data.type === 'REFRESH_CONTENT') {
+        event.waitUntil(
+            caches
+                .keys()
+                .then((keys) => Promise.all(keys.filter(isVersionedCache).map((k) => caches.delete(k))))
+                .then(() => {
+                    if (event.source && event.source.postMessage) {
+                        event.source.postMessage({ type: 'CONTENT_REFRESHED' });
+                    }
+                })
+        );
     }
 
     if (event.data.type === 'DOWNLOAD_OFFLINE') {

@@ -360,16 +360,57 @@
     height: 15px;
 }
 
+/* Els tres colors de presència:
+     verd    = actiu (la pestanya és oberta i hi ha focus)
+     taronja = actiu fa poc (pestanya oberta, sense focus)
+     vermell = desconnectat (no hi ha pestanya o fa massa que no parla) */
 .soc-avatar-online::after {
     background: #34c759;
 }
 
 .soc-avatar-idle::after {
-    background: #ffcc00;
+    background: #ff9f0a;
 }
 
 .soc-avatar-offline::after {
-    background: #8e8e93;
+    background: #ff453a;
+}
+
+/* ============================================================
+   El cercle blau de missatges no llegits
+   ============================================================ */
+
+/* El comptador pot arribar a +99: el cercle creix en horitzontal, però
+   no es deforma perquè el text es queda centrat i la mida mínima
+   l'imposa el `min-width`. */
+.soc-unread {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #0a84ff;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.2px;
+    flex: 0 0 auto;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.soc-unread:empty {
+    display: none;
+}
+
+/* L'hora del darrer missatge, a l'esquerra del cercle. */
+.soc-chat-when {
+    font-size: 11px;
+    opacity: 0.6;
+    white-space: nowrap;
+    flex: 0 0 auto;
 }
 
 /* ============================================================
@@ -1005,6 +1046,22 @@
     font-size: 13.5px;
     text-align: left;
     cursor: pointer;
+}
+
+/* El nom ocupa el que queda; el cercle blau i l'hora se peguen a la
+   dreta, sempre al mateix lloc. */
+.soc-chat-person .soc-person-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Amb missatges pendents, el nom es posa en blanc i el cercle blau
+   Crida l'atenció. */
+.soc-chat-person.has-unread .soc-person-name {
+    font-weight: 700;
 }
 
 .soc-chat-person:hover,

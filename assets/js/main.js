@@ -37,6 +37,7 @@ import { initCacheControl, initSyncCacheControl, initLangSelect, initProgressRes
 import { startDetection } from './detection.js';
 import { initI18n, onLangChange, t } from './i18n.js';
 import { initPlayerMenu } from './volume.js';
+import { initUpdate } from './update.js';
 
 /** Dins d'Electron no hi ha pestanya: la detecció i el SW no hi tenen sentit. */
 const isDesktop = Boolean(window.ulaDesktop);
@@ -468,7 +469,10 @@ function optimitzaOrba() {
         const espera = () => {
             if (decidit) return;
             const grid = document.querySelectorAll('#gameGrid .card-wrapper').length;
-            const carregant = document.querySelectorAll('.card-loading').length;
+            /* Una portada encara no posada enlloc (`loaded` és la classe
+               que hi posa `ui.js` quan la imatge gran i el vídeo han
+               arribat). */
+            const carregant = document.querySelectorAll('#gameGrid .img-wrap:not(.loaded)').length;
             if (grid > 0 && carregant === 0) {
                 window.setTimeout(mostra, 300);
             } else {
@@ -551,6 +555,40 @@ function openSocial() {
     return socialLoad.then((mod) => mod.initSocial());
 }
 
+/**
+ * El Social en segon pla.
+ *
+ * El xat privat ha de funcionar també quan l'usuari no és al Social:
+ * si està jugant i li arriba un missatge, l'avís flotant l'ha de
+ * poder ensenyar. Per això l'escolta dels missatges s'engega de
+ * seguida (en quant hi ha sessió), però la interfície del Social es
+ * carrega només quan s'hi va.
+ */
+let socialBackground = null;
+function startSocialBackground() {
+    if (socialBackground) return socialBackground;
+    socialBackground = import('./social.js')
+        .then((mod) => mod.startSocialBackground())
+        .catch(() => { socialBackground = null; });
+    return socialBackground;
+}
+
+/**
+ * Tanca la pàgina de càrrega (la negra amb el mando).
+ *
+ * Es tanca quan la graella ja té les primeres targetes dibuixades:
+ * fins llavors el fons negre és el que fa de requadre i, amb les
+ * portades desfocades a sota, el passage es veu suau.
+ */
+function hideBootScreen() {
+    const boot = document.getElementById('bootScreen');
+    if (!boot) return;
+    boot.classList.add('is-hidden');
+    /* Un cop amagada no cal que continuï al DOM: el `transition` del
+       CSS necessita el temps de l'esvaïment i prou. */
+    window.setTimeout(() => boot.remove(), 700);
+}
+
 async function start() {
     // L'aplicació ja corre: el marge de `boot-watch.js` es pot plegar
     // (l'escolta al document; vegeu el seu capçal).
@@ -595,6 +633,7 @@ async function start() {
     initSettings();
     initCacheControl();
     initSyncCacheControl();
+    initUpdate();
     initProgressReset('resetProgressBtn', () => {
         resetProgress();
         // Si les estadístiques són a la pantalla, han de reflectir-ho
@@ -607,6 +646,11 @@ async function start() {
     // resta) i abans d'arrencar el routing: el que pengi de la sessió
     // pot esperar `whenAuthReady()` sense por de perdre's res.
     initAuth();
+
+    /* El xat privat escolta en segon pla: l'avís dels missatges ha de
+       poder sortir mentre l'usuari juga, encara que no hagi entrat al
+       Social mai. */
+    startSocialBackground();
 
     // La sincronització va després del compte: escolta els mateixos
     // canvis de sessió i, si algú ja hi és, no es perd el primer avís.
@@ -633,6 +677,10 @@ async function start() {
     await initOffline(GAMES);
 
     applyFilters();
+
+    /* La pàgina negra ja no fa falta: la graella té les primeres
+       targetes (amb la portada desfocada a sota). */
+    hideBootScreen();
 
     // Si l'URL demanava les estadístiques o el social i no hi ha jocs
     // visibles, `applyFilters` no hi arriba, així que hi anem igualment.

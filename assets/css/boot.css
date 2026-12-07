@@ -1,0 +1,57 @@
+/* ============================================================
+   boot.css · la pàgina de càrrega
+
+   Negre, i la icona d'un mando que respira: l'opacitat puja i
+   baixa en bucle. No hi ha cap text ni cap barra de progrés: la
+   pàgina encara no sap quant queda, i una barra que mentiria
+   val menys que res.
+
+   La pantalla es tanca quan l'aplicació arrenca (main.js) i també
+   si no arriveu mai (boot-watch.js posa l'avís de reintent).
+   ============================================================ */
+
+.boot-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background: #000;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 500ms ease, visibility 500ms ease;
+}
+
+.boot-screen.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* --- El mando --------------------------------------------------
+   L'opacitat va de baixa a alta i tornen a baixar: un sopir, no
+   un parpelleig. */
+.boot-screen-pad {
+    width: clamp(72px, 14vw, 112px);
+    height: auto;
+    color: #fff;
+    opacity: 0.12;
+    animation: boot-screen-breathe 1.9s ease-in-out infinite;
+}
+
+@keyframes boot-screen-breathe {
+    0%, 100% { opacity: 0.1; transform: scale(0.97); }
+    50% { opacity: 0.95; transform: scale(1); }
+}
+
+/* Sense moviment: el mando hi és, però no respira. L'opacitat
+   mitjana es queda en un valor que es llegeix. */
+@media (prefers-reduced-motion: reduce) {
+    .boot-screen-pad {
+        animation: none;
+        opacity: 0.6;
+    }
+    .boot-screen {
+        transition: opacity 200ms ease, visibility 200ms ease;
+    }
+}

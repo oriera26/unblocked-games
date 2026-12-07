@@ -1,0 +1,238 @@
+/* ============================================================
+   social-notify.css · l'avís flotant dels missatges
+   ============================================================
+
+   Viu a la dreta de dalt, per damunt de tot. Comença sent només una
+   campana petita que trembla; quan s'expandeix, el cos es desplega
+   cap a l'esquerra (el contenidor està ancorat a la dreta) i hi cab
+   el nom, l'hora, el missatge i el botó de respondre.
+
+   La transició del cos és de `max-width` i `opacity`: el navegador
+   calcula la mida final, de manera que el text no es talla a mitges
+   mentre s'obre.
+   ============================================================ */
+
+.soc-notify-host {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.soc-notif {
+    display: flex;
+    /* El cos va a l'esquerra de la campana i s'hi obre cap enrere:
+       la campana és el que queda a la dreta, sempre al mateix lloc. */
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: min(92vw, 330px);
+    pointer-events: auto;
+}
+
+/* --- El cos: el text que apareix en obrir l'avís ---------------- */
+
+.soc-notif-body {
+    order: 2;
+    overflow: hidden;
+    max-width: 0;
+    opacity: 0;
+    padding: 0;
+    border-radius: 14px;
+    background: rgba(18, 20, 28, 0.94);
+    border: 1px solid var(--glass-border-soft);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+    backdrop-filter: var(--glass-filter-small);
+    -webkit-backdrop-filter: var(--glass-filter-small);
+    transition:
+        max-width 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+        opacity 0.22s ease,
+        padding 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.soc-notif[data-state="open"] .soc-notif-body,
+.soc-notif[data-state="reply"] .soc-notif-body {
+    max-width: 280px;
+    opacity: 1;
+    padding: 10px 12px;
+}
+
+.soc-notif[data-state="closing"] .soc-notif-body {
+    max-width: 0;
+    opacity: 0;
+    padding: 0;
+}
+
+.soc-notif-head {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-bottom: 3px;
+}
+
+.soc-notif-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.soc-notif-time {
+    font-size: 11px;
+    opacity: 0.6;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.soc-notif-msg {
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--text-main);
+    opacity: 0.92;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+/* --- Les accions: respondre i enviar ---------------------------- */
+
+.soc-notif-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-top: 7px;
+}
+
+.soc-notif-reply,
+.soc-notif-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--glass-border-soft);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.soc-notif-reply:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateX(-2px);
+}
+
+.soc-notif-reply svg,
+.soc-notif-send svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2;
+}
+
+/* Enviar: blau, perquè és l'acció de debò. */
+.soc-notif-send {
+    background: #0a84ff;
+    border-color: #0a84ff;
+    color: #fff;
+}
+
+.soc-notif-send:hover {
+    background: #409cff;
+    transform: scale(1.06);
+}
+
+/* El requadre per escriure. Ocupa poc: una línia que creix. */
+.soc-notif-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.soc-notif-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-height: 90px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border-soft);
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.3;
+    resize: none;
+}
+
+.soc-notif-input:focus {
+    outline: none;
+    border-color: rgba(10, 132, 255, 0.6);
+}
+
+/* --- La campana: l'estat inicial i final ------------------------ */
+
+.soc-notif-bell {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--glass-border-soft);
+    border-radius: 12px;
+    background: rgba(18, 20, 28, 0.94);
+    color: #0a84ff;
+    cursor: pointer;
+    flex: 0 0 auto;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    transition: transform 0.2s ease, opacity 0.25s ease;
+}
+
+.soc-notif-bell svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2;
+}
+
+/* Mentre l'avís és només la icona, la campana trembla: així s nota
+   que hi ha alguna cosa, sense cridar l'atenció. */
+.soc-notif[data-state="icon"] .soc-notif-bell {
+    animation: soc-notif-ring 0.9s ease-in-out infinite;
+}
+
+.soc-notif[data-state="closing"] {
+    opacity: 0;
+    transform: translateX(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+@keyframes soc-notif-ring {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(-11deg); }
+    30% { transform: rotate(9deg); }
+    45% { transform: rotate(-6deg); }
+    60% { transform: rotate(4deg); }
+    75% { transform: rotate(-2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .soc-notif[data-state="icon"] .soc-notif-bell { animation: none; }
+    .soc-notif-body { transition: opacity 0.2s ease; }
+    .soc-notif[data-state="open"] .soc-notif-body,
+    .soc-notif[data-state="reply"] .soc-notif-body { max-width: 280px; }
+}

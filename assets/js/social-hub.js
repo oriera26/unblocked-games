@@ -19,10 +19,11 @@ import {
     markNotificationsRead,
     isFriend,
     leagueRows,
-    leaveLeague
+    leaveLeague,
+    unreadFor
 } from './social-store.js';
 import { breakdown } from './league-score.js';
-import { esc, get, t, timeAgo, statusLabel, avatarMarkup, hydrate } from './social-ui.js';
+import { esc, get, t, timeAgo, statusLabel, avatarMarkup, presenceClass, presenceState, hydrate } from './social-ui.js';
 import { openProfile, openLeagueCreate, openLeagueInvite, openConfirm } from './social-modals.js';
 
 let root = null;
@@ -179,7 +180,7 @@ function paint(el, html, key) {
 }
 
 function refreshHeader() {
-    const online = state.friends.filter((friend) => friend.status === 'online').length;
+    const online = state.friends.filter((friend) => presenceState(friend) === 'online').length;
     const badge = root.querySelector('#hubOnlineBadge');
     badge.textContent = String(online);
     badge.title = t('social.statusOnline');
@@ -246,8 +247,10 @@ function refreshFriendsBody() {
 function sortFriends(list) {
     const weight = (friend) => {
         if (friend.pinned) return 0;
-        if (friend.status === 'online') return 1;
-        return 2;
+        const state_ = presenceState(friend);
+        if (state_ === 'online') return 1;
+        if (state_ === 'idle') return 2;
+        return 3;
     };
     return [...list].sort((a, b) => {
         const diff = weight(a) - weight(b);
@@ -257,12 +260,12 @@ function sortFriends(list) {
 }
 
 function personRow(person, extra = '') {
-    const status = person.status ?? 'offline';
+    const status = presenceState(person);
     const uid = esc(person.uid);
 
     return `
         <div class="soc-person" data-act="profile" data-uid="${uid}" role="button" tabindex="0">
-            <span class="soc-avatar soc-avatar-${esc(status)}">
+            <span class="soc-avatar ${presenceClass(person)}">
                 ${avatarMarkup(person)}
             </span>
             <span class="soc-person-main">
@@ -271,6 +274,22 @@ function personRow(person, extra = '') {
             </span>
             <span class="soc-person-side">${extra}</span>
         </div>
+    `;
+}
+
+/**
+ * El cercle blau amb el compte de missatges no llegits i l'hora del
+ * darrer missatge.
+ *
+ * @param {string} uid  la persona amb qui es parla
+ * @returns {string} el codi HTML del costat dret de la fila
+ */
+function unreadBadge(uid) {
+    const { count, lastAt } = unreadFor(uid);
+    if (!count) return '';
+    return `
+        <span class="soc-chat-when">${lastAt ? timeAgo(lastAt) : ''}</span>
+        <span class="soc-unread" aria-label="${t('social.unread', { n: count })}">${count > 99 ? '+99' : count}</span>
     `;
 }
 
@@ -286,7 +305,8 @@ function renderFriends() {
                 aria-label="${t('social.pin')}" title="${t('social.pin')}">
             <span data-lucide="pin" data-size="14"></span>
         </button>
-        ${friend.status === 'online' ? `<span class="soc-dot-label">${statusLabel('online')}</span>` : ''}
+        ${unreadBadge(friend.uid)}
+        ${presenceState(friend) === 'online' ? `<span class="soc-dot-label">${statusLabel('online')}</span>` : ''}
     `)).join('')}</div>`;
 }
 
@@ -445,7 +465,7 @@ function renderLeagueMember(league, member, index) {
             <div class="soc-league-row ${member.me ? 'is-me' : ''} ${index < 3 ? 'is-top' : ''}"
                  data-act="profile" data-uid="${esc(member.uid)}" role="button" tabindex="0">
                 <span class="soc-league-pos">${medal}</span>
-                <span class="soc-avatar soc-avatar-${member.me ? 'online' : 'offline'}">${avatarMarkup(member)}</span>
+                <span class="soc-avatar ${member.me ? 'soc-avatar-online' : 'soc-avatar-offline'}">${avatarMarkup(member)}</span>
                 <span class="soc-person-name">${esc(member.name)}</span>
                 <span class="soc-league-xp">${member.xp} ${t('ui.xp')}</span>
                 <button type="button" class="soc-league-toggle" data-act="league-toggle"

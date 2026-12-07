@@ -2,18 +2,23 @@
  * social-chat.js · el xat dins del panell lateral (pestanya Xat).
  *
  * Dues pantalles dins de la mateixa targeta: l'inici, amb la llista de
- * converses (el canal global, un per lliga i un xat per persona), i la
- * conversa oberta, amb la seva capçalera, el registre i el formulari. Com al
+ * converses (un canal per lliga i un xat per persona) i la conversa
+ * oberta, amb la seva capçalera, el registre i el formulari. Com al
  * hub, l'estructura es munta una sola vegada i el refresc només toca el
  * que canvia: així l'input no perd ni el text ni el focus quan arriba
  * un missatge nou.
+ *
+ * No hi ha xat global: es parla en privat (amb una persona o amb una
+ * lliga). A la llista, el cercle blau és el compte de missatges no
+ * llegits i al costat hi ha l'hora del darrer missatge.
  */
 
 import {
     state, sendChatMessage, myUid,
-    chatHome, showChatHome, openChatChannel, openChatWith
+    chatHome, showChatHome, openChatChannel, openChatWith,
+    markChannelRead, lastMessageAt
 } from './social-store.js';
-import { esc, t, timeAgo, avatarMarkup, activityLabel, hydrate } from './social-ui.js';
+import { esc, t, timeAgo, avatarMarkup, activityLabel, presenceClass, hydrate } from './social-ui.js';
 
 let root = null;
 
@@ -74,11 +79,6 @@ export function mountChat(container) {
 
         if (row.dataset.chat === 'league') {
             openChatChannel(row.dataset.id);
-            return;
-        }
-
-        if (row.dataset.chat === 'global') {
-            openChatChannel('global');
             return;
         }
 
@@ -144,14 +144,9 @@ function refreshLabels() {
 function refreshHome() {
     refreshLabels();
 
-    const rows = [`
-        <button type="button" class="soc-chat-person" data-chat="global">
-            <span class="soc-avatar soc-avatar-mini"><span class="soc-avatar-glyph">🌐</span></span>
-            <span class="soc-person-name">${esc(t('social.chat'))}</span>
-        </button>
-    `];
+    const rows = [];
 
-    // Un canal per cada lliga de què som membres.
+    /* Un canal per cada lliga de què som membres. */
     for (const channel of state.chat.channels) {
         if (channel.kind !== 'league') continue;
         rows.push(`
@@ -162,19 +157,34 @@ function refreshHome() {
         `);
     }
 
+    /* Les converses privades. A la dreta, el cercle blau amb el compte
+       de missatges no llegits; a l'esquerra, l'hora del darrer. */
     for (const person of chatHome()) {
+        const unread = Number(person.unread ?? 0);
+        const lastAt = Number(person.lastAt ?? 0);
         rows.push(`
-            <button type="button" class="soc-chat-person" data-chat="dm"
+            <button type="button" class="soc-chat-person ${unread ? 'has-unread' : ''}" data-chat="dm"
                     data-uid="${esc(person.uid)}"
                     data-name="${esc(person.name ?? '')}"
                     data-icon="${esc(person.icon ?? '')}"
                     data-photo="${esc(person.photo ?? '')}"
                     data-status="${esc(person.status ?? 'offline')}">
-                <span class="soc-avatar soc-avatar-mini soc-avatar-${esc(person.status ?? 'offline')}">
+                <span class="soc-avatar soc-avatar-mini ${presenceClass(person)}">
                     ${avatarMarkup(person)}
                 </span>
                 <span class="soc-person-name">${esc(person.name ?? 'Jugador')}</span>
+                <span class="soc-chat-when">${lastAt ? timeAgo(lastAt) : ''}</span>
+                ${unread ? `<span class="soc-unread" aria-label="${t('social.unread', { n: unread })}">${unread > 99 ? '+99' : unread}</span>` : ''}
             </button>
+        `);
+    }
+
+    if (!rows.length) {
+        rows.push(`
+            <div class="soc-empty">
+                <span class="soc-empty-icon" aria-hidden="true">💬</span>
+                <p>${t('social.noChats')}</p>
+            </div>
         `);
     }
 
@@ -186,14 +196,13 @@ function refreshHome() {
 function refreshThread() {
     refreshLabels();
 
-    const channel = state.chat.channels.find((c) => c.id === state.chat.active)
-        ?? { id: 'global', kind: 'global' };
+    const channel = state.chat.channels.find((c) => c.id === state.chat.active);
+    if (!channel) return;
 
     const name = channel.kind === 'dm'
         ? (channel.name || 'Jugador')
-        : channel.kind === 'league'
-            ? (channel.name || t('social.league'))
-            : t('social.chat');
+        : (channel.name || t('social.league'));
+
     const nameEl = root.querySelector('#chatThreadName');
     if (nameEl.textContent !== name) nameEl.textContent = name;
 
@@ -208,10 +217,11 @@ function refreshThread() {
         avatar.dataset.signature = signature;
         avatar.innerHTML = channel.kind === 'dm'
             ? avatarMarkup(channel)
-            : channel.kind === 'league'
-                ? `<span class="soc-avatar-glyph">${esc(channel.icon || '🏆')}</span>`
-                : '<span class="soc-avatar-glyph">🌐</span>';
+            : `<span class="soc-avatar-glyph">${esc(channel.icon || '🏆')}</span>`;
     }
+
+    /* La conversa oberta no té missatges pendents. */
+    markChannelRead(channel.id);
 
     refreshMessages();
 }

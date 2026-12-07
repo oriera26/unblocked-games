@@ -4,52 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://ported2browser.app https://gamea.azgame.io; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
-  <title>Escape Road 3</title>
   <!--
-    Escape Road 3 · l'encuem des de azgame.io.
+    Escape Road 3 · còpia local del joc.
 
-    El joc (motor i dades) no es copia en aquest lloc: aquí només hi ha el
-    requadre que el mostra. Si el navegador el rebutja, el botó "Obrir el
-    joc" l'obre en una pestanya nova, on el joc és sempre accessible.
+    El joc (motor, dades i imatges) el servim nosaltres des de
+    `assets/games/escape-road-3/`: abans era un requadre d'azgame.io, i
+    el navegador el bloquejava perquè el catàleg és una pàgina aïllada i
+    la resposta de tercers no declara cap política d'aïllament. Ara és
+    del mateix origen i es juga dins del modal del catàleg.
+
+    S'ha tret el codi que comprovava el domini i redirigia a azgames.io
+    (amb el `referrerpolicy="no-referrer"` del requadre del catàleg, el
+    joc es desactivava sol), i també els scripts de Firebase i de la SDK
+    d'azgame, que només servien per a les mètriques i els anuncis.
   -->
-  <link rel="stylesheet" href="_embed/embed.css">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <title>Escape Road 3</title>
+  <link rel="stylesheet" href="escape-road-3/26051406/theme/game.css">
 </head>
-<body data-game="escaperoad3">
+<body>
 
-  <div class="ug-stage">
-    <iframe id="ug-frame" class="ug-frame" title="Escape Road 3"></iframe>
-  </div>
+<div id="unity-container" style="display: none;">
+  <canvas id="unity-canvas"></canvas>
+</div>
 
-  <div id="ug-loading" class="ug-loading">
-    <div class="ug-spinner"></div>
-    <div>Carregant el joc...</div>
-  </div>
-
-  <header id="ug-bar" class="ug-bar">
-    <div class="ug-title">
-      <span id="ug-title">Escape Road 3</span>
-      <small id="ug-note">Escapa del trànsit</small>
+<div id="loadingBlock" style="">
+  <div class="jss31 jss34 jss1">
+    <div style="position: absolute; font-family: Arial, Helvetica, sans-serif; bottom: 10px; right: 10px; font-size: 18px; color: #ffffff; opacity: 0.5;">26051406</div>
+    <div class="spinner"></div>
+    <div class="jss31 jss34 jss48" style="flex: 1 1 0%;">
+      <div class="jss32">
+        <div class="jss7 jss9 jss20 jss3">
+          <div class="jss125">
+            <div class="jss123">
+              <img src="escape-road-3/26051406/logo.png" alt="Escape Road 3">
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <button id="ug-full" class="ug-btn" type="button" title="Pantalla completa">Pantalla completa</button>
-    <a id="ug-open" class="ug-btn is-primary" href="https://gamea.azgame.io/escape-road-3/" target="_blank" rel="noopener">Obrir el joc</a>
-    <button id="ug-help-btn" class="ug-btn" type="button" title="Ajuda">?</button>
-  </header>
+    <div class="jss31 jss34" style="flex: 3 1 0%;">
+      <div class="jss32">
+        <div class="jss31 jss34 jss39 jss50 gameloader">
+          <div class="jss32">
+            <div class="gameloader-game-name">Escape Road 3</div>
+          </div>
+          <div class="jss32 gameloader-logo">
+            <img id="game-logo" src="escape-road-3/26051406/loading.png" alt="">
+          </div>
+          <div class="jss32">
+            <div>
+              <div class="gameloader-progressbar" id="progress_fill" style="width: 0%;"></div>
+              <div class="gameloader-progress-info" id="progress_text">Carregant el joc...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-  <aside id="ug-help" class="ug-help" hidden>
-    <h2>Com es juga</h2>
-    <p>Aquest joc l'encuem des de <a href="https://gamea.azgame.io/escape-road-3/" target="_blank" rel="noopener">azgame.io</a>;
-      el motor i les dades no es copien en aquest lloc.</p>
-    <ul>
-      <li>Al requadre apareix un botó per començar la partida: fes-hi clic
-        i el joc s'engega dins del marc.</li>
-      <li>Si el requadre no carrega, prem <strong>Obrir el joc</strong>:
-        s'obre en una pestanya nova i es juga igual.</li>
-      <li>La partida es guarda al navegador, com sempre.</li>
-      <li>Es pot jugar amb teclat, ratolí i comandament.</li>
-    </ul>
-  </aside>
+<script src="escape-road-3/26051406/config.js"></script>
+<script src="escape-road-3/26051406/shims.js"></script>
+<script src="escape-road-3/26051406/boot.js"></script>
 
-  <script src="_embed/embed.js"></script>
 </body>
 </html>

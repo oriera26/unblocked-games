@@ -26,7 +26,7 @@
  *   chats/{parella}     uids: [a, b], members: { uid: { name, photo, icon } },
  *                       at, last: { fromUid, text, at }
  *   chats/{parella}/messages/{id}
- *                       igual que els del canal global (xat 1 a 1; la
+ *                       igual que els d'un canal de lliga (xat 1 a 1; la
  *                       parella és uid1__uid2 ordenats)
  */
 
@@ -69,6 +69,31 @@ function emit() {
     }
 }
 
+/** Els subscriptors que volen saber quan arriba un missatge nou. */
+const incomingListeners = new Set();
+
+/**
+ * Subscriu qui vulgui saber quan arriba un missatge d'una altra
+ * persona.
+ *
+ * Rebu el missatge sencer, el canal on ha arribat i la persona que
+ * l'ha enviat. És el que fa possible l'avís flotant quan l'usuari
+ * està jugant i no mira el Social.
+ *
+ * @param {(message: object, channel: object) => void} listener
+ * @returns {() => void}
+ */
+export function onIncomingMessage(listener) {
+    incomingListeners.add(listener);
+    return () => incomingListeners.delete(listener);
+}
+
+function emitIncoming(message, channel) {
+    for (const listener of [...incomingListeners]) {
+        try { listener(message, channel); } catch { /* un subscriber trencat no atura la resta */ }
+    }
+}
+
 /* ================================================================
    Estat
    ================================================================ */
@@ -92,10 +117,13 @@ function blankState() {
         giftBalance: 0,
 
         chat: {
-            active: 'global',       // el canal o la conversa oberta
+            active: null,          // el canal o la conversa oberta
             view: 'home',           // home (llista) | thread (conversa)
-            channels: [{ id: 'global', kind: 'global' }],
-            messages: { global: [] }
+            channels: [],           // només converses privades (1 a 1 i lligues)
+            messages: {},
+            /* Missatges no llegits, per canal: { count, lastAt }.
+               El compte el torna a zero quan s'obre la conversa. */
+            unread: {}
         }
     };
 }
@@ -193,7 +221,7 @@ async function connect(user) {
    Una mica de mà als accessos a Firestore
    ================================================================ */
 
-/** La connexió, o null si encara no està engegada. */
+/** La connexió, o null si encara no s'ha engegada. */
 function fs() {
     return firestore();
 }
@@ -317,11 +345,22 @@ function watchSelf(user) {
 }
 
 /**
- * Presència senzilla: amb la pestanya visible estic «en línia»; amb la
- * pestanya amagada, «inactiu». No hi ha servidor de presència a Spark,
- * així que aquest és el senyal que hi ha; val més dir la veritat que
- * inventar-se un «en línia» permanent.
+ * Presència: tres colors i prou.
+ *
+ *   - verd:    la pestanya és oberta i hi ha focus (està jugant o
+ *              mirant la pàgina).
+ *   - taronja: la pestanya és oberta però no se la mira, o fa poc que
+ *              s'ha tancat. «Actiu fa poc».
+ *   - vermell: no hi ha pestanya o fa massa que no parla.
+ *
+ * No hi ha servidor de presència a Spark, així que el senyal és el
+ * mateix document del perfil: s'hi escriu l'estat i l'instant
+ * (`at`). Cada quaranta segons es refresca, de manera que si el
+ * navegador es tanca de cop, el `at` es queda vell i tothom el veu
+ * vermell sense que calgui escriure res en absolut.
  */
+const PRESENCE_HEARTBEAT_MS = 40000;
+
 function startPresence(user) {
     const connection = fs();
     if (!connection) return;
@@ -329,15 +368,49 @@ function startPresence(user) {
     const ref = api.doc(db, 'profiles', user.uid);
 
     let last = null;
-    const sync = () => {
-        const status = document.visibilityState === 'visible' ? 'online' : 'idle';
-        if (status === last) return;
+    let timer = null;
+
+    const write = (status) => {
         last = status;
         api.setDoc(ref, { status, at: Date.now() }, { merge: true }).catch(() => {});
     };
 
+    const sync = () => {
+        const visible = document.visibilityState === 'visible';
+        const focused = typeof document.hasFocus === 'function' ? document.hasFocus() : true;
+        /* Sense focus perquè l'usuari ha clicat fora de la pestanya no
+           compta com a actiu: la pestanya hi és, però no hi és. */
+        const status = visible && focused ? 'online' : 'idle';
+        if (status === last) return;
+        write(status);
+    };
+
+    const beat = () => {
+        const visible = document.visibilityState === 'visible';
+        const focused = typeof document.hasFocus === 'function' ? document.hasFocus() : true;
+        write(visible && focused ? 'online' : 'idle');
+    };
+
     document.addEventListener('visibilitychange', sync);
-    unsubs.push(() => document.removeEventListener('visibilitychange', sync));
+    window.addEventListener('focus', sync);
+    window.addEventListener('blur', sync);
+    unsubs.push(() => {
+        document.removeEventListener('visibilitychange', sync);
+        window.removeEventListener('focus', sync);
+        window.removeEventListener('blur', sync);
+        if (timer) clearInterval(timer);
+        timer = null;
+    });
+
+    /* En tancar la pestanya no es pot escriure res (Firestore no
+       accepta `sendBeacon`), però l'últim `at` que hi ha ja és
+       prou: quan passin uns minuts, la persona es veu vermella. */
+    window.addEventListener('pagehide', () => {
+        if (timer) clearInterval(timer);
+        timer = null;
+    }, { once: true });
+
+    timer = setInterval(beat, PRESENCE_HEARTBEAT_MS);
     sync();
 }
 
@@ -458,6 +531,9 @@ function watchFriendships(user) {
         state.requests = requests;
         state.sentRequests = sentRequests;
         refreshPeopleProfiles([...uids]);
+        /* Cada amic té el seu xat 1 a 1 escoltat: és el que permet
+           veure els missatges que arriben quan un està jugant. */
+        watchFriendConversations();
         emit();
     }));
 }
@@ -500,6 +576,9 @@ function mergePersonProfile(profile) {
         person.photo = profile.photo ?? '';
         person.icon = profile.icon ?? '';
         person.status = profile.status ?? 'offline';
+        /* L'instant de l'última senyal de vida: sense això no es pot
+           saber si el vermell vol dir «ara mateix» o «fa una hora». */
+        person.at = profile.at ?? person.at ?? 0;
         person.game = profile.game ?? null;
         person.xp = profile.points ?? 0;
         person.lvl = profile.lvl ?? 1;
@@ -681,6 +760,7 @@ function watchSuggestions(user) {
                 photo: data.photo ?? '',
                 icon: data.icon ?? '',
                 status: data.status ?? 'offline',
+                at: data.at ?? 0,
                 xp: data.points ?? 0
             });
         });
@@ -1474,7 +1554,7 @@ function watchChat() {
     for (const channel of state.chat.channels) watchChannel(channel);
 }
 
-/** Escolta els missatges d'un canal: el global o un xat 1 a 1. */
+/** Escolta els missatges d'un canal: el d'una lliga o un xat 1 a 1. */
 function watchChannel(channel) {
     const connection = fs();
     if (!connection || watched.has(channel.id)) return;
@@ -1489,12 +1569,133 @@ function watchChannel(channel) {
         api.limit(50)
     );
 
+    /* El primer cop que arriben els missatges no són «nous»: són els
+       que ja hi havia. No s'han de comptar com a no llegits ni han de
+       fer saltar cap avís. */
+    let primed = false;
+
     unsubs.push(api.onSnapshot(q, (snap) => {
-        state.chat.messages[channel.id] = snap.docs
+        const messages = snap.docs
             .map((doc) => ({ id: doc.id, ...doc.data() }))
             .reverse();
+
+        if (!primed) {
+            primed = true;
+            state.chat.messages[channel.id] = messages;
+            const entry = state.chat.unread[channel.id] ?? { count: 0, lastAt: 0 };
+            const last = messages.length ? Number(messages[messages.length - 1].at ?? 0) : 0;
+            if (last > entry.lastAt) entry.lastAt = last;
+            state.chat.unread[channel.id] = entry;
+            emit();
+            return;
+        }
+
+        /* Abans de substituir-los, es mira què hi havia: el compte de
+           no llegits es fa amb la diferència. */
+        countUnread(channel, messages, state.chat.messages[channel.id] ?? []);
+        state.chat.messages[channel.id] = messages;
         emit();
     }));
+}
+
+/**
+ * Compta els missatges nous que no s'han llegit.
+ *
+ * Només compten els que venen d'una altra persona i només si la
+ * conversa no és la que s'està mirant: si l'usuari té oberta la
+ * conversa, el que arriba ja s'ha llegit.
+ */
+function countUnread(channel, messages, previous = []) {
+    const known = new Set(previous.map((message) => message.id));
+
+    let added = 0;
+    let lastAt = 0;
+    const fresh = [];
+    for (const message of messages) {
+        if (message.at) lastAt = Math.max(lastAt, Number(message.at) || 0);
+        if (known.has(message.id)) continue;
+        if (message.fromUid && message.fromUid === myUid()) continue;
+        added++;
+        fresh.push(message);
+    }
+
+    const entry = state.chat.unread[channel.id] ?? { count: 0, lastAt: 0 };
+    if (lastAt > entry.lastAt) entry.lastAt = lastAt;
+
+    if (!added) {
+        state.chat.unread[channel.id] = entry;
+        return;
+    }
+
+    const isOpen = state.chat.active === channel.id && state.chat.view === 'thread';
+    if (isOpen) {
+        state.chat.unread[channel.id] = entry;
+    } else {
+        entry.count += added;
+        state.chat.unread[channel.id] = entry;
+    }
+
+    /* Els missatges nous es comuniquen a qui els vol escoltar (l'avís
+       flotant). */
+    for (const message of fresh) emitIncoming(message, channel);
+}
+
+/** El compte de missatges no llegits d'un canal (0 si no n'hi ha). */
+export function unreadCount(channelId) {
+    return state.chat.unread[channelId]?.count ?? 0;
+}
+
+/** L'instant del darrer missatge d'un canal (0 si no n'hi ha). */
+export function lastMessageAt(channelId) {
+    const entry = state.chat.unread[channelId];
+    if (entry?.lastAt) return entry.lastAt;
+    const messages = state.chat.messages[channelId] ?? [];
+    return messages.length ? Number(messages[messages.length - 1].at ?? 0) : 0;
+}
+
+/** Els missatges no llegits d'una conversa amb una persona. */
+export function unreadFor(uid) {
+    const me = myUid();
+    if (!me || !uid) return { count: 0, lastAt: 0 };
+    const id = pairId(me, uid);
+    const entry = state.chat.unread[id];
+    return { count: entry?.count ?? 0, lastAt: entry?.lastAt ?? 0 };
+}
+
+/** Marca com a llegits els missatges d'un canal. */
+export function markChannelRead(channelId) {
+    if (!channelId) return;
+    const entry = state.chat.unread[channelId];
+    if (entry?.count) {
+        entry.count = 0;
+        emit();
+    }
+}
+
+/**
+ * Obre les converses privades amb tots els amics.
+ *
+ * Fins ara el xat 1 a 1 només s'escoltava quan el navegador obria la
+ * conversa. Així, un missatge que arribava mentre l'usuari jugava no
+ * es veia fins que obria el xat. Ara cada amic té el seu canal
+ * escoltat des del primer moment: així el cercle blau de «no llegits»
+ * i l'avís flotant tenen alguna cosa què explicar.
+ */
+function watchFriendConversations() {
+    for (const friend of state.friends) {
+        const id = pairId(myUid(), friend.uid);
+        let channel = state.chat.channels.find((c) => c.id === id);
+        if (!channel) {
+            channel = { id, kind: 'dm', uid: friend.uid, name: '', icon: '', photo: '' };
+            state.chat.channels.push(channel);
+        }
+        channel.name = friend.name ?? channel.name;
+        channel.icon = friend.icon ?? channel.icon;
+        channel.photo = friend.photo ?? channel.photo;
+        channel.status = friend.status ?? channel.status ?? 'offline';
+        channel.at = friend.at ?? channel.at ?? 0;
+        watchChannel(channel);
+    }
 }
 
 /** El camí de la col·lecció de missatges d'un canal. */
@@ -1538,16 +1739,36 @@ async function ensureChatDoc(channel) {
 
 /** Les converses de la pantalla d'inici: amics i xats ja oberts. */
 export function chatHome() {
-    const rows = (state.friends ?? []).map((friend) => ({ ...friend }));
+    const rows = [];
+
+    /* Primer les converses que ja existeixen: hi ha el compte de no
+       llegits i l'hora del darrer missatge. */
     for (const channel of state.chat.channels) {
         if (channel.kind !== 'dm') continue;
-        if (rows.some((row) => row.uid === channel.uid)) continue;
-        rows.push({ uid: channel.uid, name: channel.name, icon: channel.icon, photo: channel.photo });
+        const friend = state.friends.find((f) => f.uid === channel.uid);
+        rows.push({
+            uid: channel.uid,
+            name: channel.name || friend?.name || 'Jugador',
+            icon: channel.icon || friend?.icon || '',
+            photo: channel.photo || friend?.photo || '',
+            status: channel.status || friend?.status || 'offline',
+            at: channel.at || friend?.at || 0,
+            pinned: friend?.pinned === true,
+            unread: unreadCount(channel.id),
+            lastAt: lastMessageAt(channel.id)
+        });
+    }
+
+    /* Després els amics amb qui encara no s'ha parlat mai. */
+    for (const friend of state.friends) {
+        if (rows.some((row) => row.uid === friend.uid)) continue;
+        rows.push({ ...friend, unread: 0, lastAt: 0 });
     }
 
     rows.sort((a, b) => (
         (b.pinned === true) - (a.pinned === true)
-        || (a.name ?? '').localeCompare(b.name ?? '')
+        || (b.lastAt ?? 0) - (a.lastAt ?? 0)
+        || String(a.name ?? '').localeCompare(String(b.name ?? ''))
     ));
     return rows;
 }
@@ -1559,7 +1780,7 @@ export function showChatHome() {
     emit();
 }
 
-/** Obre un canal que ja existeix (el global o el d'una lliga). */
+/** Obre un canal que ja existeix (el d'una lliga). */
 export function openChatChannel(channelId) {
     const channel = state.chat.channels.find((c) => c.id === channelId);
     if (!channel) return;
@@ -1567,6 +1788,7 @@ export function openChatChannel(channelId) {
     state.chat.view = 'thread';
     emit();
     watchChannel(channel);
+    markChannelRead(channel.id);
 }
 
 /** L'id del canal de xat d'una lliga (ho ha d'entendre firestore.rules). */
@@ -1589,7 +1811,7 @@ export function ensureLeagueChannels(leagues) {
         state.chat.channels.splice(i, 1);
         delete state.chat.messages[channel.id];
         if (state.chat.active === channel.id) {
-            state.chat.active = 'global';
+            state.chat.active = null;
             state.chat.view = 'home';
         }
     }
@@ -1636,6 +1858,7 @@ export async function openChatWith(uid, person = {}) {
 
     watchChannel(channel);
     await ensureChatDoc(channel);
+    markChannelRead(id);
     return { ok: true };
 }
 
@@ -1649,8 +1872,13 @@ export async function sendChatMessage(channelId, text) {
     if (!connection) return { ok: false, reason: 'offline' };
     const { api, db } = connection;
 
-    const id = channelId || 'global';
-    const channel = state.chat.channels.find((c) => c.id === id) ?? { id, kind: 'global' };
+    /* No hi ha xat global: només es parla en privat (amb una persona o
+       amb una lliga). */
+    const id = channelId || state.chat.active;
+    if (!id) return { ok: false, reason: 'no-channel' };
+
+    const channel = state.chat.channels.find((c) => c.id === id);
+    if (!channel) return { ok: false, reason: 'no-channel' };
     const dm = channel.kind === 'dm';
     if (dm) await ensureChatDoc(channel);
 

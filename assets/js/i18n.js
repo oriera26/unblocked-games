@@ -267,7 +267,8 @@ export function localeOf(code = current) {
    ================================================================ */
 
 /**
- * Omple els elements amb `data-i18n`, `data-i18n-ph` i `data-i18n-aria`.
+ * Omple els elements amb `data-i18n`, `data-i18n-ph`, `data-i18n-aria` i
+ * `data-i18n-title`.
  *
  * Si una clau no existeix ni en l'idioma actiu ni en català, es deixa el
  * text que ja tingui l'element (el HTML ve amb el català de fàbrica).
@@ -286,6 +287,11 @@ export function applyI18n(root = document) {
     root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
         const text = lookup(el.dataset.i18nAria);
         if (text !== null) el.setAttribute('aria-label', text);
+    });
+
+    root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+        const text = lookup(el.dataset.i18nTitle);
+        if (text !== null) el.setAttribute('title', text);
     });
 
     document.documentElement.lang = current;

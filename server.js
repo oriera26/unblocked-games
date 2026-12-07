@@ -63,6 +63,15 @@ const MIME = {
     '.gltf': 'model/gltf+json',
     '.txt': 'text/plain; charset=utf-8',
 
+    /* Còpies locals de jocs d'Unity (Escape Road 3). Els fitxers
+       `.unityweb` van comprimits (gzip) i el navegador els descomprimeix
+       ell mateix: per això no s'han de servir amb `Content-Encoding`. */
+    '.unityweb': 'application/octet-stream',
+    '.unity3d': 'application/octet-stream',
+    '.data': 'application/octet-stream',
+    '.br': 'application/octet-stream',
+    '.gz': 'application/gzip',
+
     '.woff': 'font/woff',
     '.woff2': 'font/woff2',
     '.ttf': 'font/ttf',

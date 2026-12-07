@@ -121,9 +121,7 @@ body {
 body.is-scrolling #orb-1 { animation-play-state: paused; }
 
 /* `low-fx`: la posa main.js quan l'equip no manté el ritme. L'orba
-   s'atura al mateix lloc que amb `prefers-reduced-motion` i els
-   shimmers de fons queden quiets des de skeleton.css (el sweep de la
-   portada es manté: només mou un `transform` i no repinta).
+   s'atura al mateix lloc que amb `prefers-reduced-motion`.
 
    Amb `animation-name` i no l'àlies `animation`: l'àlies reseteja
    `animation-play-state` i trepitjaria la pausa de `is-scrolling`,
@@ -197,14 +195,9 @@ body.performance-mode.dark-theme {
     --glass-shadow: 0 2px 8px rgba(0,0,0,0.40);
 }
 
-body.performance-mode .card {
-    border-radius: 50% !important;
-    clip-path: none !important;
-    border: 1px solid rgba(0,0,0,0.10);
-}
-body.performance-mode.dark-theme .card {
-    border: 1px solid rgba(255,255,255,0.12);
-}
+/* El mode rendiment no canvia l'estètica: la targeta es veu igual
+   que en mode normal (el que s'apaga és el vidre i el fons animat,
+   no la forma). */
 body.performance-mode .card-wrapper,
 body.performance-mode .card-wrapper:hover,
 body.performance-mode .card-wrapper.favorite-card { filter: none !important; }

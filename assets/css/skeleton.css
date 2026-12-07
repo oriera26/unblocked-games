@@ -1,309 +1,48 @@
 /* ============================================================
-   skeleton.css · estats de carrega i aparicio suau
-   Carregat el darrer, per damunt de main/layout/components.
-   ============================================================
+   skeleton.css · el forat del logotip i el pla B d'arrencada
 
-   Contracte amb el DOM real (index.html, després ui.js):
+   A la web ja no hi ha esquelets de càrrega: les targetes es
+   dibuixen de debò i cada una ensenya la portada petita
+   desfocada (LQIP) fins que arriba la gran (vegeu `lqip.css`).
+   El que queda en aquest fitxer és:
 
-     .grid#gameGrid        rep i treu `.skeleton-grid` mentre carrega
-     .skeleton-card        el substitut que dibuixa el JS
-     .card-wrapper.visible el revelat de les targetes reals
-     .card > img           la portada, quan el joc en té
+     - el forat del logotip del nav mentre la imatge (52 KB)
+       arriba: un fons suau, sense shimmer, que el PNG transparent
+       no deixa veure com un forat buit.
+     - el pla B de `boot-watch.js`: l'avís de reintent quan el
+       mòdul d'arrencada no arriba mai.
 
    Regla de la casa: mai amaguem un element amb un `opacity: 0`
    que depengui d'una animació per tornar-lo a 1. Si les animacions
    no s'executen (prefers-reduced-motion, mode rendiment, un
    navegador o una extensió que les desactiva), l'element ha de
-   seguir sent visible. Per això el revelat dels esquelets i de les
-   imatges es fa amb `animation` sobre una base visible, mai amb
-   un `opacity: 0` permanent.
+   seguir sent visible.
    ============================================================ */
-
-/* --- Grid en estat de carrega ----------------------------------
-   Ha de reproduir exactament la geometria de `.grid` (layout.css):
-   mateixes columnes i mateix `gap`. Si no, el contingut real salta
-   en pantalla en substituïr els esquelets. */
-
-.grid.skeleton-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 20px;
-}
-
-/* --- El substitut d'una targeta --------------------------------
-   El JS crea `<div class="skeleton skeleton-card skeleton-grid-item">`.
-   Li donem la mateixa silueta que un `.card-wrapper` real: quadrat
-   de `aspect-ratio: 1` amb el mateix `border-radius` i, a sota, la
-   reserva del títol (com `.card-title`).
-
-   Els tokens del shimmer els defineix el mateix element que els
-   consumeix, no una classe auxiliar: el DOM real nomes hi posa
-   `skeleton`, `skeleton-card` i `skeleton-grid-item`. */
-
-.skeleton-card {
-    --skeleton-base: rgba(127, 127, 137, 0.16);
-    --skeleton-highlight: rgba(127, 127, 137, 0.30);
-    --skeleton-sweep: linear-gradient(
-        100deg,
-        transparent 20%,
-        var(--skeleton-highlight) 50%,
-        transparent 80%
-    );
-
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    pointer-events: none;
-    user-select: none;
-}
-
-body.dark-theme .skeleton-card {
-    --skeleton-base: rgba(255, 255, 255, 0.09);
-    --skeleton-highlight: rgba(255, 255, 255, 0.20);
-}
-
-/* El sweep va sobre el quadrat, no sobre tota la targeta. */
-.skeleton-card::before {
-    content: "";
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 24%;
-    overflow: hidden;
-    background: var(--skeleton-base);
-    background-image: var(--skeleton-sweep);
-    background-size: 250% 100%;
-    background-repeat: no-repeat;
-    animation: skeleton-shimmer 1.6s linear infinite;
-}
-
-.skeleton-card::after {
-    content: "";
-    display: block;
-    width: 70%;
-    height: 11px;
-    border-radius: 6px;
-    background: var(--skeleton-base);
-}
-
-@keyframes skeleton-shimmer {
-    from { background-position: 150% 0; }
-    to { background-position: -150% 0; }
-}
-
-/* L'esquelet apareix amb un lleu escalonat; el JS ja en posa
-   `style.animationDelay`, així que aquí no cal cap altre retard. */
-.skeleton-grid-item {
-    animation: skeleton-rise 0.28s ease both;
-}
-
-@keyframes skeleton-rise {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* --- Les píndoles de categoria --------------------------------
-   Abans que el mòdul dibuixi la barra, el HTML porta una fila
-   d'aquestes; `renderCategories` fa `replaceChildren` i se les
-   emporta. Mateixa silueta que un `.category-item`. */
-
-.skeleton-cat {
-    --skeleton-base: rgba(127, 127, 137, 0.16);
-    --skeleton-highlight: rgba(127, 127, 137, 0.30);
-
-    display: block;
-    width: 84px;
-    height: 36px;
-    border-radius: 16px;
-    background: var(--skeleton-base);
-    background-image: linear-gradient(
-        100deg,
-        transparent 20%,
-        var(--skeleton-highlight) 50%,
-        transparent 80%
-    );
-    background-size: 250% 100%;
-    background-repeat: no-repeat;
-    animation: skeleton-shimmer 1.6s linear infinite;
-    pointer-events: none;
-}
-
-body.dark-theme .skeleton-cat {
-    --skeleton-base: rgba(255, 255, 255, 0.09);
-    --skeleton-highlight: rgba(255, 255, 255, 0.20);
-}
-
-/* --- Aparicio de les portades ------------------------------------
-   Cada portada passa per tres estats, tots amb JS (`ui.js`,
-   `appendCover`):
-
-     :is(.card, .hero-card__cover).card-loading   l'esquelet: fons base + la llum de `::after`
-     :is(.card, .hero-card__cover).card-done      el fundido: l'esquelet es fon a `opacity: 0`
-                          mentre la imatge fa `ula-fade-in`; `ui.js`
-                          treu la classe quan el fundido s'ha acabat
-     .card                estat normal, només la imatge
-
-   La regla de la casa es compleix als dos extrems: el fons base de
-   l'esquelet és visible sense cap animació, i l'estat final del
-   fundido és un `opacity: 0` declarat, no depèn de cap `animation`
-   per arribar-hi. Mentre l'esquelet és a sobre, la imatge queda
-   `visibility: hidden`: el bitmap mai es pinta a trossos. */
-
-:is(.card, .hero-card__cover).card-loading,
-:is(.card, .hero-card__cover).card-done {
-    --skeleton-base: rgba(127, 127, 137, 0.16);
-    --skeleton-highlight: rgba(127, 127, 137, 0.30);
-}
-
-body.dark-theme :is(.card, .hero-card__cover).card-loading,
-body.dark-theme :is(.card, .hero-card__cover).card-done {
-    --skeleton-base: rgba(255, 255, 255, 0.09);
-    --skeleton-highlight: rgba(255, 255, 255, 0.20);
-}
-
-:is(.card, .hero-card__cover).card-loading::before,
-:is(.card, .hero-card__cover).card-done::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--skeleton-base);
-    pointer-events: none;
-}
-
-/* La llum viu en un `::after` que només es desplaça amb `transform`:
-   el compositor no ha de repintar el degradat a cada fotograma. */
-:is(.card, .hero-card__cover).card-loading::after,
-:is(.card, .hero-card__cover).card-done::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        100deg,
-        transparent 20%,
-        var(--skeleton-highlight) 50%,
-        transparent 80%
-    );
-    pointer-events: none;
-}
-
-:is(.card, .hero-card__cover).card-loading::after {
-    animation: card-sweep 1.6s linear infinite;
-}
-
-:is(.card, .hero-card__cover).card-loading img {
-    visibility: hidden;
-}
-
-/* El fundido arrenca amb el canvi de classe: l'esquelet es queda
-   parat i es fon (transició declarada, sense `animation`) mentre la
-   imatge ja descodificada hi apareix a sobre. */
-
-:is(.card, .hero-card__cover).card-done::before,
-:is(.card, .hero-card__cover).card-done::after {
-    opacity: 0;
-    transition: opacity 0.4s ease;
-}
-
-:is(.card, .hero-card__cover).card-done img {
-    animation: ula-fade-in 0.4s ease both;
-}
-
-@keyframes card-sweep {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(100%); }
-}
 
 /* --- El forat del logotip mentre la imatge arriba -----------------
    El logo és un PNG de 52 KB: amb xarxa lenta el forat del nav es
    veu buit i la imatge es pinta a trossos. Amb `logo-loading` (classe
-   que ve del HTML) el forat és un esquelet; `ui.js` la retira quan la
-   imatge és sencera. Llavors el shimmer s'ha d'apagar del tot: el PNG
-   té vores transparents i, si no, es veuria per sota. */
+   que ve del HTML) el forat té un fons suau; `ui.js` la retira quan
+   la imatge és sencera. */
 
 .logo-img.logo-loading {
-    --skeleton-base: rgba(127, 127, 137, 0.16);
-    --skeleton-highlight: rgba(127, 127, 137, 0.30);
+    --logo-placeholder: rgba(127, 127, 137, 0.16);
 
-    background-color: var(--skeleton-base);
-    background-image: linear-gradient(
-        100deg,
-        transparent 20%,
-        var(--skeleton-highlight) 50%,
-        transparent 80%
-    );
-    background-size: 250% 100%;
-    background-repeat: no-repeat;
-    animation: skeleton-shimmer 1.6s linear infinite;
+    background-color: var(--logo-placeholder);
     border-radius: 8px;
     /* Si la imatge falla, l'«alt» també es pinta: no ha de sortir
-       lletrejat a sobre de l'esquelet. */
+       lletrejat a sobre del forat. */
     color: transparent;
 }
 
 body.dark-theme .logo-img.logo-loading {
-    --skeleton-base: rgba(255, 255, 255, 0.09);
-    --skeleton-highlight: rgba(255, 255, 255, 0.20);
-}
-
-@keyframes ula-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-/* --- Casos on l'usuari demana menys moviment --------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-    .skeleton-card::before,
-    .skeleton-grid-item,
-    .skeleton-cat,
-    :is(.card, .hero-card__cover).card-loading::after,
-    .logo-img.logo-loading,
-    .card img,
-    .hero-card__cover img {
-        animation: none;
-    }
-}
-
-/* El mode rendiment apaga el blur i les transicions globals; el
-   shimmer es pot quedar aturat, però el contingut ha de ser llegible.
-   El fons base de l'esquelet de la portada es manté: un marcador
-   quiet, sense cap animació. */
-body.performance-mode .skeleton-card::before,
-body.performance-mode .skeleton-cat,
-body.performance-mode :is(.card, .hero-card__cover).card-loading::after,
-body.performance-mode :is(.card, .hero-card__cover).card-done::after,
-body.performance-mode .logo-img.logo-loading {
-    animation: none;
-    background-image: none;
-}
-
-/* `low-fx`: la posa main.js quan l'equip no manté el ritme. Els
-   shimmers que es repinten (background-position) queden quiets i el
-   fons base fa de marcador. L'excepció és el sweep de la portada:
-   només mou un `transform` pel compositor, no repinta, i és el senyal
-   de «això s'està carregant» de cada imatge. Amb
-   `prefers-reduced-motion` sí que s'atura. */
-body.low-fx .skeleton-card::before,
-body.low-fx .skeleton-cat,
-body.low-fx .logo-img.logo-loading {
-    animation: none;
-    background-image: none;
-}
-
-@media (max-width: 768px) {
-    .skeleton-card {
-        gap: 6px;
-    }
-    .skeleton-card::after {
-        height: 9px;
-    }
+    --logo-placeholder: rgba(255, 255, 255, 0.09);
 }
 
 /* --- El pla B quan l'aplicació no arrenca ------------------------
-   `boot-watch.js` hi converteix els esquelets de la graella si el
-   mòdul no arriba (xarxa caiguda). Ha de quedar clar i oferir el
-   botó de tornar-ho a provar. */
+   `boot-watch.js` hi posa l'avís si el mòdul no arriba (xarxa
+   caiguda). Ha de quedar clar i oferir el botó de tornar-ho a
+   provar. */
 
 .boot-fallback {
     grid-column: 1 / -1;

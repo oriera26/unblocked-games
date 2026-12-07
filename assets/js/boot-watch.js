@@ -4,9 +4,13 @@
  * És un script clàssic (no un mòdul) carregat amb `defer` just abans de
  * `main.js`. Si el mòdul no arriba mai —xarxa caiguda, servidor a
  * mitges—, aquest fitxer igualment corre i, al cap d'uns segons,
- * converteix els esquelets de la graella en un avís amb un botó per
- * tornar-ho a provar. Si l'aplicació arrenca, `main.js` despacha
- * `ula:boot-ok` al document i el temporitzador s'apaga.
+ * converteix la graella buida en un avís amb un botó per tornar-ho a
+ * provar. Si l'aplicació arrenca, `main.js` despacha `ula:boot-ok` al
+ * document i el temporitzador s'apaga.
+ *
+ * També apaga la pàgina de càrrega (la negra amb el mando) quan es
+ * queda sense graella: sinó, l'usuari es quedaria mirant un pantalló
+ * negre sense saber què passa.
  *
  * El text va escrit a mà en tres idiomes: quan aquesta pantalla surt,
  * `i18n.js` no s'ha pogut carregar i no hi ha ningú que tradueixi res.
@@ -70,6 +74,14 @@
         var grid = document.getElementById('gameGrid');
         if (!grid) return;
 
+        // La pàgina de càrrega (la negra amb el mando) tapa la graella:
+        // si el mòdul no ha arribat, no hi ha res a ensenyar a sota.
+        var boot = document.getElementById('bootScreen');
+        if (boot) {
+            boot.classList.add('is-hidden');
+            window.setTimeout(function () { boot.remove(); }, 700);
+        }
+
         var text = strings();
 
         var panel = document.createElement('div');
@@ -98,11 +110,6 @@
 
         grid.classList.remove('skeleton-grid');
         grid.replaceChildren(panel);
-
-        // Les píndoles d'esquelet de la barra de categories tampoc no
-        // tenen qui les substitueixi en aquest camí.
-        var chips = document.querySelectorAll('#pillWrapper .skeleton-cat');
-        for (var i = 0; i < chips.length; i++) chips[i].remove();
     }
 
     /** La crida que fa `main.js` quan l'aplicació ja corre. */

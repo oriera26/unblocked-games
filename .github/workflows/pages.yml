@@ -4,8 +4,7 @@
 # worker i assets/), res construït: el que es desa és el que es serveix.
 #
 # La verificació (portades, mòduls, servidor) és local: `npm run check`
-# amb les tools de `tools/`, que viuen al disc però no es versionen. Ací
-# només es publica.
+# amb les tools de `tools/`, que també es versionen. Ací només es publica.
 name: Pages
 
 on:

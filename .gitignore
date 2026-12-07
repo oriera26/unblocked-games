@@ -13,9 +13,31 @@
 # Sistema operatiu
 .DS_Store
 
-# Tools de desenvolupament: només al disc local (per a la verificació),
-# no es versionen ni es puden mai al repositori.
-/tools/
+# Les eines de desenvolupament (tools/) sí que es versionen: en elles
+# hi ha el mirror de Poki, el generador del catàleg i els verificadors
+# que fa servir `npm run check` i `npm run serve`.
 
-# Generated thumbnails (cropped 1:1 variants)
-assets/images/*-140.webp
+# Còpia de seguretat de les portades (2026-11-04). No la referència
+# res del lloc: només ocupa espai al repositori i al lloc publicat
+# (36 MB, que al límit de 1 GB de GitHub Pages van estret). Es queda al
+# disc, però no es versiona.
+assets/images-backup-*/
+
+# Els Thumbnails en petit (assets/images/*-140.webp) sí que es versionen:
+# el lloc en necessita per pintar la portada desfocada mentre arriba la
+# gran. Són pocs megabytes (15 MB per a 3.386 portades).
+
+# ... i les portades dels jocs de Poki també: no ixen amb el script de
+# crop, sinó que es baixen amb el joc.
+
+# Els jocs de Poki (8,5 GB) encara NO es publiquen: queden al disc per
+# poder-hi jugar en local, pero no s'han de pujar al repositori. GitHub
+# Pages no accepta un lloc de mes d'1 GB i el repositori ja es gran.
+# Quan es decideixi publicar-los, s'esborra aquesta linea.
+#
+#   assets/games/poki-*/   -> els jocs en si
+#
+# Les portades (assets/images/poki-*.webp) i els videos de miniatura
+# (assets/videos/poki/) si que es publiquen: son el que fa el cataleg
+# i el que es veu a la graella.
+assets/games/poki-*/
