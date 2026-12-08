@@ -74,7 +74,7 @@ function formatGame(game) {
     for (const key of FIELD_ORDER) {
         const value = game[key];
         if (value === undefined || value === null || value === '' || value === false) continue;
-        if (key === 'offline' || key === 'hero' || key === 'tab' || key === 'coi' || key === 'direct' || key === 'featured') {
+        if (key === 'offline' || key === 'hero' || key === 'tab' || key === 'coi' || key === 'featured') {
             parts.push(`${key}: true`);
         } else {
             parts.push(`${key}: "${String(value).replace(/"/g, '\\"')}"`);

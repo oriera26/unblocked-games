@@ -550,7 +550,9 @@ export function updateOfflineCard(url, info) {
 
         if (card.classList.contains('hero-card')) {
             const button = card.querySelector('.hero-card__btn');
-            if (button) paintHeroButton(button, info);
+            /* Només els jocs offline notifiquen canvis d'estat, així que
+               la card que s'està repintant és sempre descarregable. */
+            if (button) paintHeroButton(button, info, true);
         } else {
             const badge = card.querySelector('.offline-btn');
             if (badge) paintOfflineBadge(badge, info);
