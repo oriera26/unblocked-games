@@ -25,7 +25,7 @@
 export const GAMES = [
     { name: "ulaFootball", url: "ulafootball.html", image: "assets/images/ulafootball.webp", type: "ula", offline: true, hero: true },
     { name: "Neon Arena", url: "arenagame/index.html", image: "assets/images/neonarena.webp", type: "ula", hero: true, descKey: "neon.desc", credit: "A. Barrera" },
-    { name: "Escape Road 3", url: "escape-road-3.html", image: "assets/images/clescaperoad3.webp", type: "accio", tab: true },
+    { name: "Escape Road 3", url: "escape-road-3.html", image: "assets/images/clescaperoad3.webp", type: "accio" },
     { name: "100% Golf", url: "poki-100-golf/index.html", image: "assets/images/poki-100-golf.webp", type: "esports", featured: true },
     { name: "100 Metres Race", url: "poki-100-meters-race/index.html", image: "assets/images/poki-100-meters-race.webp", type: "esports" },
     { name: "1010 Color Match", url: "poki-1010-color-match/index.html", image: "assets/images/poki-1010-color-match.webp", type: "esports", video: "assets/videos/poki/1010-color-match.webm" },
