@@ -684,7 +684,10 @@ async function serveNavigation(request, event) {
 function isAppShell(rawUrl) {
     try {
         const pathname = new URL(rawUrl).pathname;
-        return pathname === '/' || pathname.endsWith('/index.html');
+        /* L'àmbit pot ser una subcarpeta (GitHub Pages serveix el lloc a
+           `/unblocked-games/`): l'arrel és la de l'àmbit, no la del domini. */
+        const scope = new URL(self.registration.scope).pathname;
+        return pathname === scope || pathname === `${scope}index.html`;
     } catch {
         return false;
     }
