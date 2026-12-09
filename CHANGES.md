@@ -3,6 +3,61 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
+## Importació del paquet UGS: 4.484 jocs al catàleg
+
+S'importa el ZIP `UGS-Files` (2.944 HTML) i el catàleg passa de 1.864 a
+**4.484 jocs**. Els jocs que Poki servia amb una versió diferent es
+substitueixen per la del paquet; es conserven la portada i el vídeo de Poki.
+Els de Poki que no tenen versió al paquet es mostren igual, però amb l'avís
+«Aquest joc encara no està disponible», esbojats i al final del llistat.
+
+### Què s'ha canviat
+
+- `assets/games/ugs/` — 1.368 fitxers del paquet (736 MB), ordenats per
+  `html5/`, `flash/`, `emu/<plataforma>/`, `fnf/` i `eagler/`. Els 124 jocs
+  que ja existien conserven el seu camí actual (`ugs/<slug>.html`); la resta
+  de Poki comparteix el mateix espai de noms.
+- `assets/js/gameList-ugs.js` — les 1.240 entrades noves (757 de consola i
+  Flash a «retro», 483 a «altres»). `gameList.js` les concatena al final.
+- `assets/js/poki-status.js` — les 165 redireccions de Poki al codi nou i les
+  funcions `isPokiGame`, `isPokiAvailable` i `resolvePokiUrl`. Els jocs de
+  Poki sense versió al paquet porten a `__unavailable__/<slug>.html`, que no
+  existeix: així el reproductor falla igual en local i al lloc publicat.
+- `assets/js/game-names.js` — `decodeEntities`, que treu les entitats HTML
+  (`'`, `&`) dels títols de Poki en carregar, no al fitxer de dades.
+- `assets/js/main.js` — el catàleg es construeix en dues passes: es
+  descodifiquen els noms i es treuen les entrades que comparteixen fitxer,
+  conservant la de Poki (que té portada i vídeo).
+- `assets/js/ui.js` i `assets/css/components.css` — classe
+  `unavailable-card`, el distintiu `unavailable-badge` i l'ordre
+  `availableFirst()` abans del de favorits.
+- `assets/videos/poki/` — 1.465 vídeos de Poki rebaixats en dues qualitats:
+  el fitxer normal és la millor (314×314) i el `-low.webm` la pitjor (94×94),
+  que es fa servir de reserva si el primer no carrega. S'hi mantenen els
+  posters `.webp` que ja hi havia.
+- `tools/poki-video-quality.mjs` — l'eina que baixa les dues qualitats;
+  `tools/poki-mirror.mjs` i `tools/poki-catalog.mjs` s'actualitzen perquè
+  els manifests portin el camp `videoLow` i el catàleg conservi
+  `...GAMES_UGS`.
+- `service-worker.js` — el precache dels mòduls nous.
+
+### Fora del paquet
+
+- Els 3 HTML de més de 100 MB no es poden pujar a GitHub (límit de 100 MB per
+  fitxer): `clrabbithole106.html` (464,9 MB), `clColorboxmustard.html`
+  (161,6 MB) i `clgdwaveover100mb.html` (115,5 MB).
+- Els directoris `assets/games/poki-*` (8,5 GB) continuen fora del
+  repositori, com abans.
+
+### Verificació
+
+- `npm run check` → **8/8 correctes** (4.521 entrades, totes amb el fitxer
+  al disc i 42 mòduls ES que compilen).
+- Playwright (Chromium): el catàleg mostra 4.484 targetes sense errors de
+  consola; els jocs de Poki amb codi carreguen (vídeo de 314×314 en marxa) i
+  els que no en tenen mostren l'avís amb opacitat 0,5 i cap distintiu.
+- Els títols es llegeixen nets al cercador («Papa's Pastaria»).
+
 ## Categoria GTA's: GTA III i Vice City com a còpies pròpies (dades a catbox)
 
 S'afegeix la categoria **GTA's** (icona Rockstar pròpia) i es netegen les

@@ -81,6 +81,8 @@ const PRECACHE_URLS = [
     './assets/css/lqip.css',
     './assets/css/fonts.css',
     './assets/js/gameList.js',
+    './assets/js/gameList-ugs.js',
+    './assets/js/game-names.js',
     './assets/js/lqip.js',
     './assets/js/main.js',
     './assets/js/game-volume.js',

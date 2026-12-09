@@ -1,4 +1,4 @@
-<Module>
+
 
 
 <!-- Ultimate Game Stash file--> 
@@ -6,7 +6,7 @@
 
 
 
-<Module>
+
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -18,7 +18,6 @@
       margin: 0;
       padding: 0;
       background: black;
-      overflow: hidden;
       height: 100%;
       width: 100%;
     }
@@ -66,15 +65,14 @@
       display: block;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.2.0-nightly.2025.10.2/ruffle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.5.0-nightly.2026.8.1/ruffle.min.js"></script>
 </head>
 <body>
   <div id="flash-container"></div>
-  <div class="black-box" id="box-top"></div>
-  <div class="black-box" id="box-bottom"></div>
   <div class="black-box" id="box-left"></div>
   <div class="black-box" id="box-right"></div>
   <script>
+  alert("Known issue: The game can lag heavily when stages/boosters have a smoke or trail effect. This can be mitigated by enabling Ultra Low in the Options at the main menu.");
     const container = document.getElementById("flash-container");
     const boxTop = document.getElementById("box-top");
     const boxBottom = document.getElementById("box-bottom");
@@ -130,4 +128,3 @@
 </body>
 </html>
 ]]></Content>
-</Module>

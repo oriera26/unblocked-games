@@ -395,61 +395,92 @@ function runFfmpeg(args) {
     return spawnSync('ffmpeg', args, { encoding: 'utf8' });
 }
 
+/**
+ * El CDN de Poki té el mateix vídeo en tres mides:
+ *
+ *   3x3  314x314   la millor qualitat que hi ha
+ *   2x2  204x204   la del mig
+ *   1x1   94x94    la pitjor
+ *
+ * Es descarguen les dues extremes: la millor és el vídeo que es
+ * reprodueix a la targeta i la pitjor és la reserva, per si el primer
+ * no es pot carregar.
+ *
+ * @param {string} thumbnail id del vídeo al CDN
+ * @param {string} slug
+ * @returns {Promise<{video: string, videoFallback: string|null,
+ *                    videoLow: string|null, videoBytes: number}|null>}
+ */
 async function downloadVideo(thumbnail, slug) {
     if (!thumbnail) return null;
 
     /* Si el vídeo ja hi és, no es torna a baixar ni a convertir. */
     const dir = resolve(ROOT, ARGS.videos);
     const webm = join(dir, `${slug}.webm`);
+    const low = join(dir, `${slug}-low.webm`);
     const webp = join(dir, `${slug}.webp`);
     if (existsSync(webm)) {
         return {
             video: `assets/videos/poki/${slug}.webm`,
             videoFallback: existsSync(webp) ? `assets/videos/poki/${slug}.webp` : null,
+            videoLow: existsSync(low) ? `assets/videos/poki/${slug}-low.webm` : null,
             videoBytes: (await stat(webm)).size
         };
     }
 
-    const targets = [
-        `https://v.poki-cdn.com/${thumbnail}/thumbnail.3x3.vp9.mp4`,
-        `https://v.poki-cdn.com/${thumbnail}/thumbnail.3x3.h264.mp4`
-    ];
-    let raw = null;
-    for (const url of targets) {
-        try {
-            raw = await fetchBuffer(url, { Referer: 'https://poki.com/' });
-            break;
-        } catch {
-            /* prova el següent */
-        }
-    }
-    if (!raw) return null;
+    const best = `https://v.poki-cdn.com/${thumbnail}/thumbnail.3x3.vp9.mp4`;
+    const worst = `https://v.poki-cdn.com/${thumbnail}/thumbnail.1x1.vp9.mp4`;
+    const tmpBest = join(process.env.TEMP || 'C:/Users/Usuari/AppData/Local/Temp', `poki-${slug}.mp4`);
+    const tmpWorst = join(process.env.TEMP || 'C:/Users/Usuari/AppData/Local/Temp', `poki-${slug}-low.mp4`);
 
-    const tmp = join(process.env.TEMP || 'C:/Users/Usuari/AppData/Local/Temp', `poki-${slug}.mp4`);
-    await saveFile(tmp, raw);
+    const rawBest = await fetchBuffer(best, { Referer: 'https://poki.com/' }).catch(() => null);
+    if (!rawBest) return null;
+    await saveFile(tmpBest, rawBest);
 
     await mkdir(dir, { recursive: true });
 
-    /* WebM (VP9) molt petit: és el que es reprodueix en bucle al hover. */
+    /* El vídeo ja és VP9: es remuxeix (es canvia el contenidor, no
+       s'encodinga) perquè la qualitat sigui exactament la del CDN. */
     let ok = false;
-    const ff1 = runFfmpeg([
-        '-y', '-loglevel', 'error', '-i', tmp,
-        '-an', '-vf', 'scale=192:-2,fps=15',
-        '-c:v', 'libvpx-vp9', '-crf', '58', '-b:v', '0',
-        '-deadline', 'realtime', '-cpu-used', '8', '-row-mt', '1',
-        '-pix_fmt', 'yuv420p', webm
-    ]);
+    const ff1 = runFfmpeg(['-y', '-loglevel', 'error', '-i', tmpBest, '-c', 'copy', webm]);
     ok = ff1.status === 0 && existsSync(webm);
+    if (!ok) {
+        const ff1b = runFfmpeg([
+            '-y', '-loglevel', 'error', '-i', tmpBest,
+            '-an', '-c:v', 'libvpx-vp9', '-crf', '32', '-b:v', '0',
+            '-deadline', 'realtime', '-cpu-used', '6', '-row-mt', '1',
+            '-pix_fmt', 'yuv420p', webm
+        ]);
+        ok = ff1b.status === 0 && existsSync(webm);
+    }
 
-    /* WebP animat (qualitat mínima) com a reserva. */
-    if (ok) {
-        const ff2 = runFfmpeg([
-            '-y', '-loglevel', 'error', '-i', tmp,
+    /* La reserva: la pitjor qualitat del CDN. */
+    let lowOk = false;
+    const rawWorst = await fetchBuffer(worst, { Referer: 'https://poki.com/' }).catch(() => null);
+    if (rawWorst) {
+        await saveFile(tmpWorst, rawWorst);
+        const ff2 = runFfmpeg(['-y', '-loglevel', 'error', '-i', tmpWorst, '-c', 'copy', low]);
+        lowOk = ff2.status === 0 && existsSync(low);
+        if (!lowOk) {
+            const ff2b = runFfmpeg([
+                '-y', '-loglevel', 'error', '-i', tmpWorst,
+                '-an', '-c:v', 'libvpx-vp9', '-crf', '50', '-b:v', '0',
+                '-deadline', 'realtime', '-cpu-used', '8', '-row-mt', '1',
+                '-pix_fmt', 'yuv420p', low
+            ]);
+            lowOk = ff2b.status === 0 && existsSync(low);
+        }
+    }
+
+    /* WebP animat (qualitat mínima) com a reserva del vídeo. */
+    if (ok && !existsSync(webp)) {
+        const ff3 = runFfmpeg([
+            '-y', '-loglevel', 'error', '-i', tmpBest,
             '-an', '-vf', 'scale=128:-2,fps=6',
             '-c:v', 'libwebp_anim', '-lossless', '0', '-q:v', '65',
             '-loop', '0', '-preset', 'picture', webp
         ]);
-        if (ff2.status !== 0 || !existsSync(webp)) {
+        if (ff3.status !== 0 || !existsSync(webp)) {
             try {
                 await (await import('node:fs/promises')).unlink(webp);
             } catch {
@@ -461,6 +492,7 @@ async function downloadVideo(thumbnail, slug) {
     return {
         video: ok ? `assets/videos/poki/${slug}.webm` : null,
         videoFallback: existsSync(webp) ? `assets/videos/poki/${slug}.webp` : null,
+        videoLow: lowOk ? `assets/videos/poki/${slug}-low.webm` : null,
         videoBytes: ok ? (await stat(webm)).size : 0
     };
 }
@@ -899,6 +931,7 @@ async function mirrorGameHttp(slug) {
         thumbnail: meta.thumbnail || null,
         video: vid?.video || null,
         videoFallback: vid?.videoFallback || null,
+        videoLow: vid?.videoLow || null,
         files: [...new Set(saved)],
         bytes,
         failed,
@@ -1365,6 +1398,7 @@ async function repairGame(slug) {
         if (vid?.video) {
             manifest.video = vid.video;
             manifest.videoFallback = vid.videoFallback || null;
+            manifest.videoLow = vid.videoLow || null;
             manifest.thumbnail = meta.thumbnail || manifest.thumbnail || null;
         }
     }
@@ -1491,6 +1525,7 @@ async function mirrorGame(cdp, slug) {
         thumbnail: meta.thumbnail || null,
         video: vid?.video || null,
         videoFallback: vid?.videoFallback || null,
+        videoLow: vid?.videoLow || null,
         files: saved,
         bytes,
         failed,

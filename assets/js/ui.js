@@ -22,6 +22,7 @@ import { getLevelForPoints } from './levels.js';
 import { iconMarkup } from './icons.js';
 import { localeOf, t } from './i18n.js';
 import { isOfflineGame, stateOf } from './offline-games.js';
+import { isPokiAvailable, isPokiGame } from './poki-status.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -332,6 +333,21 @@ function cancelCover(img) {
     img.dispatchEvent(new CustomEvent('cover-cancel'));
 }
 
+/**
+ * L'avís dels jocs de Poki que encara no tenen còpia local.
+ *
+ * El mateix text que mostra el reproductor quan es vol jugar un joc
+ * que no existeix: així es veu de seguida que encara no es pot jugar,
+ * encara que el joc aparegui al catàleg.
+ */
+function unavailableBadge() {
+    const badge = document.createElement('span');
+    badge.className = 'unavailable-badge';
+    badge.textContent = t('game.unavailable.title');
+    badge.setAttribute('role', 'note');
+    return badge;
+}
+
 function buildCard(game, globalIndex = Infinity) {
     const favorite = isFavorite(game.url);
 
@@ -341,6 +357,11 @@ function buildCard(game, globalIndex = Infinity) {
     if (favorite) wrapper.classList.add('favorite-card');
     /* Targetes 2x2: ocupen dues files i dues columnes de la graella. */
     if (game.featured) wrapper.classList.add('featured');
+
+    /* Un joc de Poki sense codi local es pot veure però no jugar:
+       queda esbojat (ho fa el CSS) i amb l'avís a sobre. */
+    const unavailable = isPokiGame(game.url) && !isPokiAvailable(game.url);
+    if (unavailable) wrapper.classList.add('unavailable-card');
 
     const favButton = document.createElement('button');
     favButton.type = 'button';
@@ -364,6 +385,7 @@ function buildCard(game, globalIndex = Infinity) {
     }
 
     if (isOfflineGame(game)) media.appendChild(offlineBadge(game));
+    if (unavailable) media.appendChild(unavailableBadge());
 
     /* Vídeo de la miniatura (jocs de Poki).
        Engegat en segon pla: el navegador en queda els metadades (uns
@@ -379,6 +401,19 @@ function buildCard(game, globalIndex = Infinity) {
         video.preload = 'metadata';
         video.src = game.video;
         video.dataset.src = game.video;
+        /* Reserva: hi ha una versió de qualitat baixa del mateix vídeo
+           (`-low.webm`). Si l'alta no es pot carregar, es prova la
+           baixa en lloc de deixar el requadre negre. */
+        const low = game.video.replace(/\.webm$/, '-low.webm');
+        if (low !== game.video) {
+            video.dataset.low = low;
+            video.addEventListener('error', () => {
+                if (video.dataset.lowTried) return;
+                video.dataset.lowTried = '1';
+                video.src = video.dataset.low;
+                video.load();
+            });
+        }
         /* El poster és el primer fotograma del vídeo, en petit. Sense
            això, el vídeo es veu com un requadre negre fins que fa el
            primer dibuix, i al fer passar el cursor per la targeta el
@@ -854,8 +889,30 @@ function favoritesFirst(games) {
         .map((entry) => entry.game);
 }
 
+/**
+ * Els jocs que encara no es poden jugar van al final del llistat.
+ *
+ * Els jocs de Poki sense codi local es mostren igual, però amb l'avís
+ * i esbojats. Que quedin al final fa que el catàleg comenci pels jocs
+ * que sí que es poden obrir.
+ *
+ * @param {object[]} games
+ * @returns {object[]}
+ */
+function availableFirst(games) {
+    return games
+        .map((game, index) => ({ game, index }))
+        .sort((a, b) => {
+            const aAvailable = isPokiAvailable(a.game.url);
+            const bAvailable = isPokiAvailable(b.game.url);
+            if (aAvailable === bAvailable) return a.index - b.index;
+            return aAvailable ? -1 : 1;
+        })
+        .map((entry) => entry.game);
+}
+
 export function filterGames(games) {
-    return favoritesFirst(games.filter(matches));
+    return favoritesFirst(availableFirst(games.filter(matches)));
 }
 
 /* ================================================================

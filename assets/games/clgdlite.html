@@ -5,16 +5,19 @@
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
 
 
-<!DOCTYPE html>
 <html lang="en-US">
 
 <head>
-    <base href="https://rawcdn.githack.com/genizy/google-class/main/gdlite/">
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/gdlite/">
     <title>Geometry Dash</title>
+    <link rel="icon" type="image/png" href="https://e3334afd.cf-nate.pages.dev/0/g/geodash/game/splash.png">
+    <meta name="description" content="Play Geometry Dash Lite Online For Free on Chromebook, PC, Windows, Desktop in Chrome and modern browsers.">
+    <link rel="canonical" href="https://gamecomets.com/game/geometry-dash-lite/" />
     <meta name="robots" content="noindex, nofollow">
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="themes/geometrydashlite.io/rs/css/home.css?v=1">
 </head>
 <meta name="cf-2fa-verify" content="GpoihhhSRQknehLQkEtXM">
 
@@ -175,6 +178,18 @@
                 <div class="posbox"><img class="box_process" src="image/process_bar_front.png"></div>
             </div>
         </div>
+        <script>
+      window.fileMergerConfig = {
+        files: [
+          { name: 'GeometryDashLite.data.unityweb', parts: 2 },
+          { name: 'GeometryDashLite.wasm.code.unityweb', parts: 1 },
+          { name: 'GeometryDashLite.wasm.framework.unityweb', parts: 1 },
+        ],
+        basePath: 'Build/',
+        debug: true
+      };  
+      </script>
+    <script src="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@ac5cdfc0042aca584e72619375b4aca948a9243c/merge.js"></script>
         <script src="Build/UnityLoader.js"></script>
         <script>
             var gameInstance = UnityLoader.instantiate("gameContainer", "Build/GeometryDashLite.json", {
@@ -257,3 +272,4 @@
 </body>
 
 </html>
+

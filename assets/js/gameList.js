@@ -15,12 +15,15 @@
  *   credit (opcional) crÃ¨dit que surt com a badge sobre la portada
  *          (p. ex. l'autor de la captura o del joc)
  *
- *  3281 jocs. Aquest fitxer Ã©s dades pures: no importa res i no fa res,
+ *  4521 entrades (4.484 targetes: en carreg, `main.js` en treu les
+ *  duplicades que comparteixen fitxer). Aquest fitxer Ã©s dades pures: no fa res,
  * nomÃ©s exporta la llista.
  *
  * El camp image l'omple tools/fetch-covers.mjs. Els jocs que no tenen
  * portada mostren la icona de mando que dibuixa ui.js.
  */
+
+import { GAMES_UGS } from './gameList-ugs.js';
 
 export const GAMES = [
     { name: "ulaFootball", url: "ulafootball.html", image: "assets/images/ulafootball.webp", type: "ula", offline: true, hero: true },
@@ -3303,5 +3306,6 @@ export const GAMES = [
     { name: "Snow Bros", url: "snowbros.html", image: "assets/images/snowbros.webp", type: "retro" },
     { name: "NGAHHH! Simulator v0.99", url: "vxc.html", image: "assets/images/vxc.webp", type: "accio" },
     { name: "Wily Wars", url: "wilywars.html", image: "assets/images/wilywars.webp", type: "retro" },
-    { name: "Unmatched Ego 2", url: "clunmatchedego2.html", image: "assets/images/clunmatchedego2.webp", type: "esports" }
+    { name: "Unmatched Ego 2", url: "clunmatchedego2.html", image: "assets/images/clunmatchedego2.webp", type: "esports" },
+    ...GAMES_UGS,
 ];

@@ -15,6 +15,8 @@
  *
  * El fitxer `assets/js/gameList.js` es torna a escriure sencer, però
  * conservant el mateix format i l'ordre de les entrades que ja hi havia.
+ * Els jocs del paquet UGS no es toquen: són un mòdul apart
+ * (`gameList-ugs.js`) i aquí només s'hi enganxa la seva llista.
  *
  * Ús:
  *   node tools/poki-catalog.mjs [--dry-run] [--featured-every N]
@@ -28,6 +30,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LIST_FILE = join(ROOT, 'assets', 'js', 'gameList.js');
 const GAMES_DIR = join(ROOT, 'assets', 'games');
+
+/* Els jocs del paquet UGS viuen en un mòdul apart: el generador no
+   els toca, només cal saber quanta n'hi ha perquè el recompte del
+   capçal del fitxer sigui correcte. */
+const { GAMES_UGS } = await import(new URL('../assets/js/gameList-ugs.js', import.meta.url).href);
+const UGS_COUNT = GAMES_UGS.length;
 
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
@@ -294,10 +302,13 @@ async function main() {
     const header = src.slice(0, src.indexOf('export const GAMES = ['));
     const body = merged.map(formatGame).join(',\n');
     /* El capçal commentat diu quants jocs hi ha: s'actualitza. */
-    const headerFixed = header.replace(/\*\s+\d+\s+jocs\./, `*  ${merged.length} jocs.`);
-    const out = `${headerFixed}export const GAMES = [\n${body}\n];\n`;
+    const headerFixed = header.replace(/\*\s+\d+\s+jocs\./, `*  ${merged.length + UGS_COUNT} jocs.`);
+    /* Els jocs del paquet UGS són un mòdul apart (`gameList-ugs.js`):
+       aquí només hi ha els de Poki i els de la casa, i al final s'hi
+       enganxa el ...GAMES_UGS. Si no, es perdrien. */
+    const out = `${headerFixed}export const GAMES = [\n${body},\n    ...GAMES_UGS,\n];\n`;
 
-    console.log(`[catàleg] ${replaced} substituïts · ${added + decorated.length} de Poki nous · ${skipped} sense portada · ${merged.length} entrades en total`);
+    console.log(`[catàleg] ${replaced} substituïts · ${added + decorated.length} de Poki nous · ${skipped} sense portada · ${merged.length} entrades en total (més ${UGS_COUNT} del paquet UGS)`);
 
     if (DRY) {
         console.log('[catàleg] --dry-run: no s\'ha escrit res');

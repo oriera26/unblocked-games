@@ -1,4 +1,4 @@
-
+<!DOCTYPE html>
 
 
 <!-- Ultimate Game Stash file--> 
@@ -6,10 +6,12 @@
 
 
 
-<html lang="en">
-<base href="https://rawcdn.githack.com/bubbls/UGS-Assets/main/six-ways-to-suffer/">
-<head>
-  <meta charset="utf-8">
+
+<html lang="en-us">
+  <head>
+    <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/six-ways-to-suffer-lolol/">
+     <head>
+   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
   <title>Six Ways To Suffer</title>
   <style>
@@ -141,6 +143,7 @@
   </div>
 
   <script src="index.js"></script>
+  <script src="merge.js"></script>
   <script>
     const GODOT_CONFIG = {
       "args": [],
@@ -151,7 +154,7 @@
       "experimentalVK": false,
       "fileSizes": {
         "index.pck": 18866592,
-        "index.wasm": 1589584
+        "index.side.wasm": 1589584
       },
       "focusCanvas": true,
       "gdextensionLibs": [],
@@ -242,22 +245,26 @@
           const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
           displayFailureNotice(missingMsg + missing.join('\n'));
         }
-      } else {
-        setStatusMode('progress');
-        engine.startGame({
-          'onProgress': function(current, total) {
-            if (current > 0 && total > 0) {
-              statusProgress.value = current;
-              statusProgress.max = total;
-            } else {
-              statusProgress.removeAttribute('value');
-              statusProgress.removeAttribute('max');
-            }
-          },
-        }).then(() => {
-          setStatusMode('hidden');
-        }, displayFailureNotice);
-      }
+} else {
+  setStatusMode('progress');
+  
+  // Wait for merge.js to complete before starting
+  window.mergeComplete.then(() => {
+    engine.startGame({
+      'onProgress': function(current, total) {
+        if (current > 0 && total > 0) {
+          statusProgress.value = current;
+          statusProgress.max = total;
+        } else {
+          statusProgress.removeAttribute('value');
+          statusProgress.removeAttribute('max');
+        }
+      },
+    }).then(() => {
+      setStatusMode('hidden');
+    }, displayFailureNotice);
+  }).catch(displayFailureNotice);
+}
     }());
   </script>
 </body>

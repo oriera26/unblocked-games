@@ -9,10 +9,10 @@
     <script>
       window.gameconfig = {
         name: "Pokemon - Platinum Version (USA)",
-        url: "https://cdn.jsdelivr.net/gh/bubbls/ugss@74a1f417b62ff3d610ccaee12e3a0026536f09f6/Pokemon%20-%20Platinum%20Version%20(USA)/Pokemon%20-%20Platinum%20Version%20(USA).nds",
-        core: "nds",
+        url: "https://cdn.jsdelivr.net/gh/ap-math-class/exams@main/nds/Pokemon%20-%20Platinum%20Version%20(USA).iso",
+        core: "desmume2015",
         min: 1,
-        max: 7,
+        max: 2,
       };
     </script>
     <script>
@@ -109,11 +109,11 @@ getParts("asd.js", 0, 100)
           EJS_gameName = window.gameconfig.name;
           EJS_color = "#0064ff";
           EJS_startOnLoaded = true;
-          EJS_pathtodata = "https://cdn.jsdelivr.net/gh/genizy/emu@master/";
+          EJS_pathtodata = "https://cdn.jsdelivr.net/gh/bubblfan/emu@master/";
           EJS_gameUrl = gameUrl;
           const script = document.createElement("script");
           script.src =
-            "https://cdn.jsdelivr.net/gh/genizy/emu@master/loader.js";
+            "https://cdn.jsdelivr.net/gh/bubblfan/emu@master/loader.js";
           document.body.appendChild(script);
         })
         .catch((error) => {

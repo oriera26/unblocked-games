@@ -11,6 +11,7 @@
  */
 
 import { GAMES_DIR, OFFLINE_GAMES_DIR } from './config.js';
+import { resolvePokiUrl } from './poki-status.js';
 
 /**
  * La ruta del fitxer HTML d'un joc.
@@ -35,6 +36,7 @@ export function gameSrc(game) {
         game !== null &&
         (game.type === 'offline' || game.offline === true);
     const dir = offline ? OFFLINE_GAMES_DIR : GAMES_DIR;
-    const hasExtension = /\.[a-z0-9]+$/i.test(url);
-    return `${dir}${hasExtension ? url : `${url}.html`}`;
+    const src = resolvePokiUrl(url);
+    const hasExtension = /\.[a-z0-9]+$/i.test(src);
+    return `${dir}${hasExtension ? src : `${src}.html`}`;
 }

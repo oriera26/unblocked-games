@@ -537,6 +537,28 @@ html[dir="rtl"] .lang-menu {
     text-overflow: ellipsis; white-space: nowrap;
 }
 
+/* --- Jocs de Poki sense còpia local -------------------------------
+   Es veuen, però esbojats i amb l'avís: el joc encara no es pot
+   jugar. El CSS ho fa amb `opacity`, que el navegador pot accelerar
+   sense pintar res de la targeta. */
+.card-wrapper.unavailable-card.visible { opacity: 0.5; }
+.card-wrapper.unavailable-card:hover .card { transform: none; }
+
+.unavailable-badge {
+    position: absolute;
+    left: 8px; right: 8px; bottom: 8px; z-index: 15;
+    padding: 5px 7px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 9px; font-weight: 600; line-height: 1.25;
+    text-align: center;
+    pointer-events: none;
+    backdrop-filter: var(--glass-filter-small);
+    -webkit-backdrop-filter: var(--glass-filter-small);
+}
+
 /* --- LA CARD DE LA CASA (gameList.js amb `hero: true`) ------------
    Presentació del joc propi: portada a l'esquerra, i a la dreta el
    nom, una explicació i el botó de jugar. Totes les cards de la casa
