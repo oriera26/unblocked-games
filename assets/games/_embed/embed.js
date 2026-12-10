@@ -30,6 +30,13 @@
             src: 'https://ported2browser.app/embed/gta-3/',
             page: 'https://ported2browser.app/game/gta-3/'
         },
+        gta4: {
+            title: 'Grand Theft Auto IV',
+            note: 'Liberty City (Xbox 360)',
+            src: 'https://ps2.playtab.fun/gtfor/',
+            page: 'https://ps2.playtab.fun/gtfor/',
+            direct: 'https://ps2.playtab.fun/gtfor/'
+        },
         vicecity: {
             title: 'Grand Theft Auto: Vice City',
             note: 'Vice City',

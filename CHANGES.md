@@ -3,6 +3,31 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
+## Grand Theft Auto IV al catàleg
+
+S'afegeix **Grand Theft Auto IV** i el catàleg passa de 4.484 a **4.485
+jocs**. El joc s'obre des de `ps2.playtab.fun`, que el serveix amb les
+capçaleres d'aïllament que necessita (WebGPU i fils compartits).
+
+### Què s'ha canviat
+
+- `assets/games/gta4.html` — pàgina d'incrustació nova, amb `data-game`
+  `gta4`. Com que la pàgina del joc només es deixa obrir com a pàgina de
+  dalt de tot, l'entrada s'obre en una pestanya nova i tot seguit es
+  substitueix per la del joc (`direct`).
+- `assets/games/_embed/embed.js` — entrada `gta4` amb el títol, la nota i
+  les adreces del joc.
+- `assets/js/gameList.js` — entrada «Grand Theft Auto IV» després de GTA
+  III, amb `type: "gta"` i `tab: true`. La categoria GTA queda ordenada:
+  Grand Theft Auto, GTA 2, Liberty City Stories, GTA III, GTA IV, Vice
+  City, San Andreas i GTA V.
+- `assets/js/ui.js` — àlies de cerca per a GTA IV (`gta 4`, `gta iv`,
+  `gta4`, `grand theft auto 4`).
+- `assets/images/` — portada `gta4.webp` (400×400) amb el logotip del joc,
+  la versió `gta4-140.webp` i el LQIP `lqip/gta4.webp`.
+- `README.md` i `version.json` — el recompte de jocs i la versió
+  (`ula-v1.23.0`).
+
 ## Importació del paquet UGS: 4.484 jocs al catàleg
 
 S'importa el ZIP `UGS-Files` (2.944 HTML) i el catàleg passa de 1.864 a
