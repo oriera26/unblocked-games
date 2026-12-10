@@ -3,6 +3,56 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
+## Els jocs externs s'obren dins del modal
+
+GTA III, GTA 2, Vice City, GTA V, Rocket League, Zelda OOT i Hollow Knight
+s'obrien en una pestanya nova perquè el navegador rebutjava el seu requadre
+dins del catàleg. Ara **s'obren tots dins del modal**, com la resta de jocs.
+
+### Per què es rebutjava
+
+El catàleg és una pàgina aïllada (`Cross-Origin-Embedder-Policy`), i en una
+pàgina així el navegador només deixa instal·lar un requadre si el document
+que hi va dins declara la seva pròpia política d'aïllament
+(`coep-frame-resource-needs-coep-header`). Els jocs de tercers no ho fan: el
+seu codi no es pot canviar.
+
+### La solució: l'atribut `credentialless`
+
+El requadre interior dels jocs encuats (`assets/games/_embed/embed.js`) es
+carrega ara amb l'atribut `credentialless`: el navegador l'installa dins del
+catàleg aïllat sense galetes i sense que el joc hagi de declarar cap
+política d'aïllament. Els seus fills (el marc del lloc que l'hosting) es
+carreguen igual, i el joc funciona dins del modal.
+
+En canvi, les pàgines nostres que encauen un joc d'un altre domini
+(`ug-frame`) **sí que s'aïllen** ara: el service worker i el servidor local
+ja no les hi excluen. Sense això el navegador ni tan sols les deixava
+instal·lar dins del modal.
+
+Els jocs que hi juguen per primera vegada perden la partida en tornar a
+carregar el catàleg: el context sense galetes és buidat. Els que estan al
+nostre propi origen (GTA IV, Escape Road 3) no es veuen afectats.
+
+Als navegadors que no coneixen l'atribut (Firefox), el joc no s'instal·la i
+s'ofereix jugar-lo en una pestanya nova.
+
+### Què s'ha canviat
+
+- `assets/games/_embed/embed.js` — el requadre interior es carrega amb
+  `credentialless`; avís amb la sortida a pestanya nova si el navegador no
+  el coneix. Es treuen de la llista `allow` dues funcions que el navegador
+  no reconeix (`web-share` i `pointer-lock`).
+- `service-worker.js` i `server.js` — les pàgines de joc s'aïllen
+  sempre (`Cross-Origin-Embedder-Policy: credentialless`), també les que
+  encauen un joc de tercers.
+- `assets/js/gameList.js` — els set jocs ja no s'obreixen en pestanya nova
+  (es treu la marca `tab`).
+- `assets/games/escape-road-3/26051406/config.js` — es defineix l'objecte
+  global `config` que el motor del joc fa servir: sense ell, el motor
+  llançava un error en arrencar i queden sense definir diverses funcions
+  seves.
+
 ## Grand Theft Auto IV dins del modal + opció «Sincronitza versió» fora
 
 S'afegeix **Grand Theft Auto IV** al catàleg (4.485 jocs) i **s'elimina

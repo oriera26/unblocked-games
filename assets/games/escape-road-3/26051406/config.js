@@ -24,4 +24,17 @@
             gameId: 'escape-road-3'
         }
     };
+
+    /* El motor del joc (el que va posar el lloc que l'hosting) fa servir
+     * un objecte global `config` amb les dades del lloc: sense ell, el
+     * motor llança un error en arrencar i queden sense definir diverses
+     * funcions seves.
+     *
+     * Les mètriques i els anuncis no es fan servir (es deixa l'adreça de
+     * l'API buida), de manera que el joc no crida res fora del nostre
+     * lloc i funciona igual. */
+    window.config = window.config || {};
+    window.config.gameId = 'escape-road-3';
+    window.config.eventAPI = '';
+    window.config.eventLog = false;
 })();

@@ -337,16 +337,13 @@ async function withVolumeTag(response, url) {
          * seva política d'aïllament i en permeti el framing.
          *
          * Les pàgines nostres que encauen un joc d'un altre domini
-         * (`ug-frame`) se'n queden fora: si no, el navegador els
-         * bloquejaria el requadre interior, que és de tercers i no
-         * declara cap política d'aïllament. Aquestes pàgines s'obren
-         * fora del catàleg (en una pestanya nova), on no hi ha cap
-         * restricció. */
+         * (`ug-frame`) també s'aïllen: el requadre interior es carrega amb
+         * l'atribut `credentialless` (`embed.js`), que deixa instal·lar
+         * el joc de tercers dins del catàleg aïllat sense que el joc
+         * hagi de declarar cap política d'aïllament. */
         headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
         headers.set('Cross-Origin-Opener-Policy', 'same-origin');
-        if (!patched.includes('ug-frame')) {
-            headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
-        }
+        headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
 
         /* Aïllament entre orígens (cross-origin isolation).
          *

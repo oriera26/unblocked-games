@@ -84,7 +84,12 @@
         }
     };
 
-    /* El mateix permís que demana el lloc de Quenq per als seus jocs. */
+    /* El mateix permís que demana el lloc de Quenq per als seus jocs.
+     *
+     * El ratolí del joc (la càmera lligada al personatge) NO va aquí: el
+     * navegador no té cap funció de permisospolicy per a la captura del
+     * ratolí (és el `sandbox` del requadre qui ho permet), i posar-la
+     * només provocava un avís al consola. */
     const ALLOW = [
         'accelerometer', 'autoplay', 'bluetooth', 'camera', 'clipboard-read',
         'clipboard-write', 'cross-origin-isolated', 'display-capture',
@@ -92,7 +97,7 @@
         'hid', 'identity-credentials-get', 'idle-detection', 'local-fonts',
         'magnetometer', 'microphone', 'midi', 'payment', 'picture-in-picture',
         'publickey-credentials-get', 'screen-wake-lock', 'serial', 'usb',
-        'web-share', 'window-management', 'xr-spatial-tracking', 'keyboard-map'
+        'window-management', 'xr-spatial-tracking', 'keyboard-map'
     ].join('; ');
 
     const HIDE_AFTER = 4000;   // ms sense moure el ratolí -> la barra s'amaga
@@ -119,6 +124,29 @@
 
     frame.setAttribute('allow', ALLOW);
     frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+
+    /* El requadre interior carrega un joc d'un altre domini, i el
+     * catàleg és una pàgina aïllada (`Cross-Origin-Embedder-Policy`).
+     * En una pàgina així, el navegador només deixa carregar un document
+     * que declari la seva pròpia política d'aïllament; els jocs de
+     * tercers no ho fan i quedaven bloquejats.
+     *
+     * L'atribut `credentialless` ho resol: el requadre es carrega en un
+     * context sense galetes i sense capçalera d'aïllament, i el navegador
+     * el deixa instal·lar dins del catàleg. Els seus fills (el joc
+     * dins del marc del lloc que l'hosting) hereten la mateixa condició
+     * i es carreguen igual.
+     *
+     * Els que hi juguen per primera vegada perden la partida en començar
+     * de nou: el context sense galetes és buidat quan es torna a carregar
+     * el catàleg. */
+    frame.setAttribute('credentialless', '');
+
+    /* Hi ha navegadors que no coneixen l'atribut `credentialless`
+     * (Firefox, per exemple). En un catàleg aïllat, el navegador els
+     * rebutja el requadre interior i no hi ha res a fer-hi: en aquest
+     * cas s'ofereix la pestanya nova, on el joc sempre funciona. */
+    const supportsCredentialless = 'credentialless' in frame;
 
     // L'esdeveniment es connecta ABANS de posar l'adreça: si no, es
     // perdria la càrrega de l'about:blank inicial i el tapet de
@@ -168,6 +196,14 @@
         return;
     }
 
+    /* sense `credentialless` el navegador rebutja el joc de tercers
+     * dins del catàleg aïllat: millor un avís amb la sortida de la
+     * pestanya nova que un requadre trencat. */
+    if (!supportsCredentialless && window.crossOriginIsolated) {
+        showThirdPartyNotice();
+        return;
+    }
+
     frame.src = game.src;
 
     /**
@@ -211,6 +247,39 @@
         notice.querySelector('[data-ug-tab]').addEventListener('click', () => {
             const win = window.open(url, '_blank', 'noopener');
             if (!win) location.href = url;
+        });
+    }
+
+    /**
+     * Avís per als navegadors que no saben encuar un joc de tercers
+     * dins d'un catàleg aïllat.
+     *
+     * Sense l'atribut `credentialless` el navegador rebutja el requadre
+     * interior (el joc és d'un altre domini i no declara cap política
+     * d'aïllament). Es permet, així, jugar en una pestanya nova.
+     */
+    function showThirdPartyNotice() {
+        loading.classList.add('is-done');
+        setTimeout(() => loading.remove(), 400);
+
+        const notice = document.createElement('div');
+        notice.className = 'ug-notice';
+        notice.innerHTML = `
+            <div class="ug-notice-box">
+                <h1>${game.title} no es pot encuar aquí</h1>
+                <p>Aquest navegador no deixa instal·lar el joc dins del catàleg aïllat.
+                   Es pot jugar igual en una pestanya nova.</p>
+                <div class="ug-notice-actions">
+                    <button type="button" class="ug-btn is-primary" data-ug-tab>Jugar en una pestanya nova</button>
+                    <a class="ug-btn" href="${game.page}" target="_blank" rel="noopener">Obrir el joc directament</a>
+                </div>
+            </div>`;
+
+        document.body.appendChild(notice);
+
+        notice.querySelector('[data-ug-tab]').addEventListener('click', () => {
+            const win = window.open(game.page, '_blank', 'noopener');
+            if (!win) window.location.href = game.page;
         });
     }
 

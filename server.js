@@ -405,13 +405,10 @@ export function createStaticServer() {
                 : null;
 
             /* Les pàgines nostres que encauen un joc d'un altre domini
-             * (`ug-frame`) no declaren política d'aïllament: altrament el
-             * navegador els bloquejaria el requadre interior, que és de
-             * tercers. Aquestes pàgines s'obren fora del catàleg. */
-            const embedsThirdParty = Boolean(html && html.includes('ug-frame'));
-
+             * (`ug-frame`) també s'aïllen: el requadre interior es carrega
+             * amb l'atribut `credentialless` (`embed.js`), que deixa
+             * instal·lar el joc de tercers dins del catàleg aïllat. */
             const gameHeaders = { ...GAME_SECURITY_HEADERS };
-            if (embedsThirdParty) delete gameHeaders['Cross-Origin-Embedder-Policy'];
 
             response.writeHead(200, {
                 'Content-Type': type,
