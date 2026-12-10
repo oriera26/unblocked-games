@@ -2607,7 +2607,7 @@ export const GAMES = [
     { name: "Grand Theft Auto 2", url: "gta2.html", image: "assets/images/gta2.webp", type: "gta", tab: true },
     { name: "Grand Theft Auto: Liberty City Stories", url: "gta-liberty-city-stories.html", image: "assets/images/gta-liberty-city-stories.webp", type: "gta", coi: true, direct: "https://ported2browser.pages.dev/games/gta-liberty-city-stories/" },
     { name: "Grand Theft Auto III", url: "gta3.html", image: "assets/images/clgta3.webp", type: "gta", tab: true },
-    { name: "Grand Theft Auto IV", url: "gta4.html", image: "assets/images/gta4.webp", type: "gta", tab: true },
+    { name: "Grand Theft Auto IV", url: "gta4/index.html", image: "assets/images/gta4.webp", type: "gta", coi: true },
     { name: "Grand Theft Auto: Vice City", url: "vicecity.html", image: "assets/images/clgtavicecity.webp", type: "gta", tab: true },
     { name: "Grand Theft Auto: San Andreas", url: "sanandreas.html", image: "assets/images/clgtasanandreas.webp", type: "gta", coi: true, direct: "https://ported2browser.pages.dev/games/san-andreas/" },
     { name: "Grand Theft Auto V", url: "gta5.html", image: "assets/images/clgta5.webp", type: "gta", tab: true },

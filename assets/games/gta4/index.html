@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>GTA IV</title>
+<style>
+  :root { --bg: #000; --fg: #ddd; --dim: #888; --err: #ff8a80; --accent: #f0b030; --panel: rgba(12, 12, 12, 0.92); }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); overflow: hidden;
+         font: 15px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; }
+  /* The game, as large as the window allows at 16:9, centred. */
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+           touch-action: none; }  /* (swipes are the hub's, not the page's to scroll or zoom) */
+  #frame { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; }
+  #scene, #canvas { position: absolute; inset: 0; display: block; margin: 0; max-width: none;
+                    width: 100% !important; height: 100% !important; background: #000; }
+  #scene:focus { outline: none; }
+  /* The game's own canvas (SDL's input: mouse, pointer lock), transparent over
+     the picture so the mouse reaches the game. */
+  #canvas { background: transparent; opacity: 0; cursor: crosshair; }
+  canvas[hidden] { display: none; }
+  #fps { position: absolute; left: 8px; top: 8px; padding: 3px 7px; border-radius: 4px; pointer-events: none;
+         font: 600 12px/1.3 ui-monospace, Menlo, monospace; color: #9f9; background: rgba(0, 0, 0, 0.6); }
+  #fps[hidden] { display: none; }
+
+  /* Loading, as the game's own loading screens: its artwork over the whole
+     picture, drifting slowly, the logo, and at the bottom what's happening,
+     how far along, and a note when it goes quiet - in the hub's condensed
+     type (the PS5 hub's fonts and art, /app0), white on the art. */
+  @font-face { font-family: 'Heros Condensed'; font-weight: 700;
+               src: url('app0/fonts/texgyreheroscn-bold.otf?v=e447ca5df5f2') format('opentype'); }
+  @font-face { font-family: 'Heros Condensed'; font-weight: 400;
+               src: url('app0/fonts/texgyreheroscn-regular.otf?v=e447ca5df5f2') format('opentype'); }
+  #loading { position: absolute; inset: 0; overflow: hidden; background: #000; pointer-events: none;
+             font-family: 'Heros Condensed', 'Arial Narrow', sans-serif; container-type: size; }
+  #loading[hidden] { display: none; }
+  #loading .art { position: absolute; inset: 0; background: center / cover no-repeat;
+                  animation: drift 24s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1.04) translateX(-1%); } to { transform: scale(1.12) translateX(1.5%); } }
+  /* (dark at the bottom, where the text is, and a little all round) */
+  #loading .shade { position: absolute; inset: 0;
+                    background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.35) 30%, rgba(0,0,0,0) 55%),
+                                radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+  #loading .logo { position: absolute; left: 5%; top: 7%; width: 22%; aspect-ratio: 1400 / 1077;
+                   background: url('app0/hub/logo.png?v=e447ca5df5f2') center / contain no-repeat;
+                   filter: drop-shadow(0 0.4cqh 1.2cqh rgba(0,0,0,.6)); }
+  #loading .box { position: absolute; left: 5%; right: 5%; bottom: 7%; text-align: left; }
+  #loading .title { display: none; }
+  #phase { font-weight: 700; font-size: max(14px, 3.4cqh); line-height: 1.1; letter-spacing: .06em;
+           text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+  .track { position: relative; height: max(3px, 0.55cqh); margin-top: 1.4cqh; background: rgba(255,255,255,.18); overflow: hidden; }
+  #fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; transition: width 0.4s ease; }
+  .track.busy #fill { width: 22% !important; animation: busy 1.6s ease-in-out infinite; }
+  @keyframes busy { from { left: -22%; } to { left: 100%; } }
+  #detail { margin-top: 1.1cqh; min-height: 1.3em; font-size: max(12px, 2.2cqh); letter-spacing: .03em; color: rgba(255,255,255,.78);
+            font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  #stall { margin-top: 1cqh; font-size: max(12px, 2.1cqh); color: var(--accent); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  #loading.failed #phase { color: var(--err); }
+  #loading.failed .track { display: none; }
+  #loading button { pointer-events: auto; font-family: inherit; }
+  #netbar { position: absolute; left: 5%; right: 5%; bottom: 5%; pointer-events: none; color: #fff;
+            font: 700 max(13px, 2.4vh) 'Heros Condensed', 'Arial Narrow', sans-serif; letter-spacing: .06em;
+            text-transform: uppercase; text-shadow: 0 1px 4px #000; }
+  #netbar[hidden] { display: none; }
+  #netbar .track { margin-top: 6px; height: 4px; }
+  #netbar .track div { height: 100%; width: 0; background: #fff; transition: width 0.25s linear; }
+
+  /* The buttons: top right, shown while the mouse moves (and always while loading). */
+  #bar { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 3; transition: opacity 0.3s; }
+  #bar.idle { opacity: 0; pointer-events: none; }
+  button { font: 600 13px/1 -apple-system, system-ui, sans-serif; color: #eee; background: rgba(30, 30, 30, 0.85);
+           border: 1px solid #555; border-radius: 6px; padding: 8px 11px; cursor: pointer; }
+  button:hover { background: rgba(60, 60, 60, 0.9); }
+
+  /* The log (Log button, or ?log=1): the boot messages, for when something breaks. */
+  #debug { position: fixed; left: 0; right: 0; bottom: 0; height: 42vh; z-index: 2; overflow: auto;
+           background: var(--panel); border-top: 1px solid #333; font: 12px/1.4 ui-monospace, Menlo, monospace; }
+  #debug[hidden] { display: none; }
+  #status { display: block; padding: 6px 16px 0; color: var(--dim); }
+  #thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 16px; }
+  #thumbs figure { margin: 0; color: var(--dim); }
+  #thumbs canvas { width: 160px; height: auto; margin: 0; background: #333; }
+  #log { margin: 0; padding: 8px 16px; white-space: pre-wrap; word-break: break-all; }
+  .err { color: var(--err); }
+</style>
+</head>
+<body>
+<!-- The old 2D-only compositor (?show2d=1 shows it); the game is #scene. -->
+<canvas id="screen" width="1280" height="720" hidden></canvas>
+<div id="stage">
+<div id="frame">
+<canvas id="scene" width="1280" height="720" tabindex="0"></canvas>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div id="fps" hidden></div>
+<div id="loading">
+  <div class="art" style="background-image: url('app0/hub/hero.jpg?v=e447ca5df5f2')"></div>
+  <div class="shade"></div>
+  <div class="logo"></div>
+  <div class="box">
+    <div class="title">GTA IV</div>
+    <div id="phase">Starting…</div>
+    <div class="track busy"><div id="fill"></div></div>
+    <div id="detail"></div>
+    <div id="stall" hidden></div>
+  </div>
+</div>
+</div>
+</div>
+<!-- (outside #stage: clicking these doesn't lock the mouse or reach the game) -->
+<div id="bar">
+  <button id="log-button" type="button">Log</button>
+  <button id="fullscreen-button" type="button">Fullscreen</button>
+</div>
+<div id="debug" hidden>
+  <span id="status">loading…</span>
+  <div id="thumbs"></div>
+  <pre id="log"></pre>
+</div>
+<script>
+  // The loading screen, from the boot messages: starting, installing from the
+  // disc (with its progress), loading, and the game starting after the hub's
+  // Start. It goes when the hub's first frame is shown, and when the game's is.
+  const Loading = (() => {
+    const box = document.getElementById('loading'), phase = document.getElementById('phase');
+    const track = box.querySelector('.track'), fill = document.getElementById('fill');
+    const detail = document.getElementById('detail'), stall = document.getElementById('stall');
+    let lastNews = performance.now(), waitingForGame = -1;
+    // (the install's state: unknown until the game says; the menu's first frame
+    // can come long before that when the page is served over a slow connection)
+    let installKnown = false, menuShown = false;
+    // Bytes the game's file reads fetched (wasmfs_fetch.js), for the speed shown.
+    let netBytes = 0, netSamples = [];
+    new BroadcastChannel('gta4-net').onmessage = e => {
+      netBytes += e.data.dl;
+      netSamples.push([performance.now(), e.data.dl]);
+      lastNews = performance.now();
+    };
+    const netSpeed = () => {
+      const now = performance.now();
+      while (netSamples.length && now - netSamples[0][0] > 5000) netSamples.shift();
+      return netSamples.reduce((sum, s) => sum + s[1], 0) / 5 / 1048576;
+    };
+    const mbps = v => v >= 10 ? Math.round(v) + ' MB/s' : v.toFixed(1) + ' MB/s';
+    const menuSoon = () => {
+      if (!installKnown || !menuShown) return;
+      setTimeout(() => { if (waitingForGame < 0 && !box.classList.contains('failed')) hide(); }, 30000);
+    };
+    let downloadStart = 0;
+    const show = (text, percent, more = '') => {
+      box.hidden = false;
+      box.classList.remove('failed');
+      phase.textContent = text;
+      track.classList.toggle('busy', percent == null);
+      if (percent != null) fill.style.width = Math.max(0, Math.min(100, percent)) + '%';
+      detail.textContent = more;
+      lastNews = performance.now();
+    };
+    const hide = () => { box.hidden = true; waitingForGame = -1; };
+    const fail = message => {
+      show("GTA IV couldn't start", null, message);
+      box.classList.add('failed');
+      document.getElementById('debug').hidden = false;
+    };
+    const gb = mib => (mib / 1024).toFixed(1);
+    setInterval(() => {
+      if (box.hidden || box.classList.contains('failed')) return void (stall.hidden = true);
+      // (the game's first frame after Start: the loading screen's done)
+      if (waitingForGame >= 0 && Module._rex_web_present_count && Module._rex_web_present_count() > waitingForGame) hide();
+      const quiet = (performance.now() - lastNews) / 1000;
+      stall.hidden = quiet < 30;
+      stall.textContent = `No news for ${Math.round(quiet)} s. The first launch can take several minutes: keep this tab open.`;
+    }, 1000);
+    // What gta4_remote.js says: how much of what the menu and the game's start read has been read (a real
+    // measure: disc/hot.json lists it), and the bytes reads are waiting for. The loading screen shows the first;
+    // once the game draws, a bar over the picture shows it, and any wait after that, black screens included.
+    let stage = '', load = null;
+    const percentOf = (done, total) => total ? Math.min(100, Math.floor(done * 100 / total)) : 0;
+    const speedText = () => netSamples.length ? ' · ' + mbps(netSpeed()) : '';
+    // The bytes come in bursts and the game then works seconds with none (it stopped at 84%, then 100% at once):
+    // the bar shows the bytes eased in, and creeps on towards 95% while none come; it is full when the game draws.
+    // (the creep took 45 s to 98% and stayed there while a slower computer went on loading: players gave up there,
+    // so it creeps slower, and a line says to wait, then what to do when nothing moves)
+    let stagedText = '', shown = 0, shownStage = '', stageStart = 0;
+    const staged = (text, step = false) => {
+      stagedText = text;
+      if (shownStage !== stage) { shownStage = stage; shown = 0; stageStart = performance.now(); }
+      // (disc/hot.json goes on past the first frame, into play: the game has started at about a fifth of it)
+      const target = Math.min(99, !load ? 0 : stage == 'menu' ? percentOf(load.menu, load.menuTotal) : percentOf(load.game, load.gameTotal * 0.2));
+      if (step) shown = Math.min(99, target > shown ? shown + Math.max(0.5, (target - shown) * 0.3) : shown + Math.max(0, 95 - shown) * 0.003);
+      const waited = (performance.now() - stageStart) / 1000;
+      const hint = stage != 'game' || waited < 60 ? '' : waited < 240 ? 'Starting can take a few minutes on a slower computer: keep this tab open.'
+        : 'Still starting. If nothing moves, close other tabs and programs (GTA IV needs about 6 GB of free memory), then reload the page.';
+      show(`${text} ${Math.floor(shown)}%`, shown, load && load.need ? 'Downloading' + speedText() : hint);
+    };
+    // (ten steps a second; the creep isn't news: the 'no news for 30 s' line counts from the last real one)
+    setInterval(() => { if (box.hidden || (stage != 'menu' && stage != 'game') || !stagedText) return; const news = lastNews; staged(stagedText, true); lastNews = news; }, 100);
+    const overlay = document.createElement('div');
+    overlay.id = 'netbar';
+    overlay.hidden = true;
+    overlay.innerHTML = '<span></span><div class="track"><div></div></div>';
+    document.getElementById('frame').appendChild(overlay);
+    const overlayShow = (text, percent) => {
+      overlay.hidden = false;
+      overlay.firstChild.textContent = `${text} ${percent}%`;
+      overlay.querySelector('.track div').style.width = percent + '%';
+    };
+    new BroadcastChannel('gta4-load').onmessage = ({ data }) => {
+      load = data;
+      lastNews = performance.now();
+      if (!box.hidden) {
+        if (stage == 'menu') staged('Loading the menu…');
+        else if (stage == 'game') staged('Starting GTA IV…');
+      }
+    };
+    setInterval(() => {
+      if (!load || !box.hidden) return void (overlay.hidden = true);
+      // (only a real wait on the network: reads from browser storage show nothing over the game)
+      if (load.need) overlayShow('Loading', percentOf(load.got, load.need));
+      else overlay.hidden = true;
+    }, 250);
+    // Windows wakes a short wait on its 15.6 ms clock tick unless a short timer is pending in the process: every
+    // sleep of the game's threads (Atomics.wait with a timeout) took 15.5 ms, and 1 in 20 still did beside the 4 ms
+    // draw timer - the game's mini-freezes. Three staggered 3 ms timers keep one always pending: 2-3 ms, 3.5 at worst.
+    for (let i = 0; i < 3; i++)
+      new Worker(URL.createObjectURL(new Blob([`setTimeout(() => setInterval(() => {}, 3), ${i})`], { type: 'text/javascript' })));
+    return {
+      download(got, total) {
+        downloadStart = downloadStart || performance.now();
+        const seconds = (performance.now() - downloadStart) / 1000, speed = seconds > 1 ? got / seconds / 1048576 : 0;
+        const mb = v => (v / 1048576).toFixed(1);
+        show('Downloading the game engine', total ? got * 100 / total : null,
+             (total ? `${mb(got)} of ${mb(total)} MB` : `${mb(got)} MB`) + (speed ? ' · ' + mbps(speed) : '') +
+             (total && speed && got < total ? ` · about ${Math.ceil((total - got) / 1048576 / speed)} s left` : ''));
+      },
+      compiling() { show('Starting the game engine…', null); },
+      note(text, isErr) {
+        let m;
+        if (/^(window error|unhandled rejection|ABORT)/.test(text) && /could not allocate memory|out of memory|allocation failed|Cannot enlarge memory/i.test(text)) return fail('Not enough memory: '
+          + 'GTA IV needs about 6 GB of free memory. Close other tabs and programs, then reload the page. Phones and computers with '
+          + 'less than 8 GB of RAM cannot run it.');
+        if (/^ABORT: |this browser has no WebGPU|install FAILED/.test(text)) return fail(text.replace(/^ABORT: /, ''));
+        if (/web screen: GPU failed/.test(text)) return fail('The graphics card stopped the game (' + text.replace(/^.*GPU failed: /, '') + '). '
+          + 'Update your graphics driver, close other tabs and games, then reload the page. In the browser settings, '
+          + '"Use graphics acceleration when available" must be on.');
+        if (/already installed|install finished/.test(text)) { installKnown = true; menuSoon(); }
+        if (box.hidden && !/START GAME|is not installed|install: /.test(text)) return;
+        if (text.startsWith('runtime initialized')) { stage = 'menu'; staged('Loading the menu…'); }
+        else if (/is not installed/.test(text)) show('Downloading GTA IV (once)', 0, 'This happens once per browser.');
+        else if ((m = text.match(/install: (\d+) \/ (\d+) MiB \((\d+)%\), ([\d.]+) MiB\/s/))) {
+          const [copied, total, percent] = [+m[1], +m[2], +m[3]];
+          // (the speed of the last seconds' downloads when the disc comes over the network,
+          // else the install's average)
+          const speed = netSamples.length ? netSpeed() : +m[4];
+          const left = speed > 0 ? Math.max(0, (total - copied) / speed) : 0;
+          const time = left < 60 ? Math.ceil(left) + ' s' : left < 5400 ? Math.ceil(left / 60) + ' min' : (left / 3600).toFixed(1) + ' h';
+          if (!total) show('Downloading GTA IV (once)', 0, 'Reading the disc' + (speed ? ' · ' + mbps(speed) : '') + '…');
+          else show('Downloading GTA IV (once)', percent,
+                    `${gb(copied)} of ${gb(total)} GB · ${mbps(speed)}` + (left >= 1 ? ` · about ${time} left` : ''));
+        } else if (/install finished/.test(text)) show('Loading…', null, 'Installed.');
+        // (the first frame comes while the hub's still loading its pictures:
+        // the loading screen stays until the hub says it's ready, 10 s at most)
+        else if (/web screen: first frame shown/.test(text)) {
+          stage = 'menu';
+          staged('Loading the menu…');
+          menuShown = true;
+          menuSoon();
+        } else if ((/PS5 hub: installed / .test(text) || (!installKnown && /PS5 hub: .* Menu: playing/.test(text))) && waitingForGame < 0) hide();
+        else if (/START GAME/.test(text)) {
+          stage = 'game';
+          staged('Starting GTA IV…');
+          waitingForGame = Module._rex_web_present_count ? Module._rex_web_present_count() : 0;
+        } else lastNews = performance.now();
+      },
+    };
+  })();
+
+  // (the game names the window after itself: the tab stays "GTA IV")
+  new MutationObserver(() => { if (document.title !== 'GTA IV') document.title = 'GTA IV'; })
+    .observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });
+
+  // The buttons: the log, and fullscreen. Shown while the mouse moves.
+  (() => {
+    const bar = document.getElementById('bar'), debug = document.getElementById('debug');
+    const logButton = document.getElementById('log-button'), fullButton = document.getElementById('fullscreen-button');
+    debug.hidden = !new URLSearchParams(location.search).has('log');
+    logButton.onclick = () => { debug.hidden = !debug.hidden; };
+    const root = document.documentElement;
+    if (!root.requestFullscreen && !root.webkitRequestFullscreen) fullButton.hidden = true;
+    fullButton.onclick = () => {
+      if (document.fullscreenElement || document.webkitFullscreenElement)
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    };
+    const label = () => {
+      fullButton.textContent = document.fullscreenElement || document.webkitFullscreenElement ? 'Exit Fullscreen' : 'Fullscreen';
+    };
+    document.addEventListener('fullscreenchange', label);
+    document.addEventListener('webkitfullscreenchange', label);
+    // (the mouse locked to the game isn't the mouse moving over the page)
+    let idle;
+    const wake = () => {
+      bar.classList.remove('idle');
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        if (document.getElementById('loading').hidden && debug.hidden) bar.classList.add('idle');
+      }, 2500);
+    };
+    addEventListener('mousemove', () => { if (!document.pointerLockElement) wake(); });
+    addEventListener('touchstart', wake, { passive: true });
+    addEventListener('pointerdown', () => window.focus(), true);
+    wake();
+  })();
+
+  // Every line is also kept on window for the test harness to read back.
+  window.bootLog = [];
+  const logEl = document.getElementById('log');
+  const statusEl = document.getElementById('status');
+  function line(text, isErr) {
+    const stamp = (performance.now() / 1000).toFixed(2).padStart(7);
+    const entry = `[${stamp}s] ${text}`;
+    window.bootLog.push(entry);
+    Loading.note(String(text), isErr);
+    if (window.bootLog.length < 4000) {
+      const span = document.createElement('span');
+      if (isErr) span.className = 'err';
+      span.textContent = entry + '\n';
+      logEl.appendChild(span);
+    }
+    (isErr ? console.error : console.log)(entry);
+  }
+  window.addEventListener('error', e => line('window error: ' + e.message, true));
+  window.addEventListener('unhandledrejection', e => line('unhandled rejection: ' + (e.reason && e.reason.stack || e.reason), true));
+
+  var Module = {
+    // SDL installs these pointer helpers only when they are missing. Its
+    // 64-bit version expects BigInt pointers, but Emscripten passes the audio
+    // callback's buffer as a Number, so accept either.
+    SDL3: {
+      CPtrToHeap32Index: ptr => Math.floor(Number(ptr) / 4),
+      JSVarToCPtr: v => BigInt(v),
+    },
+    canvas: document.getElementById('canvas'),
+    // The runtime's log is off unless diagnostics are requested.
+    // Keyboard and mouse: GTA IV PC's controls (the game's native input;
+    // ?arg=--mnk_controller_emulation=true maps them onto controller 1 instead).
+    // (the console's shadow distance and reflection size, as the PS5 build and
+    // the Xbox 360 have them, rather than the desktop defaults 2.0 / 1080p;
+    // ?arg= values after them win)
+    arguments: ['--diagnostics=true', '--diagnostics_categories=logging',
+                '--gta4_shadow_distance_scale=1.0', '--gta4_reflection_resolution=original',
+                ...new URLSearchParams(location.search).getAll('arg')],
+    print: t => line(t, false),
+    printErr: t => line(t, true),
+    setStatus: t => { if (t) statusEl.textContent = t; },
+    // The disc is mounted by web_iso_mount.cpp (WasmFS fetch backend).
+    // ?env=NAME=VALUE sets environment variables for the game (tracing switches).
+    preRun: [() => {
+      ENV.GTA4_WEB_DEVICE_TIER = 'low';
+      for (const pair of new URLSearchParams(location.search).getAll('env')) {
+        const at = pair.indexOf('=');
+        if (at > 0) ENV[pair.slice(0, at)] = pair.slice(at + 1);
+      }
+      line('HOME=' + ENV.HOME);
+    }],
+    onRuntimeInitialized: () => {
+      line('runtime initialized; main() starting on a worker');
+      startScreen().catch(e => line('web screen: GPU failed: ' + (e && e.message || e), true));
+    },
+    onAbort: what => { statusEl.textContent = 'aborted'; line('ABORT: ' + what, true); },
+  };
+  line('crossOriginIsolated=' + self.crossOriginIsolated);
+
+  // Records `seconds` of the game's audio output as 16-bit stereo WAV and
+  // uploads it to the local test server (uploads/<name>). Taps SDL's audio
+  // node with a script processor that passes nothing on.
+  window.recordGameAudio = async function (seconds, name) {
+    const sdl = Module.SDL3, context = sdl.audioContext, source = sdl.audio_playback.scriptProcessorNode;
+    const tap = context.createScriptProcessor(4096, 2, 2);
+    const chunks = [[], []];
+    let frames = 0;
+    const total = Math.round(seconds * context.sampleRate);
+    await new Promise(resolve => {
+      tap.onaudioprocess = event => {
+        for (let c = 0; c < 2; c++) chunks[c].push(new Float32Array(event.inputBuffer.getChannelData(c)));
+        for (let c = 0; c < 2; c++) event.outputBuffer.getChannelData(c).fill(0);
+        frames += event.inputBuffer.length;
+        if (frames >= total) resolve();
+      };
+      source.connect(tap);
+      tap.connect(context.destination);
+    });
+    source.disconnect(tap);
+    tap.disconnect();
+    const rate = context.sampleRate, wav = new DataView(new ArrayBuffer(44 + frames * 4));
+    const text = (o, s) => [...s].forEach((ch, i) => wav.setUint8(o + i, ch.charCodeAt(0)));
+    text(0, 'RIFF'); wav.setUint32(4, 36 + frames * 4, true); text(8, 'WAVEfmt ');
+    wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 2, true);
+    wav.setUint32(24, rate, true); wav.setUint32(28, rate * 4, true); wav.setUint16(32, 4, true);
+    wav.setUint16(34, 16, true); text(36, 'data'); wav.setUint32(40, frames * 4, true);
+    let offset = 44;
+    for (let k = 0; k < chunks[0].length; k++) {
+      for (let i = 0; i < chunks[0][k].length; i++) {
+        for (let c = 0; c < 2; c++) {
+          const v = Math.max(-1, Math.min(1, chunks[c][k][i]));
+          if (offset < wav.byteLength) wav.setInt16(offset, v * 32767, true);
+          offset += 2;
+        }
+      }
+    }
+    await fetch('/upload/' + name, { method: 'POST', body: wav.buffer });
+    return name + ': ' + (frames / rate).toFixed(1) + ' s at ' + rate + ' Hz';
+  };
+
+  // The game's 2D frame (web_frame_capture.h): its immediate-mode quads in
+  // draw order, each texture multiplied by its colour, alpha blended over the
+  // latest clear colour, in the guest's 1280x720 screen space. WebGPU objects
+  // belong to one thread, so this runs on the page's main thread and reads
+  // the frame from shared memory every animation frame.
+  async function startScreen() {
+    if (!navigator.gpu) { line('web screen: this browser has no WebGPU', true); return; }
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error('no graphics adapter');
+    const device = await adapter.requestDevice(Scene3D.deviceDescriptor(adapter));
+    device.lost.then(info => { if (info.reason != 'destroyed') line('web screen: GPU failed: device lost: ' + info.message, true); });
+    Scene3D.init(device);
+    WebUi.init(device, navigator.gpu.getPreferredCanvasFormat());
+    const screen = document.getElementById('screen');
+    const context = screen.getContext('webgpu');
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format, alphaMode: 'opaque',
+                        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST });
+    // Frames are drawn here, then copied to the canvas; captures read it back.
+    const frameTexture = device.createTexture({ size: [1280, 720], format,
+      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING });
+    let captures = 0, capturing = false, lastSignature = '', lastCaptureTime = 0;
+    const module = device.createShaderModule({ code: `
+      @group(0) @binding(0) var image: texture_2d<f32>;
+      @group(0) @binding(1) var image_sampler: sampler;
+      struct In { @location(0) pos: vec2f, @location(1) uv: vec2f, @location(2) color: vec4f };
+      struct Out { @builtin(position) pos: vec4f, @location(0) uv: vec2f, @location(1) color: vec4f };
+      @vertex fn vs(v: In) -> Out {
+        var out: Out;
+        out.pos = vec4f(v.pos, 0.0, 1.0);
+        out.uv = v.uv;
+        out.color = v.color;
+        return out;
+      }
+      @fragment fn fs(in: Out) -> @location(0) vec4f {
+        return textureSample(image, image_sampler, in.uv) * in.color;
+      }` });
+    const blend = { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' },
+                    alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
+    const bindLayout = device.createBindGroupLayout({ entries: [
+      { binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: {} },
+      { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: {} }] });
+    const layout = device.createPipelineLayout({ bindGroupLayouts: [bindLayout] });
+    // One pipeline per output state the game uses: its colour write mask
+    // (Xenos and WebGPU share the RGBA bit order) and RB_BLENDCONTROL.
+    const factors = { 0: 'zero', 1: 'one', 4: 'src', 5: 'one-minus-src', 6: 'src-alpha',
+      7: 'one-minus-src-alpha', 8: 'dst', 9: 'one-minus-dst', 10: 'dst-alpha', 11: 'one-minus-dst-alpha',
+      12: 'constant', 13: 'one-minus-constant', 14: 'constant', 15: 'one-minus-constant',
+      16: 'src-alpha-saturated' };
+    const operations = { 0: 'add', 1: 'subtract', 2: 'min', 3: 'max', 4: 'reverse-subtract' };
+    const component = (src, op, dst) => {
+      const operation = operations[op] || 'add';
+      return operation === 'min' || operation === 'max'
+        ? { operation, srcFactor: 'one', dstFactor: 'one' }
+        : { operation, srcFactor: factors[src] || 'one', dstFactor: factors[dst] || 'zero' };
+    };
+    const pipelines = {};
+    function pipelineFor(output, blendControl) {
+      const key = output + ':' + blendControl;
+      if (pipelines[key]) return pipelines[key];
+      const target = { format, writeMask: output & 0xF };
+      if (output & 0x80000000) {
+        target.blend = {
+          color: component(blendControl & 0x1F, (blendControl >>> 5) & 7, (blendControl >>> 8) & 0x1F),
+          alpha: component((blendControl >>> 16) & 0x1F, (blendControl >>> 21) & 7, (blendControl >>> 24) & 0x1F) };
+      }
+      return pipelines[key] = device.createRenderPipeline({
+        layout,
+        vertex: { module, entryPoint: 'vs', buffers: [{ arrayStride: 32, attributes: [
+          { shaderLocation: 0, offset: 0, format: 'float32x2' },
+          { shaderLocation: 1, offset: 8, format: 'float32x2' },
+          { shaderLocation: 2, offset: 16, format: 'float32x4' }] }] },
+        fragment: { module, entryPoint: 'fs', targets: [target] },
+        primitive: { topology: 'triangle-list' },
+      });
+    }
+    const pipeline = pipelineFor(0xF, 0);  // plain copy: the screen composite
+    const sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear',
+      addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
+    const bindFor = texture => device.createBindGroup({ layout: bindLayout,
+      entries: [{ binding: 0, resource: texture.createView() }, { binding: 1, resource: sampler }] });
+    const white = device.createTexture({ size: [1, 1], format: 'rgba8unorm',
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+    device.queue.writeTexture({ texture: white }, new Uint8Array([255, 255, 255, 255]), { bytesPerRow: 4 }, [1, 1]);
+    const whiteBind = bindFor(white);
+    const slots = [];  // texture table slot -> { serial, texture, width, height, format, bind, view }
+    // Xenos formats the capture sends as BC blocks, when the device takes them.
+    const compressedFormats = { 18: { format: 'bc1-rgba-unorm', bytes: 8 }, 19: { format: 'bc2-rgba-unorm', bytes: 16 },
+                                20: { format: 'bc3-rgba-unorm', bytes: 16 }, 49: { format: 'bc5-rg-unorm', bytes: 16 } };
+    if (device.features.has('texture-compression-bc') && !location.search.includes('nobc')) {
+      Module._rex_web_set_option(4, 1);
+      line('web screen: compressed (BC) textures on');
+    }
+    if (!device.features.has('clip-distances')) line('web screen: no clip-distances on this GPU: clip planes off');
+    let retiredTextures = [];
+    let uploadScratch = null;  // (texture pixels on their way to writeTexture)
+    let sequence = -1, frames = 0, thumbs = 0;
+    const targetTextures = {};  // base address -> { serial, texture, width, height, bind }
+    line('web screen: WebGPU ready (' + format + ')');
+
+    // Float32 values to float16 bits (round to nearest, overflow to infinity).
+    function toHalf(floats) {
+      const out = new Uint16Array(floats.length), bits = new Uint32Array(floats.buffer, floats.byteOffset, floats.length);
+      for (let i = 0; i < floats.length; i++) {
+        const b = bits[i], sign = (b >>> 16) & 0x8000, e = ((b >>> 23) & 0xFF) - 127 + 15, m = b & 0x7FFFFF;
+        if (((b >>> 23) & 0xFF) === 0xFF) out[i] = sign | 0x7C00 | (m ? 0x200 : 0);
+        else if (e >= 31) out[i] = sign | 0x7C00;
+        else if (e <= 0) out[i] = e < -10 ? sign : sign | ((m | 0x800000) >> (14 - e));
+        else out[i] = sign | (e << 10) | ((m + 0x1000) >> 13);
+      }
+      return new Uint8Array(out.buffer);
+    }
+
+    // Tells the capture a slot's pixels are on the GPU, so it can let them go
+    // (web_frame_capture.cpp FreeUploadedPixels).
+    let acks = null;
+    function uploaded(index, serial) {
+      if (!Module._rex_web_texture_acks) return;
+      if (!acks || acks.buffer !== wasmMemory.buffer) acks = new Uint32Array(wasmMemory.buffer, Number(Module._rex_web_texture_acks()), 4096);
+      Atomics.store(acks, index, serial);
+    }
+
+    function syncTexture(memory, table, index) {
+      const at = table + index * 24;
+      const serial = memory.getUint32(at + 16, true);
+      if (slots[index] && slots[index].serial === serial) return slots[index].bind;
+      const width = memory.getUint32(at, true), height = memory.getUint32(at + 4, true);
+      const pixels = Number(memory.getBigUint64(at + 8, true));
+      if (!width || !height || !pixels) return whiteBind;
+      // BC blocks (web_frame_capture.cpp kCompressedFlag), RGBA16F (0x200) or
+      // RGBA32F (0x400) texels for float formats, or RGBA8; 0x800 a cube
+      // map, its six faces one after another (each with its mips).
+      const kind = memory.getUint32(at + 20, true);
+      const bc = kind & 0x100 ? compressedFormats[kind & 0xFF] : null;
+      // (32-bit float texels as 16-bit floats when the device can't filter
+      // 32-bit ones: the 3D renderer binds every texture as filterable)
+      const halve = !!(kind & 0x400) && !device.features.has('float32-filterable');
+      const texelBytes = kind & 0x400 && !halve ? 16 : kind & 0x600 ? 8 : 4;
+      const texFormat = bc ? bc.format : kind & 0x400 && !halve ? 'rgba32float' : kind & 0x600 ? 'rgba16float' : 'rgba8unorm';
+      const levels = Math.max(1, (kind >>> 16) & 31);
+      const faces = kind & 0x800 ? 6 : 1;
+      // Each mip's layout, one after another in the capture's bytes.
+      const mips = [];
+      let byteCount = 0;
+      for (let face = 0; face < faces; face++) {
+        for (let level = 0; level < levels; level++) {
+          const mw = Math.max(1, width >> level), mh = Math.max(1, height >> level);
+          const bytesPerRow = bc ? Math.ceil(mw / 4) * bc.bytes : mw * texelBytes;
+          const rows = bc ? Math.ceil(mh / 4) : mh;
+          const size = bc ? [Math.ceil(mw / 4) * 4, Math.ceil(mh / 4) * 4] : [mw, mh];
+          mips.push({ level, face, offset: byteCount, bytesPerRow, size });
+          byteCount += bytesPerRow * rows;
+        }
+      }
+      const upload = (texture, data) => {
+        for (const mip of mips) {
+          device.queue.writeTexture({ texture, mipLevel: mip.level, origin: [0, 0, mip.face] }, data,
+            { offset: mip.offset, bytesPerRow: mip.bytesPerRow }, mip.size);
+        }
+      };
+      // WebGPU will not read from shared memory: copy the pixels out first
+      // (into one kept buffer - writeTexture copies them at once - rather
+      // than a new array for each texture, whose memory the page then kept).
+      let copy;
+      if (halve) {
+        copy = toHalf(new Float32Array(wasmMemory.buffer.slice(pixels, pixels + byteCount * 2)));
+      } else {
+        if (!uploadScratch || uploadScratch.byteLength < byteCount) uploadScratch = new Uint8Array(Math.max(1 << 20, 2 ** Math.ceil(Math.log2(byteCount))));
+        copy = uploadScratch.subarray(0, byteCount);
+        copy.set(new Uint8Array(wasmMemory.buffer, pixels, byteCount));
+      }
+      const old = slots[index];
+      if (old && old.width === width && old.height === height && old.format === texFormat && old.levels === levels &&
+          old.faces === faces) {
+        // Same size (the game rewrote it): update in place. Draws already
+        // recorded this frame see the new pixels, as on the console.
+        upload(old.texture, copy);
+        old.serial = serial;
+        uploaded(index, serial);
+        return old.bind;
+      }
+      // Commands recorded this frame may still use the old one.
+      if (old) retiredTextures.push(old.texture);
+      const texture = device.createTexture({ size: [width, height, faces], format: texFormat, mipLevelCount: levels,
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+      upload(texture, copy);
+      // (a cube map's view is a cube one, marked for the 3D renderer's bindings)
+      const view = faces === 6 ? Object.assign(texture.createView({ dimension: 'cube' }), { rexCube: true }) : texture.createView();
+      slots[index] = { serial, texture, width, height, format: texFormat, levels, faces,
+                       bind: faces === 6 ? whiteBind : bindFor(texture), view };
+      uploaded(index, serial);
+      if (!bc && texelBytes === 4 && faces === 1 && location.search.includes('show2d') && thumbs++ < 48 && width >= 64) {
+        const thumb = document.createElement('canvas');
+        thumb.width = width; thumb.height = height;
+        thumb.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(copy.buffer, 0, width * height * 4), width, height), 0, 0);
+        const figure = document.createElement('figure');
+        figure.append(thumb, Object.assign(document.createElement('figcaption'),
+          { textContent: '#' + index + ' ' + width + 'x' + height + ' fmt ' + memory.getUint32(at + 20, true) }));
+        document.getElementById('thumbs').append(figure);
+      }
+      return slots[index].bind;
+    }
+
+    // A timer, not requestAnimationFrame: that one stops while the page is
+    // hidden, and a test page is often in the background.
+    function draw() {
+      const memory = new DataView(wasmMemory.buffer);
+      const frame = Number(Module._rex_web_frame());
+      const seq = memory.getUint32(frame, true);
+      if (seq === sequence) return;
+      sequence = seq;
+      const clear = memory.getUint32(frame + 4, true);
+      const quadCount = memory.getUint32(frame + 8, true);
+      const textureCount = memory.getUint32(frame + 12, true);
+      const quads = Number(memory.getBigUint64(frame + 16, true));
+      const table = Number(memory.getBigUint64(frame + 24, true));
+      const targetCount = memory.getUint32(frame + 32, true);
+      const screenBase = memory.getUint32(frame + 36, true);
+      const targetTable = Number(memory.getBigUint64(frame + 40, true));
+      const targetAt = {};  // base address -> table entry address
+      for (let t = 0; t < targetCount; t++) targetAt[memory.getUint32(targetTable + t * 32, true)] = targetTable + t * 32;
+      const encoder = device.createCommandEncoder();
+
+      // Draws `count` quads at `at` into `view` (width x height, cleared to
+      // `clearColor`), rendering any target they sample first.
+      function renderQuads(at, count, view, width, height, clearColor, depth) {
+        const vertices = new Float32Array(Math.max(count, 1) * 6 * 8);
+        const binds = [];
+        for (let q = 0; q < count; q++) {
+          const quad = at + q * 80;
+          const color = memory.getUint32(quad + 64, true), texture = memory.getUint32(quad + 68, true);
+          // D3DCOLOR: 0xAARRGGBB (text is 0xFFE1E1E1, its outline 0xFF000000).
+          const rgba = [((color >>> 16) & 255) / 255, ((color >>> 8) & 255) / 255,
+                        (color & 255) / 255, (color >>> 24) / 255];
+          [0, 1, 2, 2, 1, 3].forEach((corner, k) => {
+            const o = (q * 6 + k) * 8;
+            vertices[o] = memory.getFloat32(quad + corner * 4, true) / width * 2 - 1;
+            vertices[o + 1] = 1 - memory.getFloat32(quad + 16 + corner * 4, true) / height * 2;
+            vertices[o + 2] = memory.getFloat32(quad + 32 + corner * 4, true);
+            vertices[o + 3] = memory.getFloat32(quad + 48 + corner * 4, true);
+            vertices.set(rgba, o + 4);
+          });
+          if (texture & 0x80000000) binds.push(targetBind(texture & 0xFFFFF, depth + 1));
+          else binds.push(texture && texture <= textureCount ? syncTexture(memory, table, texture - 1) : whiteBind);
+        }
+        const buffer = device.createBuffer({ size: vertices.byteLength,
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+        device.queue.writeBuffer(buffer, 0, vertices);
+        const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store',
+          clearValue: { r: (clearColor >>> 24) / 255, g: ((clearColor >>> 16) & 255) / 255,
+                        b: ((clearColor >>> 8) & 255) / 255, a: 1 } }] });
+        pass.setVertexBuffer(0, buffer);
+        let current = null;
+        for (let q = 0; q < count; q++) {
+          const quad = at + q * 80;
+          const state = pipelineFor(memory.getUint32(quad + 72, true), memory.getUint32(quad + 76, true));
+          if (state !== current) { pass.setPipeline(state); current = state; }
+          pass.setBindGroup(0, binds[q]);
+          pass.draw(6, 1, q * 6);
+        }
+        pass.end();
+        buffers.push(buffer);
+        return binds;
+      }
+      // A resolved target as a texture, re-rendered when it was resolved again.
+      function targetBind(base, depth) {
+        const at = targetAt[base];
+        if (at === undefined || depth > 4) return whiteBind;
+        const serial = memory.getUint32(at + 20, true);
+        const cached = targetTextures[base];
+        if (cached && cached.serial === serial) return cached.bind;
+        const width = memory.getUint32(at + 4, true), height = memory.getUint32(at + 8, true);
+        let entry = cached;
+        if (!entry || entry.width !== width || entry.height !== height) {
+          if (entry) entry.texture.destroy();
+          const texture = device.createTexture({ size: [width, height], format,
+            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+          entry = targetTextures[base] = { texture, width, height, bind: bindFor(texture) };
+        }
+        entry.serial = serial;
+        renderQuads(Number(memory.getBigUint64(at + 24, true)), memory.getUint32(at + 16, true),
+                    entry.texture.createView(), width, height, memory.getUint32(at + 12, true), depth);
+        return entry.bind;
+      }
+
+      const buffers = [];
+      let binds = [];
+      const show2d = new URLSearchParams(location.search).has('show2d');
+      if (show2d) document.getElementById('screen').hidden = false;
+      if (screenBase && targetAt[screenBase] !== undefined) {
+        // The front buffer is a target: show it full screen.
+        const bind = targetBind(screenBase, 0);
+        const full = new Float32Array([-1, 1, 0, 0, 1, 1, 1, 1,  -1, -1, 0, 1, 1, 1, 1, 1,  1, 1, 1, 0, 1, 1, 1, 1,
+                                       1, 1, 1, 0, 1, 1, 1, 1,  -1, -1, 0, 1, 1, 1, 1, 1,  1, -1, 1, 1, 1, 1, 1, 1]);
+        const buffer = device.createBuffer({ size: full.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+        device.queue.writeBuffer(buffer, 0, full);
+        buffers.push(buffer);
+        const pass = encoder.beginRenderPass({ colorAttachments: [{ view: frameTexture.createView(),
+          loadOp: 'clear', storeOp: 'store', clearValue: { r: 0, g: 0, b: 0, a: 1 } }] });
+        pass.setPipeline(pipeline); pass.setVertexBuffer(0, buffer); pass.setBindGroup(0, bind); pass.draw(6);
+        pass.end();
+        binds = [bind];
+      } else {
+        binds = renderQuads(quads, quadCount, frameTexture.createView(), 1280, 720, clear, 0);
+      }
+      if (show2d) encoder.copyTextureToTexture({ texture: frameTexture }, { texture: context.getCurrentTexture() },
+                                               [1280, 720]);
+      // The 3D scene, on its own canvas.
+      try {
+        Scene3D.render(memory, wasmMemory.buffer, frame, index => {
+          if (index >= textureCount) return null;
+          syncTexture(memory, table, index);
+          return slots[index] ? slots[index].view : null;
+        }, encoder);
+      } catch (e) {
+        if (!window.scene3dError) line('scene3d: ' + (window.scene3dError = e.stack || e), true);
+      }
+      // Splash, legal and loading screens mostly don't reach the 3D path (it
+      // records at most their backdrop): show the 2D compositor's picture
+      // whenever the 3D path drew no more than the 2D quads.
+      if (quadCount && (window.scene3dStats.drawn || 0) <= quadCount) {
+        Scene3D.presentTexture(encoder, frameTexture);
+      }
+      // The overlays (the hub, dialogs) on top.
+      const uiTransient = [];
+      WebUi.noteGameFrame();
+      WebUi.draw(encoder, Scene3D.canvasTexture().createView(), false, uiTransient);
+      const shot = Scene3D.captureCanvas(encoder);
+      const transient = (window.scene3dStats.transient || []).concat(retiredTextures, uiTransient);
+      retiredTextures = [];
+      // Save a PNG of each new kind of frame (its quad count and textures),
+      // up to 16, to the test server's uploads folder.
+      const signature = quadCount + ':' + [...new Set(binds)].length + ':' + screenBase + ':' + targetCount;
+      let readback = null;
+      // Save a frame every 1.5 s while the game draws (fades make the first
+      // frame of each screen black).
+      if (show2d && (quadCount || targetCount) && performance.now() - lastCaptureTime > 1500 && !capturing &&
+          captures < 24) {
+        lastCaptureTime = performance.now();
+        lastSignature = signature;
+        capturing = true;
+        readback = device.createBuffer({ size: 1280 * 720 * 4,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        encoder.copyTextureToBuffer({ texture: frameTexture }, { buffer: readback, bytesPerRow: 5120 },
+                                    [1280, 720]);
+      }
+      device.queue.submit([encoder.finish()]);
+      if (shot) shot();
+      device.queue.onSubmittedWorkDone().then(() => { buffers.forEach(b => b.destroy()); transient.forEach(b => b.destroy()); });
+      if (readback) {
+        const name = 'gta4-frame-' + String(++captures).padStart(2, '0') + '-q' + quadCount + '.png';
+        const described = [];
+        for (let q = 0; q < Math.min(quadCount, 6); q++) {
+          const at = quads + q * 80, f = k => memory.getFloat32(at + k, true).toFixed(0);
+          const tex = memory.getUint32(at + 68, true);
+          const size = tex & 0x80000000 ? 'target ' + (tex & 0xFFFFF).toString(16)
+                     : tex ? memory.getUint32(table + (tex - 1) * 24, true) + 'x' +
+                             memory.getUint32(table + (tex - 1) * 24 + 4, true) : 'none';
+          described.push('(' + f(0) + ',' + f(16) + ')-(' + f(12) + ',' + f(28) + ') c' +
+                         memory.getUint32(at + 64, true).toString(16) + ' tex ' + size + ' out ' +
+                         memory.getUint32(at + 72, true).toString(16) + ' blend ' + memory.getUint32(at + 76, true).toString(16));
+        }
+        line('web screen: ' + name + ' screen ' + screenBase.toString(16) + ' (' +
+             (targetAt[screenBase] !== undefined ? 'a target' : 'not a target') + ', ' + targetCount +
+             ' targets) quads: ' + described.join(' | '));
+        readback.mapAsync(GPUMapMode.READ).then(async () => {
+          const bgra = new Uint8Array(readback.getMappedRange()).slice();
+          readback.destroy();
+          for (let i = 0; i < bgra.length; i += 4) { const b = bgra[i]; bgra[i] = bgra[i + 2]; bgra[i + 2] = b; }
+          const canvas = new OffscreenCanvas(1280, 720);
+          canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(bgra.buffer), 1280, 720), 0, 0);
+          const png = await canvas.convertToBlob({ type: 'image/png' });
+          await fetch('/upload/' + name, { method: 'POST', body: png });
+          line('web screen: saved ' + name);
+          capturing = false;
+        });
+      }
+      if (++frames === 1) line('web screen: first frame shown');
+      window.webLastQuads = quadCount;
+    }
+    // (the frame's header read: the game may publish into the other list -
+    // WebFrame::reading, after consumed)
+    const wakeEngine = () => Atomics.notify(new Int32Array(wasmMemory.buffer, Number(Module._rex_web_frame()) + 76, 1), 0);
+    Scene3D.onHeaderRead = () => {
+      if (sequence >= 0) { Atomics.store(new Uint32Array(wasmMemory.buffer, Number(Module._rex_web_frame()) + 80, 1), 0, sequence); wakeEngine(); }
+    };
+    const refresh = () => {
+      if (Module._rex_web_display_refreshes) {
+        const count = new Int32Array(wasmMemory.buffer, Number(Module._rex_web_display_refreshes()), 1);
+        Atomics.add(count, 0, 1);
+        Atomics.notify(count, 0);
+      }
+      drawFrame();
+      requestAnimationFrame(refresh);
+    };
+    requestAnimationFrame(refresh);
+    setInterval(drawFrame, 4);
+    function drawFrame() {
+      try { draw(); } catch (e) { if (!window.webDrawError) line('web screen: ' + (window.webDrawError = e.stack || e), true); }
+      // (done with this frame's data: the game may publish the next one -
+      // WebFrame::consumed, after front_target)
+      finally { if (sequence >= 0) { Atomics.store(new Uint32Array(wasmMemory.buffer, Number(Module._rex_web_frame()) + 76, 1), 0, sequence); wakeEngine(); } }
+    }
+  }
+</script>
+<script>
+  // The FPS counter (F8, or ?fps): frames shown a second, the game's own
+  // frames a second, and the last frame's 3D draws. Remembered per browser.
+  (() => {
+    const box = document.getElementById('fps');
+    let on = new URLSearchParams(location.search).has('fps');
+    try { on = on || localStorage.getItem('gta4-fps') === '1'; } catch (e) {}
+    box.hidden = !on;
+    addEventListener('keydown', e => {
+      if (e.code !== 'F8') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.repeat) return;
+      box.hidden = !box.hidden;
+      try { localStorage.setItem('gta4-fps', box.hidden ? '0' : '1'); } catch (err) {}
+    }, true);
+    addEventListener('keyup', e => { if (e.code === 'F8') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    let lastShown = 0, lastGame = 0, lastAt = performance.now();
+    setInterval(() => {
+      if (box.hidden) return;
+      const now = performance.now(), seconds = (now - lastAt) / 1000;
+      const log = window.s3dFrameLog || [];
+      const shown = log.length ? log[log.length - 1].serial : 0;
+      const game = typeof Module !== 'undefined' && Module._rex_web_present_count ? Module._rex_web_present_count() : 0;
+      const stats = window.scene3dStats || {};
+      box.textContent = `FPS ${Math.round((shown - lastShown) / seconds)}  game ${Math.round((game - lastGame) / seconds)}  ` +
+                        `${stats.drawn || 0} draws`;
+      lastShown = shown; lastGame = game; lastAt = now;
+    }, 500);
+  })();
+</script>
+<!-- (before the game: SDL looks for controllers when it starts, and the touch
+     controls are one) -->
+<script src="touchinput.js?v=e447ca5df5f2"></script>
+<script src="record.js?v=e447ca5df5f2"></script>
+<script src="scene3d.js?v=e447ca5df5f2"></script>
+<script src="webui.js?v=e447ca5df5f2"></script>
+<script>
+  // The engine, fetched by the page rather than by its own script tag, so a
+  // page served over the internet shows how far the download is and survives
+  // a dropped request: gta4.wasm with progress (served gzipped: about 14 MB),
+  // then gta4.js once, run from memory - its threads (one Web Worker each)
+  // start from that copy instead of each fetching it again, which over a slow
+  // or flaky connection took seconds per thread or failed ("Pthread sent an
+  // error", "waiting on run dependencies: loading-workers").
+  (() => {
+    const retried = async (what, url, read) => {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const response = await fetch(url, { cache: 'no-cache' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return await read(response);
+        } catch (e) {
+          if (attempt >= 6) throw new Error(`could not download ${what}: ${e.message || e}`);
+          line(`downloading ${what}: ${e.message || e}; trying again`, true);
+          await new Promise(r => setTimeout(r, 1000 * 2 ** attempt));
+        }
+      }
+    };
+        // The disc is read from its public GitHub repositories (raw.githubusercontent.com: no key). The page's folder
+    // goes in IndexedDB, where gta4_remote.js finds it; a key an earlier version stored there goes.
+    // What the game needs from the browser, checked before anything downloads: what is missing and how to turn
+    // it on, rather than an error further on. Nothing goes on while something is missing; "Try again" reloads.
+    // (in French for French browsers, else in English: most players read English)
+    const fr = /^fr\b/i.test(navigator.language || ''), t = (french, english) => fr ? french : english;
+    const ua = navigator.userAgent, firefox = /Firefox\//.test(ua), safari = /Safari\//.test(ua) && !/Chrom/.test(ua);
+    const name = firefox ? 'Firefox' : safari ? 'Safari' : navigator.brave ? 'Brave' : /Edg\//.test(ua) ? 'Edge' : 'Chrome';
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+    const storageAdvice = t('Ouvrez le jeu dans une fenêtre normale (la navigation privée n’accorde presque rien), et libérez de la ' +
+      'place sur le disque si besoin : le navigateur accorde une part de l’espace libre. Le jeu s’installe sur environ 8 Go.',
+      'Open the game in a normal window (private browsing allows almost nothing), and free some disk space if needed: ' +
+      'the browser grants a share of the free space. The game installs about 8 GB.');
+    const browserCheck = async () => {
+      const settings = { Chrome: 'chrome://settings/system', Edge: 'edge://settings/system', Brave: 'brave://settings/system' }[name];
+      const update = firefox ? t('Mettez Firefox à jour (menu ☰ > Aide > À propos de Firefox), puis relancez-le.',
+                                 'Update Firefox (menu ☰ > Help > About Firefox), then restart it.')
+        : safari ? t('Safari ne fait pas tourner le jeu : utilisez Chrome ou Edge sur un ordinateur.',
+                     'Safari cannot run the game: use Chrome or Edge on a computer.')
+        : t(`Mettez ${name} à jour (menu ⋮ > Aide > À propos de ${name}), puis relancez-le.`,
+            `Update ${name} (menu ⋮ > Help > About ${name}), then restart it.`);
+      const problems = [];
+      const adapter = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
+      if (!navigator.gpu) {
+        problems.push([t('WebGPU est absent.', 'WebGPU is missing.'), firefox ? update + t(' Si c’est déjà fait : tapez about:config dans la ' +
+          'barre d’adresse, cherchez dom.webgpu.enabled, passez-le à true et relancez Firefox.', ' If it already is: type about:config ' +
+          'in the address bar, search dom.webgpu.enabled, set it to true and restart Firefox.') : update]);
+      } else if (!adapter) {
+        problems.push([t('WebGPU ne trouve pas de carte graphique.', 'WebGPU finds no graphics card.'), (settings
+          ? t(`Ouvrez ${settings} (copiez l’adresse dans la barre), activez « Utiliser l’accélération graphique si disponible » et relancez ${name}.`,
+              `Open ${settings} (paste the address in the address bar), turn on "Use graphics acceleration when available" and restart ${name}.`)
+          : t('Dans les paramètres (Général > Performances), décochez « Utiliser les paramètres de performance recommandés », ' +
+              'cochez « Utiliser l’accélération graphique si disponible » et relancez le navigateur.',
+              'In the settings (General > Performance), untick "Use recommended performance settings", ' +
+              'tick "Use hardware acceleration when available" and restart the browser.')) +
+          t(' Mettez aussi à jour le pilote de la carte graphique.', ' Also update your graphics card driver.')]);
+      }
+      // (a module with a shared 64-bit memory: what the engine is built for)
+      if (!WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 5, 4, 1, 7, 1, 1]))) {
+        problems.push([t('La mémoire 64 bits de WebAssembly (memory64) manque.', 'WebAssembly 64-bit memory (memory64) is missing.'),
+          firefox ? update + t(' Si c’est déjà fait : about:config, javascript.options.wasm_memory64 à true.',
+                               ' If it already is: about:config, set javascript.options.wasm_memory64 to true.') : update]);
+      }
+      if (!window.crossOriginIsolated) {
+        problems.push([t('La page n’est pas isolée : le jeu ne peut pas partager sa mémoire entre ses threads.',
+                         'The page is not isolated: the game cannot share its memory between its threads.'),
+          t('Rechargez la page. Si ça revient, désactivez pour ce site les extensions qui modifient les pages (bloqueurs, traducteurs).',
+            'Reload the page. If it comes back, turn off for this site the extensions that change pages (blockers, translators).')]);
+      }
+      if (!navigator.storage?.getDirectory) {
+        problems.push([t('Le stockage du navigateur est indisponible.', 'Browser storage is unavailable.'),
+          t('Ouvrez le jeu dans une fenêtre normale : la navigation privée ne le permet pas.',
+            'Open the game in a normal window: private browsing does not allow it.')]);
+      } else {
+        // (only a quota that can't be a real one stops here: Brave always says 2 GB, and Firefox grants more once the
+        // install asks to persist; a refused write during the install says the rest)
+        const { quota } = await navigator.storage.estimate().catch(() => ({}));
+        if (quota && quota < 1.5 * 2 ** 30) {
+          problems.push([t(`Le navigateur n’accorde que ${(quota / 2 ** 30).toFixed(1)} Go à ce site.`,
+                           `The browser only grants ${(quota / 2 ** 30).toFixed(1)} GB to this site.`), storageAdvice]);
+        }
+      }
+      if (problems.length) await showProblems(problems);
+      // The game takes about 6 GB of memory and downloads about 8 GB: on a phone, a tablet or a computer with less
+      // than 8 GB of RAM it stops near the end of the loading (the tab runs out of memory). A warning, not a wall:
+      // the player may go on, and is not asked again in this browser.
+      const memory = navigator.deviceMemory;
+      let warned = false;
+      try { warned = localStorage.getItem('gta4-weak-ok') === '1'; } catch (e) {}
+      if (!warned && (mobile || (memory && memory < 8))) {
+        await showProblems([[mobile ? t('Les téléphones et tablettes ne font pas tourner GTA IV pour l’instant.',
+                                         'Phones and tablets cannot run GTA IV for now.')
+                                    : t(`Cet ordinateur a environ ${memory} Go de mémoire vive : GTA IV en demande au moins 8.`,
+                                        `This computer has about ${memory} GB of RAM: GTA IV needs at least 8.`),
+          t('Le jeu utilise environ 6 Go de mémoire et télécharge environ 8 Go : sur cet appareil il s’arrêtera sans doute ' +
+            'pendant le chargement (vers 98 %). Utilisez de préférence un ordinateur avec 8 Go de mémoire ou plus, avec Chrome ou Edge.',
+            'The game uses about 6 GB of memory and downloads about 8 GB: on this device it will most likely stop while loading ' +
+            '(around 98%). Use a computer with 8 GB of RAM or more, with Chrome or Edge.')]], true);
+        try { localStorage.setItem('gta4-weak-ok', '1'); } catch (e) {}
+      }
+    };
+    // (`canContinue`: a warning the player may pass; else nothing goes on, and "Try again" reloads)
+    const showProblems = async (problems, canContinue = false) => {
+      const panel = document.createElement('div');
+      panel.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;padding:24px 16px;background:#090b0a;color:#fff;' +
+                            'font:16px/1.5 system-ui,sans-serif';
+      const box = document.createElement('div');
+      box.style.cssText = 'max-width:640px;margin:0 auto;display:grid;gap:14px';
+      const title = document.createElement('h1');
+      title.style.cssText = 'font-size:22px;margin:0';
+      title.textContent = canContinue ? t('GTA IV risque de ne pas tourner ici', 'GTA IV may not run here')
+                                      : t(`${name} ne peut pas encore lancer GTA IV`, `${name} can't run GTA IV yet`);
+      box.append(title);
+      for (const [what, how] of problems) {
+        const item = document.createElement('div');
+        item.style.cssText = 'padding:12px 14px;border:1px solid #333;border-radius:8px;background:#121614';
+        const head = document.createElement('strong');
+        head.textContent = what;
+        const text = document.createElement('div');
+        text.style.cssText = 'margin-top:6px;color:#cfd6d2';
+        text.textContent = how;
+        item.append(head, text);
+        box.append(item);
+      }
+      const advice = document.createElement('div');
+      advice.style.cssText = 'color:#9aa59f';
+      advice.textContent = t('Navigateurs conseillés : Chrome ou Edge à jour, sur un ordinateur, en fenêtre normale.',
+                             'Recommended: an up-to-date Chrome or Edge, on a computer, in a normal window.');
+      const again = document.createElement('button');
+      again.textContent = canContinue ? t('Essayer quand même', 'Try anyway') : t('Réessayer', 'Try again');
+      again.style.cssText = 'padding:10px;font:inherit;justify-self:start';
+      box.append(advice, again);
+      panel.append(box);
+      document.body.appendChild(panel);
+      again.focus();
+      await new Promise(done => {
+        again.onclick = () => canContinue ? (panel.remove(), done()) : location.reload();
+      });
+    };
+    const remoteInstall = async () => {
+      await browserCheck();
+      try {
+        await installGame();
+      } catch (e) {
+        if (e?.name == 'QuotaExceededError') await showProblems([[t('Le navigateur refuse de stocker le jeu : plus de place pour ce site.',
+          'The browser refuses to store the game: no more room for this site.'), storageAdvice]]);
+        throw e;
+      }
+    };
+    const installGame = async () => {
+      const disc = await (await fetch('disc/disc.json', { cache: 'no-cache' })).json();
+      const db = await new Promise((done, fail) => {
+        const open = indexedDB.open('gta4-remote', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('config');
+        open.onerror = () => fail(open.error);
+        open.onsuccess = () => done(open.result);
+      });
+      const store = (mode, act) => new Promise((done, fail) => {
+        const request = act(db.transaction('config', mode).objectStore('config'));
+        request.onerror = () => fail(request.error);
+        request.onsuccess = () => done(request.result);
+      });
+      await store('readwrite', s => s.put({ base: new URL('.', location.href).href }, 'remote'));
+      // Nothing is installed: browser storage gets the game's folders with an empty file for each of its
+      // files (gta4_remote.js answers for them). An earlier layout is cleared; saves and settings stay.
+      const lazy = await (await fetch('disc/lazy.json', { cache: 'no-cache' })).json();
+      const root = await navigator.storage.getDirectory(), mark = '.lazy-' + lazy.version;
+      let game = await root.getDirectoryHandle('game', { create: true });
+      const ready = await game.getFileHandle(mark).then(() => true, () => false);
+      // (what an interrupted install left beside them goes too)
+      const keep = ['saves', 'native.toml', 'shader_cache', 'dlc', 'scene3d-pipelines-v1.json'].concat(ready ? ['game'] : []);
+      for await (const [name] of root.entries()) {
+        if (!keep.includes(name)) await root.removeEntry(name, { recursive: true });
+      }
+      // (a browser that got the engine's high settings is asked again, once: the hub applies its defaults when
+      // this line is gone, and leaves what the player set on the Display page)
+      const settings = await root.getFileHandle('native.toml').catch(() => null);
+      if (settings) {
+        // (and the limit of 30 the low settings used to set goes, once: the game holds more now, more evenly)
+        let once = false;
+        try { once = localStorage.getItem('gta4-frame-limit-60') != '1'; localStorage.setItem('gta4-frame-limit-60', '1'); } catch (e) {}
+        const text = await (await settings.getFile()).text();
+        let kept = text.replace(/^web_device_defaults = "high"\r?\n/m, '');
+        if (once) kept = kept.replace(/^gta4_frame_limit = 30\r?\n/m, '');
+        if (kept != text) {
+          const file = await settings.createWritable();
+          await file.write(kept);
+          await file.close();
+        }
+      }
+      if (!ready) {
+        game = await root.getDirectoryHandle('game', { create: true });
+        const folders = new Map([['game', game]]);
+        const folder = async path => {
+          if (!folders.has(path)) {
+            const at = path.lastIndexOf('/');
+            folders.set(path, await (await folder(path.slice(0, at))).getDirectoryHandle(path.slice(at + 1), { create: true }));
+          }
+          return folders.get(path);
+        };
+        for (const { path } of lazy.files) {
+          const at = path.lastIndexOf('/');
+          await (await folder(path.slice(0, at))).getFileHandle(path.slice(at + 1), { create: true });
+        }
+        await game.getFileHandle(mark, { create: true });
+      }
+      // The whole game comes down once, before it starts: then it reads browser storage and never waits on the
+      // network. A file is whole or still empty (a writable only lands when closed), so an interrupted download
+      // goes on with the files that are missing.
+      const installed = '.installed-' + lazy.version;
+      if (await game.getFileHandle(installed).then(() => true, () => false)) return;
+      await navigator.storage.persist?.();
+      const handleOf = async path => {
+        const names = path.split('/'), name = names.pop();
+        let folder = root;
+        for (const part of names) folder = await folder.getDirectoryHandle(part);
+        return folder.getFileHandle(name);
+      };
+      const jobs = new Map();   // 'disc:12' -> {source, index, parts: [{file, at, start, end}]}
+      for (const entry of lazy.files) {
+        if (!entry.size) continue;
+        const handle = await handleOf(entry.path);
+        if ((await handle.getFile()).size == entry.size) continue;
+        const source = 'disc' in entry ? 'disc' : 'extra', offset = entry[source], file = { handle, left: entry.size, writing: null };
+        for (let index = Math.floor(offset / disc.piece); index * disc.piece < offset + entry.size; index++) {
+          const start = Math.max(offset, index * disc.piece), end = Math.min(offset + entry.size, (index + 1) * disc.piece);
+          const key = source + ':' + index;
+          if (!jobs.has(key)) jobs.set(key, { source, index, parts: [] });
+          jobs.get(key).parts.push({ file, at: start - offset, start: start - index * disc.piece, end: end - index * disc.piece });
+        }
+      }
+      const sizeOf = ({ source, index }) => Math.min(disc.piece, (source == 'disc' ? disc.size : disc.extra.size) - index * disc.piece);
+      const queue = [...jobs.values()], total = queue.reduce((sum, job) => sum + sizeOf(job), 0), began = performance.now();
+      let got = 0;
+      const mib = bytes => Math.floor(bytes / 1048576);
+      const report = () => {
+        const speed = got / 1048576 / Math.max(1, (performance.now() - began) / 1000);
+        Loading.note(`install: ${mib(got)} / ${mib(total)} MiB (${Math.floor(got * 100 / Math.max(1, total))}%), ${speed.toFixed(1)} MiB/s`);
+      };
+      const download = async job => {
+        const repo = job.source == 'disc' ? disc.repos.find(r => job.index >= r.first && job.index <= r.last).repo : disc.extra.repo;
+        const url = `https://raw.githubusercontent.com/${repo}/main/${job.source}/${String(job.index).padStart(5, '0')}.bin`;
+        const bytes = new Uint8Array(sizeOf(job));
+        for (let attempt = 1; ; attempt++) {
+          let at = 0;
+          try {
+            const response = await fetch(url, { cache: 'no-store' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const reader = response.body.getReader();
+            for (;;) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              bytes.set(value, at);
+              at += value.length;
+              got += value.length;
+            }
+            if (at != bytes.length) throw new Error('short body');
+            return bytes;
+          } catch (e) {
+            got -= at;
+            // (GitHub sends a piece it hasn't cached slowly and may cut it: about 10 minutes of tries before giving up)
+            if (attempt >= 40) throw new Error(`${job.source} piece ${job.index}: ${e.message || e}`);
+            await new Promise(go => setTimeout(go, Math.min(15000, 500 * 2 ** attempt)));
+          }
+        }
+      };
+      // (one piece written at a time; a file may span pieces that arrive in any order)
+      let writes = Promise.resolve();
+      const writePiece = (job, bytes) => writes = writes.then(async () => {
+        for (const { file, at, start, end } of job.parts) {
+          file.writing ??= await file.handle.createWritable();
+          await file.writing.write({ type: 'write', position: at, data: bytes.subarray(start, end) });
+          file.left -= end - start;
+          if (!file.left) await file.writing.close();
+        }
+      });
+      const ticking = setInterval(report, 500);
+      report();
+      try {
+        // (5 at a time, as for the reads; each waits for its write, so at most 5 pieces are in memory)
+        await Promise.all(Array.from({ length: 5 }, async () => {
+          for (let job; job = queue.shift(); ) await writePiece(job, await download(job));
+        }));
+      } finally { clearInterval(ticking); }
+      await game.getFileHandle(installed, { create: true });
+    };
+    const wasm = retried('the game engine', 'gta4.wasm.gz?v=e447ca5df5f2', async response => {
+      const total = +(response.headers.get('X-Uncompressed-Length') || 0) ||
+                    (response.headers.get('Content-Encoding') ? 0 : +(response.headers.get('Content-Length') || 0));
+      const reader = response.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        Loading.download(got, total);
+      }
+      const bytes = new Uint8Array(got);
+      let at = 0;
+      for (const part of parts) { bytes.set(part, at); at += part.length; }
+      // Algun servidor (GitHub Pages) pot entregar el .gz ja descomprimit:
+      // només el desempaquetem si encara comença amb la capçalera gzip.
+      if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
+      return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    });
+    Module.locateFile = path => new URL(path, location.href).href;
+    Module.instantiateWasm = (imports, done) => {
+      wasm.then(bytes => { Loading.compiling(); return WebAssembly.instantiate(bytes, imports); })
+          .then(result => done(result.instance, result.module))
+          .catch(e => Loading.note('ABORT: ' + (e.message || e)));
+      return {};
+    };
+    const run = src => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('could not run ' + src));
+      document.body.appendChild(script);
+    });
+    remoteInstall().then(() => retried('the game engine', 'gta4.js?v=e447ca5df5f2', response => response.text()))
+      .then(code => run(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))))
+      .then(() => run('gameinput.js'))
+      .then(() => run('demo.js'))
+      .catch(e => Loading.note('ABORT: ' + (e.message || e)));
+  })();
+</script>
+</body>
+</html>

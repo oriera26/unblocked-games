@@ -846,7 +846,7 @@ const SEARCH_ALIASES = {
     'clgta.html': ['gta', 'gta i', 'gta 1'],
     'gta2.html': ['gta 2', 'gta ii'],
     'gta3.html': ['gta 3', 'gta iii', 'gta 3 re3'],
-    'gta4.html': ['gta 4', 'gta iv', 'gta4', 'grand theft auto 4'],
+    'gta4/index.html': ['gta 4', 'gta iv', 'gta4', 'grand theft auto 4'],
     'gta-liberty-city-stories.html': ['gta lcs', 'liberty city stories', 'gta liberty city'],
     'vicecity.html': ['gta vice city', 'gta vc', 'vice city'],
     'sanandreas.html': ['gta san andreas', 'gta sa', 'san andreas'],

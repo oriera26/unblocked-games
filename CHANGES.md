@@ -3,30 +3,48 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
-## Grand Theft Auto IV al catàleg
+## Grand Theft Auto IV dins del modal + opció «Sincronitza versió» fora
 
-S'afegeix **Grand Theft Auto IV** i el catàleg passa de 4.484 a **4.485
-jocs**. El joc s'obre des de `ps2.playtab.fun`, que el serveix amb les
-capçaleres d'aïllament que necessita (WebGPU i fils compartits).
+S'afegeix **Grand Theft Auto IV** al catàleg (4.485 jocs) i **s'elimina
+l'opció «Sincronitza versió»** del modal de configuració: només queda el
+botó d'actualització de la barra de navegació.
+
+### GTA IV
+
+El joc es serveix des del mateix lloc (`assets/games/gta4/`, 16 MB) en lloc
+d'encuar-lo des d'un altre domini. Així s'obre **dins del modal**, com la
+ resta dels GTA, i el service worker li posa les capçaleres d'aïllament
+(`Cross-Origin-Opener-Policy` i `Cross-Origin-Embedder-Policy`) que el
+joc necessita per als fils compartits (`SharedArrayBuffer`) i per a WebGPU.
+
+El disc del joc (6,6 GB) no es copia: el primer arrencament el baixa del
+repositori oficial de l'autor i l'instal·la al navegador, igual que fa
+a la pàgina original.
 
 ### Què s'ha canviat
 
-- `assets/games/gta4.html` — pàgina d'incrustació nova, amb `data-game`
-  `gta4`. Com que la pàgina del joc només es deixa obrir com a pàgina de
-  dalt de tot, l'entrada s'obre en una pestanya nova i tot seguit es
-  substitueix per la del joc (`direct`).
-- `assets/games/_embed/embed.js` — entrada `gta4` amb el títol, la nota i
-  les adreces del joc.
+- `assets/games/gta4/` — còpia local del joc: `index.html`, el motor
+  (`gta4.js`, `gta4.wasm.gz`), els seus scripts (`scene3d.js`, `webui.js`,
+  `gameinput.js`, `demo.js`, `touchinput.js`, `record.js`), les imatges i
+  les tipografies del menú (`app0/`) i les descripcions del disc
+  (`disc/disc.json`, `disc/lazy.json`).
+- `assets/games/gta4/index.html` — l'HTML del joc, amb un retoc: si el
+  servidor entrega el `.wasm.gz` ja descomprimit, no es torna a
+  descomprimir.
 - `assets/js/gameList.js` — entrada «Grand Theft Auto IV» després de GTA
-  III, amb `type: "gta"` i `tab: true`. La categoria GTA queda ordenada:
+  III, amb `type: "gta"` i `coi: true`. La categoria GTA queda ordenada:
   Grand Theft Auto, GTA 2, Liberty City Stories, GTA III, GTA IV, Vice
   City, San Andreas i GTA V.
 - `assets/js/ui.js` — àlies de cerca per a GTA IV (`gta 4`, `gta iv`,
   `gta4`, `grand theft auto 4`).
 - `assets/images/` — portada `gta4.webp` (400×400) amb el logotip del joc,
   la versió `gta4-140.webp` i el LQIP `lqip/gta4.webp`.
+- `index.html`, `assets/js/settings.js`, `assets/js/main.js` i
+  `assets/lang/{ca,en}.json` — fora del modal de configuració l'opció
+  «Sincronitza versió» (i el codi que la manejava). El botó de la barra de
+  navegació es queda.
 - `README.md` i `version.json` — el recompte de jocs i la versió
-  (`ula-v1.23.0`).
+  (`ula-v1.24.0`).
 
 ## Importació del paquet UGS: 4.484 jocs al catàleg
 
