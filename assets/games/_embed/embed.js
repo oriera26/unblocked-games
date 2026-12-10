@@ -125,22 +125,25 @@
     frame.setAttribute('allow', ALLOW);
     frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
 
-    /* El requadre interior carrega un joc d'un altre domini, i el
-     * catàleg és una pàgina aïllada (`Cross-Origin-Embedder-Policy`).
-     * En una pàgina així, el navegador només deixa carregar un document
-     * que declari la seva pròpia política d'aïllament; els jocs de
-     * tercers no ho fan i quedaven bloquejats.
+    /* El requadre interior carrega un joc d'un altre domini.
      *
-     * L'atribut `credentialless` ho resol: el requadre es carrega en un
-     * context sense galetes i sense capçalera d'aïllament, i el navegador
-     * el deixa instal·lar dins del catàleg. Els seus fills (el joc
-     * dins del marc del lloc que l'hosting) hereten la mateixa condició
-     * i es carreguen igual.
+     * Normalment aquesta pàgina no és aïllada (el catàleg tampoc): el
+     * joc s'hi carrega com un requadre de sempre i conserva les
+     * partides.
+     *
+     * Quan la pàgina sí que és aïllada (`?isolated=1`), el navegador
+     * només deixa instal·lar el requadre interior si el joc declara la
+     * seva pròpia política d'aïllament, cosa que no pot fer (el codi és
+     * de tercers). L'atribut `credentialless` ho resol: el requadre es
+     * carrega en un context sense galetes i sense capçalera
+     * d'aïllament. Els seus fills (el joc dins del marc del lloc que
+     * l'hosting) hereten la mateixa condició i es carreguen igual.
      *
      * Els que hi juguen per primera vegada perden la partida en començar
      * de nou: el context sense galetes és buidat quan es torna a carregar
      * el catàleg. */
-    frame.setAttribute('credentialless', '');
+    const needsCredentialless = window.crossOriginIsolated === true;
+    if (needsCredentialless) frame.setAttribute('credentialless', '');
 
     /* Hi ha navegadors que no coneixen l'atribut `credentialless`
      * (Firefox, per exemple). En un catàleg aïllat, el navegador els
@@ -197,9 +200,9 @@
     }
 
     /* sense `credentialless` el navegador rebutja el joc de tercers
-     * dins del catàleg aïllat: millor un avís amb la sortida de la
+     * dins d'un catàleg aïllat: millor un avís amb la sortida de la
      * pestanya nova que un requadre trencat. */
-    if (!supportsCredentialless && window.crossOriginIsolated) {
+    if (needsCredentialless && !supportsCredentialless) {
         showThirdPartyNotice();
         return;
     }

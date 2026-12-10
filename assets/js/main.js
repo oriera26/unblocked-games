@@ -134,6 +134,35 @@ function resetFilters() {
    Arrencada
    ================================================================ */
 
+/**
+ * Obre el joc que demana l'URL.
+ *
+ * Quan el catàleg ha de canviar d'aïllament (un joc que fa servir fils
+ * compartits, o un joc de tercers que vol conservar les partides), les
+ * capçaleres només es poden posar en una càrrega nova: `player.js`
+ * recarrega la pàgina amb l'etiqueta pertinent (`?isolated=1`) i
+ * l'URL torna a demanar el joc (`?open=...`). Aquí s'obre.
+ */
+async function openFromUrl() {
+    const url = new URL(window.location.href);
+    const wanted = url.searchParams.get('open');
+    if (!wanted) return;
+
+    // L'etiqueta és de una sola vegada: si no, en recarregar la pàgina
+    // el joc s'obriria sol.
+    url.searchParams.delete('open');
+    try {
+        history.replaceState(history.state, '', url);
+    } catch {
+        // Algunes finestres no permeten history; el joc s'obre igual.
+    }
+
+    const game = GAMES.find((g) => g.url === wanted);
+    if (!game) return;
+
+    await launch(game);
+}
+
 function bindSearch() {
     const search = byId('gameSearch');
     const container = byId('searchContainer');
@@ -734,6 +763,10 @@ async function start() {
     // Un cop maquetat, la píldora activa té mides reals i es pot col·locar.
     requestAnimationFrame(moveActivePill);
     window.addEventListener('resize', moveActivePill);
+
+    // El joc que demanava l'URL (després d'un canvi d'aïllament) s'obre
+    // quan la interfície ja està a punt.
+    await openFromUrl();
 
     registerServiceWorker(isDesktop);
     if (!isDesktop) startDetection();

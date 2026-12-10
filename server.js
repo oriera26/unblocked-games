@@ -186,6 +186,23 @@ function wantsIsolation(rawUrl) {
     }
 }
 
+/**
+ * L'adreça demana el catàleg aïllat (`?isolated=1`).
+ *
+ * El catàleg només s'aïlla quan hi ha un joc que ho necessiti (GTA IV,
+ * San Andreas i Liberty City Stories fan servir fils compartits). Sense
+ * aïllament, els jocs de tercers conserven les partides: dins d'un
+ * catàleg aïllat el navegador els carrega en un context sense galetes i
+ * les partides s'esborren en recarregar la pàgina.
+ */
+function wantsIsolatedShell(rawUrl) {
+    try {
+        return new URL(rawUrl ?? '', 'http://localhost').searchParams.get('isolated') === '1';
+    } catch {
+        return false;
+    }
+}
+
 function csp(frameAncestors) {
     return [
         "default-src 'self'",
@@ -405,10 +422,17 @@ export function createStaticServer() {
                 : null;
 
             /* Les pàgines nostres que encauen un joc d'un altre domini
-             * (`ug-frame`) també s'aïllen: el requadre interior es carrega
-             * amb l'atribut `credentialless` (`embed.js`), que deixa
-             * instal·lar el joc de tercers dins del catàleg aïllat. */
+             * (`ug-frame`) no s'aïllen: el requadre interior es carregaria
+             * en un context sense galetes i el joc hi perdria les partides.
+             * Quan el catàleg sí que és aïllat (`?isolated=1`), el
+             * requadre interior rep l'atribut `credentialless`
+             * (`embed.js`) i el joc es carrega igual. */
+            const embedsThirdParty = Boolean(html && html.includes('ug-frame'));
+
             const gameHeaders = { ...GAME_SECURITY_HEADERS };
+            if (embedsThirdParty && !wantsIsolatedShell(request.url)) {
+                delete gameHeaders['Cross-Origin-Embedder-Policy'];
+            }
 
             response.writeHead(200, {
                 'Content-Type': type,
@@ -440,9 +464,10 @@ export function createStaticServer() {
             // poden tornar a baixar si l'usuari neteja la memòria cau.
             'Cache-Control': 'no-cache',
             ...securityHeadersFor(file),
-            // La carcassa del lloc surt aïllada: així el requadre del modal
-            // pot allotjar els jocs que demanen fils compartits.
-            ...(file === join(ROOT, 'index.html') ? ISOLATION_HEADERS : {})
+            // La carcassa del lloc surt aïllada quan l'URL ho demana
+            // (`?isolated=1`): aleshores el requadre del modal pot allotjar
+            // els jocs que demanen fils compartits.
+            ...(file === join(ROOT, 'index.html') && wantsIsolatedShell(request.url) ? ISOLATION_HEADERS : {})
         });
 
         if (request.method === 'HEAD') {

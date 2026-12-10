@@ -3,6 +3,73 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
+## Aïllament dinàmic: les partides dels jocs de tercers es conserven
+
+El catàleg era una pàgina aïllada (`Cross-Origin-Embedder-Policy`) sempre,
+perquè GTA IV, San Andreas i Liberty City Stories fan servir fils
+compartits (`SharedArrayBuffer`). En un catàleg aïllat, el navegador
+carrega els jocs de tercers en un context sense galetes
+(`credentialless`): hi funcionen, però **les partides s'esborren en
+recarregar el catàleg**.
+
+Ara el catàleg **només s'aïlla quan cal**: les capçaleres depenen de
+l'URL (`?isolated=1`), i el catàleg es canvia d'aïllament recarregant-se
+amb l'etiqueta pertinent. El joc demanat s'obre automàticament després
+del recàrreg (`?open=...`).
+
+### Com funciona
+
+- GTA IV, San Andreas i Liberty City Stories (necessiten fils
+  compartits): si el catàleg no és aïllat, es recarrega amb
+  `?isolated=1` i el joc s'obre al modal.
+- GTA III, GTA 2, Vice City, GTA V, Rocket League, Zelda OOT i Hollow
+  Knight (jocs de tercers, que han de guardar les partides): si el
+  catàleg és aïllat, es recarrega sense aïllament i el joc s'obre al
+  modal amb el seu emmagatzematge normal.
+- Sense service worker no es poden posar les capçaleres: aleshores els
+  jocs de fils compartits s'obren en una pestanya nova (`?coi=1`), com
+  abans. A la primera visita es dona una espera curta (2 s) al service
+  worker perquè prengui el control de la pàgina: si hi arriba, el joc
+  s'obre al modal igual.
+- Si el canvi d'aïllament no s'aconsegueix (service worker vell), es
+  recorda el intent a `sessionStorage` i no es torna a recarregar: es
+  fa el millor que es pot (pestanya aïllada o pestanya normal) en lloc
+  de ficar-se en un bucle.
+
+### Què s'ha canviat
+
+- `service-worker.js` i `server.js` — la carcassa del lloc només rep les
+  capçaleres d'aïllament quan l'URL porta `?isolated=1`. Les pàgines que
+  encauen un joc d'un altre domini (`ug-frame`) tornen a quedar fora de
+  l'aïllament (el joc conserva les partides), excepte quan se les demana
+  explícitament amb la mateixa etiqueta.
+- `assets/js/player.js` — `reloadForGame()` (recàrrega amb l'aïllament
+  que toca i el joc a l'URL), `needsPlainCatalog()` (jocs de tercers),
+  `canBecomeIsolated()` (si les capçaleres es poden posar),
+  `handleIsolation()` (decideix què cal fer) i `waitForServiceWorker()`
+  (espera el control del service worker a la primera visita).
+- `assets/js/main.js` — `openFromUrl()` obre el joc que demana l'URL
+  després del recàrreg i treu l'etiqueta (és de una sola vegada).
+- `assets/js/gameList.js` — els set jocs de tercers es marquen amb
+  `tercers: true`.
+- `assets/games/_embed/embed.js` — l'atribut `credentialless` només s'hi
+  posa quan la pàgina és aïllada (que és el cas en què el navegador el
+  demana); altrament el joc es carrega com un requadre normal i conserva
+  les partides.
+
+### Comprovat
+
+- GTA III des d'un catàleg normal: el requadre interior es carrega **sense**
+  `credentialless` i la partida hi és després de recarregar el catàleg.
+- GTA IV des d'un catàleg normal: recàrrega a `/?isolated=1`, el catàleg
+  queda aïllat i el joc s'obre al modal.
+- GTA III des d'un catàleg aïllat: recàrrega sense aïllament i el joc
+  s'obre al modal.
+- Alternar GTA IV → GTA III → GTA IV a la mateixa pestanya: cada canvi
+  d'aïllament es fa amb un sol recàrreg, sense bucles.
+- Sense service worker: GTA IV s'obre en una pestanya nova aïllada.
+- `node tools/check-all.mjs --no-open`: 8/8.
+
 ## Els jocs externs s'obren dins del modal
 
 GTA III, GTA 2, Vice City, GTA V, Rocket League, Zelda OOT i Hollow Knight

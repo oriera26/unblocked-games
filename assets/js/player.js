@@ -192,12 +192,8 @@ function isolatedSrc(game) {
 /**
  * Els jocs que s'han d'obrir en una pestanya nova.
  *
- * Les pàgines nostres que encauen un joc d'un altre domini (el requadre
- * interior és de tercers) no poden viure dins del catàleg aïllat: el
- * navegador els bloqueja el requadre interior, perquè la resposta de
- * tercer no declara cap política d'aïllament. Quan el catàleg està
- * aïllat, aquests jocs s'obren en una pestanya nova, on sí que
- * funcionen.
+ * Cap joc del catàleg ho demana ja (`tab: true` no el té ningú): es
+ * conserva per a jocs que no es puguin jugar dins d'un requadre.
  *
  * @param {object} game
  * @returns {boolean}
@@ -231,6 +227,201 @@ function isExternalGame(game) {
 }
 
 /**
+ * Els jocs de tercers (els que s'encauen des de ported2browser.app).
+ *
+ * Dins d'un catàleg aïllat, el navegador carrega el requadre interior
+ * en un context sense galetes (`credentialless`): el joc hi funciona,
+ * però les seves partides són efímeres i s'esborren en recarregar el
+ * catàleg. Per aixè, quan el catàleg és aïllat i es volen jugar
+ * aquests jocs, es torna a carregar la pàgina sense aïllament.
+ *
+ * @param {object} game
+ * @returns {boolean}
+ */
+function needsPlainCatalog(game) {
+    return Boolean(game && game.tercers === true);
+}
+
+/**
+ * Es potdem posar les capçaleres d'aïllament?
+ *
+ * A la web, només el service worker les pot posar (GitHub Pages no
+ * deixa capçaleres): si encara no controla la pàgina, no hi ha manera
+ * de deixar el catàleg aïllat. A l'app d'Electron, el servidor local
+ * les posa sempre que l'URL ho demani.
+ *
+ * @returns {boolean}
+ */
+function canBecomeIsolated() {
+    if (window.ulaDesktop) return true;
+    return Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+}
+
+/**
+ * Espera que el service worker controli la pàgina.
+ *
+ * A la primera visita el service worker es registra justament quan la
+ * pàgina ja s'ha carregat, i el control arriba un moment després.
+ * Sense el seu control no es poden posar les capçaleres d'aïllament,
+ * i el joc que les necessita s'hauria d'obrir en una pestanya nova.
+ * Es dona una espera curta: si el control arriba, el canvi es fa amb
+ * un recàrreg i el joc s'obre al modal.
+ *
+ * @param {number} timeoutMs
+ * @returns {Promise<boolean>} si el service worker controla la pàgina
+ */
+function waitForServiceWorker(timeoutMs = 2000) {
+    if (!('serviceWorker' in navigator)) return Promise.resolve(false);
+    if (navigator.serviceWorker.controller) return Promise.resolve(true);
+
+    return new Promise((resolve) => {
+        let done = false;
+
+        const finish = (ok) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+            resolve(ok);
+        };
+
+        const onChange = () => finish(Boolean(navigator.serviceWorker.controller));
+        const timer = setTimeout(() => finish(false), timeoutMs);
+
+        navigator.serviceWorker.addEventListener('controllerchange', onChange);
+
+        // Si el service worker ja s'ha registrat, el control pot arribar
+        // en qualsevol moment (el `clients.claim()` del SW ho fa).
+        navigator.serviceWorker.ready
+            .then(() => {
+                if (navigator.serviceWorker.controller) finish(true);
+            })
+            .catch(() => {});
+    });
+}
+
+/**
+ * L'aïllament que demana el joc: `'1'` aïllat, `'0'` sense aïllar.
+ *
+ * @param {object} game
+ * @returns {'1'|'0'|null} null si el joc és indiferent a l'aïllament
+ */
+function wantedIsolation(game) {
+    if (needsIsolation(game)) return '1';
+    if (needsPlainCatalog(game)) return '0';
+    return null;
+}
+
+/** L'aïllament actual del catàleg. */
+function currentIsolation() {
+    return topIsIsolated() ? '1' : '0';
+}
+
+/**
+ * Ja s'ha provat de canviar l'aïllament i no s'ha aconseguit?
+ *
+ * Serveix per no ficar-se en un bucle de recàrregues: si el service
+ * worker que controla la pàgina és vell (encara no coneix
+ * `?isolated=1`), el canvi no s'ha de fer una vegada i una altra.
+ *
+ * @param {'1'|'0'} want
+ * @returns {boolean}
+ */
+function isolationAlreadyTried(want) {
+    try {
+        return sessionStorage.getItem('ula:aillament') === want;
+    } catch {
+        return false;
+    }
+}
+
+/** Oblida el canvi d'aïllament intentat. */
+function forgetIsolationAttempt() {
+    try {
+        sessionStorage.removeItem('ula:aillament');
+    } catch {
+        // Sense sessionStorage no hi ha res a recordar.
+    }
+}
+
+/**
+ * Recarrega el catàleg amb l'aïllament que toca i obre el joc.
+ *
+ * L'aïllament el decideixen les capçaleres de la resposta, i les
+ * capçaleres només es poden posar en una càrrega nova: així que el
+ * canvi es fa recarregant la pàgina amb l'etiqueta pertinent
+ * (`?isolated=1`) i l'URL torna a demanar el joc (`?open=...`), que
+ * s'obre tot seguit (`main.js`).
+ *
+ * @param {object} game
+ * @param {boolean} isolated si el catàleg ha de quedar aïllat
+ */
+function reloadForGame(game, isolated) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('open', game.url);
+    if (isolated) url.searchParams.set('isolated', '1');
+    else url.searchParams.delete('isolated');
+
+    try {
+        sessionStorage.setItem('ula:aillament', isolated ? '1' : '0');
+    } catch {
+        // Sense sessionStorage el canvi es fa igual, però no es recorda.
+    }
+
+    window.location.replace(url.href);
+}
+
+/**
+ * Fa que el joc s'obri amb l'aïllament que li toca.
+ *
+ * Hi ha dos tipus de joc i les dues cares del problema:
+ *
+ * - Els que demanen fils compartits (GTA IV, San Andreas, Liberty City)
+ *   només funcionen dins d'un catàleg aïllat.
+ * - Els de tercers (GTA III, GTA 2, Vice City, GTA V, Rocket League,
+ *   Zelda, Hollow Knight) han de quedar fora de l'aïllament: dins,
+ *   el navegador els carrega sense galetes i perden les partides en
+ *   recarregar el catàleg.
+ *
+ * Quan no hi haчина, el catàleg es canvia d'aïllament recarregant-se
+ * amb l'etiqueta pertinent (`?isolated=1`).
+ *
+ * @param {object} game
+ * @returns {boolean} si s'ha de deixar de continuar (s'ha recarregat la
+ *   pàgina o s'ha obert una pestanya)
+ */
+function handleIsolation(game) {
+    const want = wantedIsolation(game);
+    if (want === null) return false;
+
+    // L'estat ja és el que toca: no cal recordar cap intent.
+    if (want === currentIsolation()) {
+        forgetIsolationAttempt();
+        return false;
+    }
+
+    /* El canvi ja s'ha intentat i no s'ha aconseguit: el service worker
+     * que controla la pàgina és vell i encara aïlla sempre. No es torna
+     * a recarregar (seria un bucle): es fa el millor que es pot. */
+    if (isolationAlreadyTried(want)) {
+        if (want === '1') openIsolated(game);
+        else openInTab(game);
+        return true;
+    }
+
+    /* Sense service worker no hi ha manera de posar les capçaleres:
+     * l'aïllament només es pot demanar amb una pestanya nova, on el
+     * joc és de primera classe. */
+    if (want === '1' && !canBecomeIsolated()) {
+        openIsolated(game);
+        return true;
+    }
+
+    reloadForGame(game, want === '1');
+    return true;
+}
+
+/**
  * L'adreça del joc dins del modal.
  *
  * Els jocs aïllats s'han d'obrir a la pàgina del joc directament: el
@@ -244,7 +435,18 @@ function isExternalGame(game) {
  */
 function modalSrc(game) {
     if (needsIsolation(game) && game.direct) return game.direct;
-    return gameSrc(game);
+
+    const src = gameSrc(game);
+
+    /* Dins d'un catàleg aïllat, la pàgina que encua el joc de tercers
+     * també ha de declarar la seva política d'aïllament (si no, el
+     * navegador no la deixa instal·lar). L'etiqueta ho demana al
+     * service worker i al servidor local. */
+    if (needsPlainCatalog(game) && topIsIsolated()) {
+        return `${src}${src.includes('?') ? '&' : '?'}isolated=1`;
+    }
+
+    return src;
 }
 
 /** Obre el joc aïllat en una pestanya nova. */
@@ -278,13 +480,20 @@ export async function launch(game) {
         return;
     }
 
-    // Els jocs aïllats només caben dins del modal si el catàleg està
-    // aïllat; si no ho està, s'obren en una pestanya nova, que és l'únic
-    // lloc on el navegador els deixa fer fils compartits.
-    if (needsIsolation(game) && !topIsIsolated()) {
-        openIsolated(game);
-        return;
+    // El joc ha de tenir el catàleg amb l'aïllament que li toca: si no
+    // l'ha, el catàleg es canvia d'aïllament (recarregant la pàgina) i
+    // el joc s'obre al modal. Sense service worker no hi ha manera de
+    // posar les capçaleres: aleshores el joc s'obre en una pestanya nova,
+    // que sí que es pot aïllar.
+    //
+    // A la primera visita el service worker es pot estar registrant: es
+    // dona una espera curta abans de decidir, que pot evitar la
+    // pestanya nova.
+    if (wantedIsolation(game) !== null && !canBecomeIsolated()) {
+        await waitForServiceWorker();
     }
+
+    if (handleIsolation(game)) return;
 
     // Els jocs que encauen un altre domini no poden viure dins del catàleg
     // aïllat: s'obren en una pestanya nova.
@@ -336,12 +545,9 @@ function openGame(game) {
     if (!iframe || !modal) return;
 
     // Un joc aïllat només pot jugar dins del modal si el catàleg està
-    // aïllat (ni quan l'usuari accepta l'avís de mòbil): altrament
-    // s'obre en una pestanya nova.
-    if (needsIsolation(game) && !topIsIsolated()) {
-        openIsolated(game);
-        return;
-    }
+    // aïllat (ni quan l'usuari accepta l'avís de mòbil): altrament es
+    // canvia l'aïllament del catàleg i es torna a carregar la pàgina.
+    if (handleIsolation(game)) return;
 
     // Els jocs que encauen un altre domini no poden viure dins del catàleg
     // aïllat: s'obren en una pestanya nova.

@@ -337,13 +337,16 @@ async function withVolumeTag(response, url) {
          * seva política d'aïllament i en permeti el framing.
          *
          * Les pàgines nostres que encauen un joc d'un altre domini
-         * (`ug-frame`) també s'aïllen: el requadre interior es carrega amb
-         * l'atribut `credentialless` (`embed.js`), que deixa instal·lar
-         * el joc de tercers dins del catàleg aïllat sense que el joc
-         * hagi de declarar cap política d'aïllament. */
+         * (`ug-frame`) NO s'aïllen: el requadre interior es carregaria en
+         * un context sense galetes i el joc hi perdria les partides en
+         * recarregar el catàleg. Quan el catàleg sí que és aïllat
+         * (`?isolated=1`), el requadre interior rep l'atribut
+         * `credentialless` (`embed.js`) i el joc es carrega igual. */
         headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
         headers.set('Cross-Origin-Opener-Policy', 'same-origin');
-        headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+        if (!patched.includes('ug-frame') || wantsIsolatedShell(url.href)) {
+            headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+        }
 
         /* Aïllament entre orígens (cross-origin isolation).
          *
@@ -648,6 +651,11 @@ function offlineFallbackResponse() {
 async function serveNavigation(request, event) {
     const names = await getCacheNames();
     const shell = isAppShell(request.url);
+    /* La carcassa només s'aïlla quan l'URL ho demana (`?isolated=1`).
+     * Així el catàleg només és aïllat mentre hi ha un joc que ho
+     * necessiti: sense aïllament, els jocs de tercers conserven les
+     * partides (vegeu `withVolumeTag`). */
+    const isolated = shell && wantsIsolatedShell(request.url);
 
     try {
         const response = await fetch(request);
@@ -663,13 +671,27 @@ async function serveNavigation(request, event) {
             );
         }
 
-        return shell ? withIsolation(response) : response;
+        return isolated ? withIsolation(response) : response;
     } catch (err) {
         const cached = await caches.match(request, { ignoreVary: true });
-        if (cached) return shell ? withIsolation(cached) : cached;
+        if (cached) return isolated ? withIsolation(cached) : cached;
 
         const offline = await caches.match(rel('./offline.html'), { ignoreVary: true });
         return offline || offlineFallbackResponse();
+    }
+}
+
+/**
+ * L'adreça demana el catàleg aïllat (`?isolated=1`).
+ *
+ * @param {string} rawUrl
+ * @returns {boolean}
+ */
+function wantsIsolatedShell(rawUrl) {
+    try {
+        return new URL(rawUrl).searchParams.get('isolated') === '1';
+    } catch {
+        return false;
     }
 }
 
