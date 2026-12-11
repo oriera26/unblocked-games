@@ -7,10 +7,8 @@
  */
 
 import { CATEGORY_ALL } from './config.js';
+import { buildCatalogue } from './catalogue.js';
 import { GAMES as RAW_GAMES } from './gameList.js';
-import { decodeEntities } from './game-names.js';
-import { gameSrc } from './game-path.js';
-import { isPokiGame } from './poki-status.js';
 import {
     applyTheme,
     bindGrid,
@@ -40,47 +38,18 @@ import { initCacheControl, initLangSelect, initProgressReset, initSettings, regi
 import { startDetection } from './detection.js';
 import { initI18n, onLangChange, t } from './i18n.js';
 import { initPlayerMenu } from './volume.js';
+import { initModalControls } from './modal-controls.js';
 import { initUpdate } from './update.js';
 import { hideBootScreen } from './boot-screen.js';
 import { endQuietReload, isQuietReload, readQuietState } from './quiet-mode.js';
 
 /**
- * El catàleg, amb els noms nets i sense duplicats.
+ * El catàleg, amb els noms nets, sense duplicats i en ordre de mostrar.
  *
- * Els títols que venen de Poki duen entitats HTML (`'`, `&`); es
- * descodifiquen aquí, un sol cop, perquè a la targeta i al cercador
- * es llegeixin bé.
- *
- * I si dues entrades comparteixen el mateix fitxer (perquè el joc de
- * Poki i la seva còpia local són el mateix joc), només en queda una:
- * la de Poki, que és la que té la portada i el vídeo de l'original.
- * Dos jocs de Poki que comparteixen fitxer sí que es queden els dos:
- * al catàleg de Poki hi ha el mateix joc publicat més d'una vegada.
+ * La construcció viu a `catalogue.js` (el mateix mòdul que fan servir
+ * les eines del repositori): aquí només s'usa el resultat.
  */
-const GAMES = [];
-const byFile = new Map();
-for (const raw of RAW_GAMES) {
-    const game = { ...raw, name: decodeEntities(raw.name) };
-    const file = gameSrc(game);
-    const current = byFile.get(file);
-    if (!current) {
-        byFile.set(file, game);
-        GAMES.push(game);
-        continue;
-    }
-    if (isPokiGame(current.url) && isPokiGame(game.url)) {
-        /* Dos jocs de Poki que comparteixen fitxer: es queden els dos,
-           que tenen portada i vídeo propis. */
-        GAMES.push(game);
-        continue;
-    }
-    /* Ja hi ha una entrada amb el mateix fitxer: es queda la de
-       Poki, que és la que té portada i vídeo. */
-    if (!current.video && game.video) {
-        GAMES[GAMES.indexOf(current)] = game;
-        byFile.set(file, game);
-    }
-}
+const GAMES = buildCatalogue(RAW_GAMES);
 
 /** Dins d'Electron no hi ha pestanya: la detecció i el SW no hi tenen sentit. */
 const isDesktop = Boolean(window.ulaDesktop);
@@ -320,6 +289,8 @@ function bindModal() {
     byId('closeModal')?.addEventListener('click', close);
     byId('fullscreenModal')?.addEventListener('click', toggleFullscreen);
     initPlayerMenu();
+    // Els botons del modal només apareixen quan es mou el cursor.
+    initModalControls();
 
     // La icona i l'etiqueta del botó han de seguir el que fa el navegador:
     // Esc surt de pantalla completa sense passar per aquest codi.

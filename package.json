@@ -9,7 +9,7 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "serve": "node tools/serve.mjs",
+    "serve": "node tools/server.js",
     "dist": "electron-builder --win --publish never",
     "dist:linux": "electron-builder --linux --publish never",
     "check": "node tools/check-all.mjs --no-open"
@@ -27,7 +27,8 @@
       "output": "dist"
     },
     "files": [
-      "electron/main.js"
+      "electron/main.js",
+      "electron/preload.cjs"
     ],
     "extraResources": [
       {
@@ -39,7 +40,7 @@
           "manifest.json",
           "service-worker.js",
           "version.json",
-          "server.js",
+          "tools/server.js",
           ".nojekyll",
           "googlea299b6218e33ce08.html",
           "assets/**/*"

@@ -22,6 +22,7 @@ import { downloadGame, isOfflineGame, isOfflineReady } from './offline-games.js'
 import { isAvailable } from './game-availability.js';
 import { showBootScreen } from './boot-screen.js';
 import { startQuietReload } from './quiet-mode.js';
+import { isMobileDevice } from './device.js';
 
 // Es reexporta perquè les eines (tools/test-server.mjs) l'importen d'aquí.
 export { gameSrc } from './game-path.js';
@@ -86,13 +87,12 @@ function hideLoader() {
 /**
  * Cal posar l'avís abans del joc?
  *
- * `pointer: coarse` és el mateix criteri que usa detection.js: parla
- * de dispositiu tàctil (mòbil o tauleta), no de l'amplada de la
- * finestra. Un ordinador amb la finestra estreta no veurà l'avís, que
- * en parlaria de mòbils.
+ * Només en telèfons i tauletes. Un portàtil amb pantalla tàctil hi ha ratí i
+ * el joc es juga igual de bé, així que l'avís de mòbil seria una mentira.
+ * `device.js` decideix pel tipus de plataforma, no pel ratí.
  */
 function needsGate() {
-    return window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    return isMobileDevice();
 }
 
 /** El joc que s'obrirà quan es pitji «Entesos». */

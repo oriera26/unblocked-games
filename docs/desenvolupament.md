@@ -1,0 +1,165 @@
+# Desenvolupament
+
+## Què cal tenir
+
+| | |
+| --- | --- |
+| **Node.js 24** | Per al servidor local, les eines i l'empaquetat |
+| **npm** | Viene amb Node |
+| **Cap més** | El lloc no té dependències en temps d'execució |
+
+```bash
+npm install
+```
+
+## Les quatre ordres
+
+```bash
+npm run serve     # servidor local a http://127.0.0.1:3000
+npm run check     # les 11 comprovacions automàtiques
+npm start         # l'app d'escriptori en mode desenvolupament
+npm run dist      # instal·lador de Windows
+npm run dist:linux # paquet de Debian/Ubuntu
+```
+
+### El servidor local
+
+`tools/server.js` és un servidor estàtic **sense dependències**, fet amb els
+mòduls que venen amb Node. Fa tres coses:
+
+1. Serveix el projecte com a fitxes estàtiques.
+2. S'escolta en un port i avisa quan ja hi és.
+3. Engega `offline.html` per a qualsevol ruta que no existeixi.
+
+**Per què cal un servidor i no es pot obrir el fitxer directament?** Perquè
+l'aplicació usa mòduls ES: el navegador rebutja `import` des d'un fitxer
+obert amb `file://` (el mòdul no seria del mateix origen). A més, un service
+worker tampoc no es registra mai des de `file://`.
+
+El 404 respon amb `offline.html` i no amb `index.html` perquè un error de
+xarxa en un joc ha de mostrar la pàgina d'«aquest joc no funciona», no el
+catàleg sencer com si res.
+
+Accepta un port com a argument:
+
+```bash
+node tools/server.js 8080
+```
+
+I, a Windows, hi ha un script que s'encarrega de comprovar que Node hi és:
+
+```bash
+tools\servidor-local.bat
+```
+
+### Les comprovacions
+
+`npm run check` executa `tools/check-all.mjs`, que fa onze comprovacions:
+
+| # | Què comprova |
+| --- | --- |
+| 1 | Que el catàleg tingui tots els camps i que les categories existeixin |
+| 2 | Que no hi hagi URLs duplicades |
+| 3 | Que els fitxers dels jocs existeixin al disc |
+| 4 | Que les portades dels jocs nous existeixin en les tres variants (completa, `-140` i LQIP) |
+| 5 | Que tots els mòduls ES de `assets/js/` compilin |
+| 6 | Que les còpies offline dels Penalty Shooters tinguin el manifest complet |
+| 7 | Que els adaptadors locals no necessitin cap URL externa |
+| 8 | Que el servidor local serveixi el lloc i els jocs nous amb el `Content-Type` correcte |
+| 9 | Que l'ordre de mostrar deixi els jocs de Poki al final |
+| 10 | Que l'avís de mòbil només surti en telèfons i tauletes |
+| 11 | Que l'arrel del repositori contingui només el que hi ha de ser |
+| 12 | Que els botons del modal només apareguin quan es mou el ratí |
+
+Amb `--open` obre els jocs en finestres reals ( útil per mirar-los a mà);
+sense això, no obre res.
+
+## L'estructura del codi
+
+```
+assets/js/       Els mòduls ES del producte
+assets/games/    Els jocs (HTML) i els seus recursos
+assets/offline/  Els set jocs que es poden baixar
+assets/images/   Les portades (completa, -140 i LQIP)
+assets/videos/   Els vídeos de les targetes
+assets/lang/     Les 100 traduccions
+assets/css/      Els estils
+tools/           El servidor, les comprovacions i les eines
+electron/        L'app d'escriptori
+config/          La configuració de Firebase
+docs/            Aquesta documentació
+```
+
+Les regles de la casa:
+
+- **Els fitxers de codi estan comentats en català** i expliquen *per què*,
+  no només què fan. Quan una cosa sembla òbvia i no ho és, el comentari és
+  precisament el que fa falta.
+- **Els noms de fitxers i funcions són en anglès**: comparteixen el codi amb
+  eines estàndard. Els textos que veu l'usuari i els comentaris, en català.
+- **Sense dependències en temps d'execució**: cap framework, cap build.
+- **El codi de tercers no es toca**: els jocs i les seues carpetes són del
+  servei que els publica; només s'hi encua el requadre.
+
+## Les eines
+
+| Eina | Per a què serveix |
+| --- | --- |
+| `tools/server.js` | El servidor local (sense dependències) |
+| `tools/check-all.mjs` | Les onze comprovacions |
+| `tools/make-lqip.mjs` | Genera les miniatures borroses de les portades |
+| `tools/crop-images-1to1.mjs` | Retalla les portades a format 1:1 |
+| `tools/check-poki-games.mjs`, `tools/check-poki-strict.mjs` | Comproven que els jocs de Poki estiguin bé |
+| `tools/poki-mirror.mjs`, `tools/poki-catalog.mjs` | Mirror i catàleg de Poki |
+| `tools/poki-download-all.ps1` | Baixa els recursos de Poki |
+| `tools/test-embeds.mjs`, `tools/test-embed-quenq.mjs` | Proven els encuats de jocs de tercers |
+| `tools/dbg-cataleg.mjs`, `tools/dbg-embed.mjs` | Depuració del catàleg i dels encuats |
+| `tools/test-infinite-scroll.cjs` | Prova el carregament progressiu del llistat |
+| `tools/make-batches.mjs` | Fa els llots de portades i vídeos |
+
+### Els llots de portades i vídeos
+
+`tools/make-batches.mjs` agrupa les portades i els vídeos del catàleg en
+arxius `.tar.gz`, **en l'ordre exactament en què es mostren els jocs** (l'ordre
+de `buildCatalogue()`, el mateix que veu l'usuari a la pantalla).
+
+Cada llot:
+
+- té entre 5 i 10 jocs;
+- conserva les rutes originals dins l'archive (`assets/images/...`,
+  `assets/videos/...`), de manera que es pot desembolcar a l'arrel del
+  projecte sense tocar res;
+- inclou un `manifest.json` amb la llista de jocs i la mida en bytes de cada
+  fitxer inclòs.
+
+La sortida és a `build/batches/`, amb un `index.json` que resumeix tots els
+llots. Serveix per moure o guardar les imatges del catàleg amb poc overhead i
+descarregar-les més ràpid, sense tenir milers de fitxers petits.
+
+## El fluxe d'un canvi
+
+1. Edita el fitxer (amb l'eina d'edició, no amb scripts que reescriugin el
+   fitxer sencer).
+2. `npm run check`.
+3. Prova a mà amb `npm run serve`.
+4. Si toca el client, puja `version.json` amb la versió nova.
+5. Commit i push.
+
+## Les coses que no s'han de tocar sense mirar abans
+
+- **`assets/games/`** i **`assets/offline/`**: són jocs de tercers. S'hi
+  encua el requadre; no es modifica el motor.
+- **`config/firestore.rules`**: és l'única cosa que protegeix les dades dels
+  usuaris. Abans de tocar-lo, llegir-lo sencer.
+- **Les capçaleres d'aïllament** (`tools/server.js` i `service-worker.js`):
+  són delicades i estan connectades amb la política de Firefox i amb el
+  recàrreg silenciós. Tot això s'explica a [aillament.md](aillament.md).
+
+## Git
+
+- La branca principal és `main` i és la que es publica.
+- Cada commit explica **per què**, no només què: el títol és el que es veu a
+  la secció de canvis de la *Release*.
+- Els fitxers de més de 50 MB no es poden pujar amb `git push` normals: GitHub
+  ho rebutja i l'operació acaba amb un avís, encara que la pujada del codi
+  hagi anat bé. Cal `git lfs` o pujar-los per una altra via.

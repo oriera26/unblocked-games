@@ -1,0 +1,129 @@
+# Arquitectura
+
+El projecte és una **web estàtica**: cap pas de compilació, cap framework, cap
+dependència en temps d'execució. El navegador rep els mateixos fitxers que
+hi ha al repositori. Això és el que permet que la web i l'app d'escriptori
+siguin exactament el mateix producte.
+
+## Les capes
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ index.html          La carcassa: navbar, catàleg i modal      │
+├──────────────────────────────────────────────────────────────┤
+│ assets/js/         46 mòduls ES, sense build                │
+│   main.js          Punt d'entrada: enganxa les peces         │
+│   ui.js            Targetes, cerca, categories,Infinite scroll│
+│   player.js        Obrir un joc, aïllament, volum, error      │
+│   catalogue.js     Neteja i ordre del llistat                │
+│   state.js         Progrés, favorits, ratxa (localStorage)   │
+│   …                (vegeu la llista de mòduls al final)      │
+├──────────────────────────────────────────────────────────────┤
+│ service-worker.js  Cau, precache i capçaleres d'aïllament   │
+├──────────────────────────────────────────────────────────────┤
+│ assets/games/      Els jocs (HTML) i els seus recursos       │
+│ assets/offline/    Els jocs que es poden baixar               │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### La carcassa (`index.html`)
+
+Un sol document: la barra de navegació, el catàleg, el modal del joc i els
+avís (mòbil, joc no disponible). Els mòduls i les traduccions s'hi carreguen
+amb `defer`, i el manifest i la CSP hi són declarats.
+
+La **CSP** és la primera línia de defensa: `script-src 'self'` vol dir que
+només s'executa codi del mateix origen. Als jocs de tercers els hi encua el
+servei que els publica; el nostre codi no s'hi barreja.
+
+### Els mòduls (`assets/js/`)
+
+`main.js` és el punt d'entrada i és **deliberadament prim**: no hi ha cap regla
+de negoci, només enllaços. La lògica viu en mòduls petits, cada un amb una
+responsabilitat:
+
+| Mòdul | De què s'ocupa |
+| --- | --- |
+| `main.js` | Arrencada, filtres, obertura del joc demanat per l'URL |
+| `catalogue.js` | Construeix el llistat final: neteja els noms, elimina duplicats i posa els jocs de Poki al final |
+| `gameList.js`, `gameList-ugs.js` | Les dades del catàleg (4522 entrades) |
+| `ui.js` | Dibuixa targetes, cerca, categories i Infinite scroll |
+| `player.js` | Obre el joc dins del modal, decideix l'aïllament i gestiona el volum |
+| `modal-controls.js` | Els botons del modal només quan es mou el ratí |
+| `router.js` | Les vistes (`arcade`, `stats`, `404`) sense recàrrega |
+| `state.js` | Progrés, favorits i ratxa al `localStorage` |
+| `volume.js`, `game-volume.js` | El volum de cada joc, dins i fora del requadre |
+| `offline-games.js`, `offline.js` | Els jocs que es poden baixar i la seva memòria cau |
+| `update.js` | El botó d'actualització de la navbar |
+| `quiet-mode.js`, `boot-screen.js` | El recàrreg invisible i la pantalla de càrrega |
+| `device.js` | Si el dispositiu és un mòbil de debò |
+| `i18n.js`, `game-names.js` | Els 100 idiomes i els títols nets |
+| `auth.js`, `cloud.js`, `sync-core.js` | El compte i la sincronització |
+| `social-*.js` | El xat, les lligues i les imatges pujades |
+
+### El service worker (`service-worker.js`)
+
+És el que fa possible que el lloc funcioni **sense connexió** i, alhora, el
+que pot posar les capçaleres d'aïllament que GitHub Pages no deixa posar.
+Ho explica [offline.md](offline.md) i [aillament.md](aillament.md).
+
+## Els fluxos principals
+
+### Obrir un joc
+
+```
+usuari pitja una targeta
+        │
+        ├─► ui.js: filtratge i dibuix de la targeta
+        │
+        └─► player.js: launch(joc)
+                 │
+                 ├─ hi ha el joc al disc?  (game-availability.js)
+                 ├─ cal un altre aïllament? → recàrreg silenciós  (quiet-mode.js)
+                 ├─ és un mòbil de debò?   → avís i «Entesos»
+                 └─► openGame(): el joc entra al modal
+                         ├─ el service worker injecta el pedaç de volum
+                         └─ l'iframe carrega assets/games/... o el lloc de tercers
+```
+
+### El recàrreg silenciós
+
+Algunes decisions (l'aïllament del catàleg) només es poden prendre en una
+càrrega nova, perquè depenen de capçaleres HTTP. Quan cal, la pàgina es
+recarrega amb l'etiqueta pertinent (`?isolated=1`) i el joc demanat s'obre
+automàticament després (`?open=...`). L'usuari no veu el catàleg recarregant-se:
+només la pantalla de càrrega, i el catàleg torna on era (mateixa categoria,
+mateixa cerca, mateix desplaçament). Detall a [aillament.md](aillament.md).
+
+### La resposta a un error de xarxa
+
+El service worker respon primer de xarxa, després de la cau i, al final, amb
+`offline.html`. Si el que falla és un **joc** dins del modal, el requadre
+mostra `offline.html` (que diu que el joc no funciona), no el catàleg sencer.
+
+## Les decisions que sostenen l'arquitectura
+
+| Decisió | Motiu |
+| --- | --- |
+| Sense framework ni build | El lloc ha de funcionar amb els fitxers del repositori, servits per GitHub Pages. Un build afegiria una cadena de dependències que no cal per a un catàleg. |
+| Mòduls ES, no unDiccionari | El navegador els carrega i els deixa en cache. Es poden llegir i depurar com a codi normal. |
+| Un servei local propi, sense dependències | El mateix servidor serveix la web local i el lloc dins de l'app d'Electron, i pot posar capçaleres que GitHub Pages no accepta. |
+| El `service worker` com a únic lloc amb capçaleres | És l'únic que, a la web, pot decidir si la pàgina va aïllada. |
+| Dades en fitxers JS, no en JSON | Els jocs tenen camps que no són JSON (com `direct`, URLs amb paràmetres) i el llistat es filtra en memòria. |
+
+## Els mòduls, un a un
+
+```
+auth.js           boot-screen.js     boot-watch.js       catalogue.js
+cloud.js          cloud-ui.js        config.js           detection.js
+device.js         firebase-config.js game-availability.js
+gameList.js       gameList-ugs.js     game-names.js       game-path.js
+game-volume.js    i18n.js             icons.js            imageFormats.js
+league-score.js   levels.js           load-queue.js       lqip.js
+main.js           offline.js          offline-games.js    player.js
+playtime.js       poki-status.js      quiet-mode.js       router.js
+settings.js       social.js           social-chat.js      social-db.js
+social-hub.js     social-imgbb.js     social-modals.js    social-notify.js
+social-store.js   social-ui.js        state.js            sync-core.js
+ui.js             update.js           volume.js
+```

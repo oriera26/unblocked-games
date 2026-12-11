@@ -14,7 +14,7 @@ import { BrowserWindow, Menu, app, shell } from 'electron';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** Arrel del projecte: on hi ha index.html, server.js i assets/. */
+/** Arrel del projecte: on hi ha index.html i assets/. */
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
 /**
@@ -62,14 +62,15 @@ let site = null;
 /**
  * Engega el servidor local.
  *
- * server.js calcula la seva arrel a partir de la seva pròpia ubicació, de
- * manera que serveix el que té al costat tant en desenvolupament com
- * dins de l'app empaquetada: no cal cap configuració extra.
+ * server.js calcula la seva arrel a partir de la seva pròpia ubicació (el
+ * directori pare del fitxer), de manera que serveix el que té al costat
+ * tant en desenvolupament com dins de l'app empaquetada: no cal cap
+ * configuració extra.
  *
  * @returns {Promise<{url: string, close: () => Promise<void>}>}
  */
 async function startSite() {
-    const { startServer } = await import(pathToFileURL(join(SITE, 'server.js')).href);
+    const { startServer } = await import(pathToFileURL(join(SITE, 'tools', 'server.js')).href);
 
     try {
         return await startServer({ port: PREFERRED_PORT, quiet: true });
@@ -94,7 +95,10 @@ function createWindow() {
         webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,
-            sandbox: true
+            sandbox: true,
+            // El preload és l'única cosa que distingeix l'app de la web:
+            // posa `window.ulaDesktop` a la pàgina.
+            preload: fileURLToPath(new URL('./preload.cjs', import.meta.url))
         }
     });
 
@@ -167,15 +171,16 @@ async function smoke() {
             return {
                 title: document.title,
                 cerca: !!document.getElementById('gameSearch'),
+                desktop: window.ulaDesktop === true,
                 estats
             };
         })()`);
 
         const estats = await result.estats;
-        const ok = Boolean(result.title) && result.cerca && estats.every((s) => s === 200);
+        const ok = Boolean(result.title) && result.cerca && result.desktop && estats.every((s) => s === 200);
 
         console.log(
-            `SMOKE ${ok ? 'OK' : 'FAIL'} · "${result.title}" · cercador=${result.cerca} · estats=[${estats.join(', ')}]`
+            `SMOKE ${ok ? 'OK' : 'FAIL'} · "${result.title}" · cercador=${result.cerca} · ulaDesktop=${result.desktop} · estats=[${estats.join(', ')}]`
         );
         app.exit(ok ? 0 : 1);
     } catch (err) {

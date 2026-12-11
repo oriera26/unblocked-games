@@ -27,6 +27,7 @@
  */
 
 import { STORAGE_KEYS } from './config.js';
+import { isMobileDevice } from './device.js';
 import { onLangChange, t } from './i18n.js';
 
 /** Temps màxim entre l'última mirada i el retorn perquè compti com un intent. */
@@ -73,8 +74,9 @@ export function isStandalone() {
 function isWorthOffering() {
     if (isStandalone()) return false;
     // Un escriptori ja té una finestra pròpia, i oferir-hi l'app seria
-    // una coincidència menys útil que el banner.
-    return window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    // una coincidència menys útil que el banner. I un portàtil amb
+    // pantalla tàctil també és un escriptori.
+    return isMobileDevice();
 }
 
 /** Posa el nom de l'app instal·lada, si el navegador el dona. */

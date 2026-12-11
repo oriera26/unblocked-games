@@ -1,0 +1,99 @@
+# El producte
+
+**UnblockedGames by Ula** és un catàleg de jocs unblocked que es juguen al
+navegador, sense instal·lar res i sense obligar a crear un compte. La mateixa
+base de codi serveix la web (GitHub Pages) i l'aplicació d'escriptori
+(Windows i Linux).
+
+## La proposta
+
+Un catàleg **gran** (4.485 jocs), **ràpid** (cerca instantània, sense
+recàrrega de pàgina) i **coherent** (tot s'obre al mateix modal, amb el
+mateix volum, els mateixos favorits i el mateix historial).
+
+El títol del producte no és "unblocked" per casualitat: el lloc existeix
+perquè a les escoles i a moltes empreses hi ha filtres que bloquegen alguns
+llocs de jocs. El catàleg no fa res especial per a eludir-los: simplement
+publica els jocs en un lloc accessible i deixa que cada dispositiu decideixi
+què obre.
+
+## A qui va adreçat
+
+- **Qui vol jugar ràpid.** Sense registre, sense descàrrega, sense instal·lació.
+- **Qui té poc espai o poca connexió.** Els jocs offline es baixen quan es
+  vulen, la resta es cauen automàticament i el lloc es pot instal·lar com a
+  PWA.
+- **Qui juga amb el mòbil.** Hi ha un avís honest: el catàleg no està
+  optimitzat per a pantalles petites, però el joc s'obre igual.
+- **Qui juga amb el comandament.** Tots els jocs reben entrada de teclat,
+  ratí i comandament (`gamepad`).
+
+## Les decisions de producte
+
+### Tot s'obre dins del modal
+
+Pitjar una targeta obre el joc **dins del catàleg**, no en una pestanya nova.
+Així el jugador no surt mai del lloc: conserva la cerca, la categoria i el
+desplaçament, i tanca el joc amb la mateixa acció amb què l'ha obert.
+
+L'excepció són els jocs que el navegador no deixa incrustar (per exemple, els
+que necessiten fils compartits quan no hi ha capçalera d'aïllament): en aquest
+cas s'obre en una pestanya nova i el catàleg hi torna enrere.
+
+### Els jocs de tercers tenen el mateix tractament
+
+El motor i les dades de molts jocs els serveix qui els publica; nosaltres només
+hi posem el requadre. Però el tractament és el mateix: mateix modal, mateix
+volum, mateixos favorits. La diferència és de fons, no de forma: s'ha de
+decidir en quin moment es canvia l'aïllament del catàleg (-ho explica
+[aillament.md](aillament.md)).
+
+### Un compte opcional, no unmur
+
+El compte (correu o Google) existeix per sincronitzar el progrés entre
+dispositius i per al xat, però **no cal** per jugar. sense compte, el progrés
+vis és al navegador i el producte funciona igual.
+
+### Els botons del modal només quan es mou el ratí
+
+El menú (⋮), la pantalla completa i el tancar viuen a dalt del joc i el tapen.
+Per això només apareixen **quan l'usuari mou el ratí**, i tornen a amagar-se
+passats uns segons de quietud. Les tecles no els mostren (en un joc, una
+fletxa és una ordre, no un intent de veure els botons) i, quan un joc agafa
+el cursor —el *pointer lock*—, es mantenen amagats perquè el ratí ja no és de
+l'usuari. En pantalla tàctil no s'amaguen mai: no hi ha cursor que es pugui
+moure i, sense botons, no hi hauria manera de tancar el joc.
+
+Ho decideix [`modal-controls.js`](../assets/js/modal-controls.js).
+
+### Els jocs de Poki van al final
+
+El catàleg és enorme i la majoria venen de Poki. Però el llistat comença per
+la resta: els jocs de la casa, els que tenen portada i vídeo propis, els del
+paquet UGS… Els de Poki van al final, en el seu ordre. Ho decideix
+`orderForDisplay()`, a [`catalogue.js`](../assets/js/catalogue.js).
+
+### L'avís de mòbil només si hi ha mòbil de debò
+
+Un portàtil amb pantalla tàctil no és un mòbil: hi ha ratí i el joc es juga
+igual de bé. L'avís només apareix en **telèfons i tauletes**, cosa que decideix
+[`device.js`](../assets/js/device.js) pel tipus de plataforma (Android, iPhone,
+iPad) i no pel ratí: un ordinador amb pantalla tàctil no s'hi confon.
+
+## Els números
+
+| | |
+| --- | --- |
+| Jocs al catàleg | 4.485 (4.522 entrades, sense duplicats) |
+| D'origen Poki | 1.526 |
+| Del paquet UGS | 1.240 |
+| Propis, copiats i de tercers | 1.759 |
+| Idiomes | 100 |
+| Mida del repositori | ~2,5 GB (1,1 GB de vídeos i 106 MB de portades) |
+| Dependències en temps d'execució | cap |
+
+## El que el producte **no** fa
+
+- No lleva ni amaga cap filtre de xarxa: publica el contingut i ja està.
+- No copia el motor dels jocs de tercers: encua el que ells publiquen.
+- No obliga a crear un compte ni a deixar dades personals per jugar.

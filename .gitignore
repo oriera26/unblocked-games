@@ -4,6 +4,12 @@
 /electron/node_modules/
 /electron/dist/
 
+# Els llots de portades i vídeos (`node tools/make-batches.mjs`): són
+# 810 MB d'artefactes derivats que es tornen a fer amb una ordre i que
+# no tenen res a veure amb el lloc publicat. La carpeta `build/` no es
+# versiona; l'eina sí que és de `tools/`.
+/build/
+
 # Binaries compilats
 *.exe
 *.dmg

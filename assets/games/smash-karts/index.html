@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+<head>
+	<script src="scripts/constants.js"></script>
+	
+	
+	<meta charset="utf-8">
+	<link rel="icon" href="images/favicon.png" sizes="16x16">
+	<!-- og: Open graph meta tags allow you to control what content shows up when a page is shared on Facebook -->
+	<meta property="og:site_name" content="SmashKarts.io">
+	<meta property="og:title" content="Smash Karts" />
+	<meta property="og:url" content="https://smashkarts.io/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:description"
+		  content="Smash Karts is a free io Multiplayer Kart Battle Arena game. Drive fast. Fire rockets. Make big explosions." />
+	<meta property="og:image" content="images/icon-144.png" />
+	<meta property="og:image:width" content="144" />
+	<meta property="og:image:height" content="144" />
+	<meta itemprop="name" content="Smash Karts" />
+	<meta itemprop="url" content="https://smashkarts.io/" />
+	<meta itemprop="description"
+		  content="Smash Karts is a free io Multiplayer Kart Battle Arena game. Drive fast. Fire rockets. Make big explosions." />
+	<meta itemprop="thumbnailUrl" content="https://smashkarts.io/" />
+	<link rel="image_src" href="https://smashkarts.io/" />
+	<meta itemprop="image" content="https://smashkarts.io/" />
+	<meta name="twitter:title" content="Smash Karts" />
+	<meta name="twitter:image" content="images/icon-144.png" />
+	<meta name="twitter:url" content="https://smashkarts.io/" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:description"
+		  content="Smash Karts is a free io Multiplayer Kart Battle Arena game. Drive fast. Fire rockets. Make big explosions." />
+	<meta name="description"
+		  content="Smash Karts is a free io Multiplayer Kart Battle Arena game. Drive fast. Fire rockets. Make big explosions." />
+	<meta name="google-site-verification" content="Kb9JniKgGSfuiJM_DNO2-Va7cSC00GlcBzbDw1Lgw_4" />
+	<meta itemprop="image primaryImageOfPage" content="images/smashkarts.png" />
+
+	<link rel="manifest" href="manifest.json">
+
+	<meta name="apple-mobile-web-app-title" content="Smash Karts">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<link rel="apple-touch-icon" href="images/icon-144.png">
+
+	<!-- <script type="text/javascript" src="xmlhttprequest-length-computable.js"></script> -->
+	<!--<script type="text/javascript" src="xmlhttprequest-length-computable.min.js"></script>
+	<script type="text/javascript">
+		window.xmlHTTPRequestLengthComputable = {
+			CONTENT_ENCODING_MULTIPLE: 3.0
+		}
+	</script> -->
+	
+	<!-- Youtube Game Schema -->
+	<script type="application/ld+json">
+		{
+			"@context": "http://schema.org",
+			"@type":"VideoGame",
+			"publisher": "Tall Team",
+			"name":[
+				{
+					"@language":"en",
+					"@value":"Smash Karts"
+				}
+			],
+			"description":[
+				{
+					"@language":"en",
+					"@value":"Smash Karts is a free io Multiplayer Kart Battle Arena game. Drive fast. Fire rockets. Make big explosions."
+				}
+			],
+			"applicationCategory":[
+				"Game"
+			],
+			"operatingSystem":[
+				"WEB"
+			],
+			"genre":[
+				"Car Battle",
+				"Shooter",
+				"Multiplayer"
+			],
+			"url":"https://smashkarts.io/",
+			"image":"images/SmashKartsPoster.jpg",
+			"screenshot":"images/SmashKartsBackground.jpg"
+		}
+	</script>
+	<title>Smash Karts</title>
+	<link rel="stylesheet" href="css/main.css" />
+	<meta name="viewport" content="minimal-ui, user-scalable=no, initial-scale=1, maximum-scale=1, width=device-width, viewport-fit=cover" />
+
+	<script src="scripts/ads-ab-test.js"></script>
+	<script src="scripts/ads-init.js"></script>
+</head>
+
+<body>
+<div id="mainContainer">
+	<div id="gameContainer">
+		<div id="gameCanvasWrapper">
+			<canvas id="gameCanvas"></canvas>
+		</div>
+		<div id="fullscreenPrompt">Tap to continue</div>
+
+		<!-- On canvas ad containers -->
+		<div id="adContainerLoadingLeft"> <!-- loading -->
+			<div id="smashkarts-io_300x600_2"></div> <!-- adinplay -->
+
+			<!-- playwire -->
+			<div id="pw_loading"></div>
+		</div>
+		<div id="adContainerMainMenu"> <!-- main menu -->
+			<div id="smashkarts-io_300x250"></div> <!-- adinplay -->
+
+			<!-- playwire -->
+			<div id="pw_mainmenu"></div>
+			<!-- dummy placement to ensure rewarded videos init correctly when ads are disabled for season pass holders -->
+			<div id="pw_mainmenu_dummy"></div>
+		</div>
+		<div id="adContainerWin"> <!-- win ceremony -->
+			<div id="smashkarts-io_300x250_2"></div> <!-- adinplay -->
+
+			<!-- playwire -->
+			<div id="pw_roundend"></div>
+			<!-- <div data-pw-desk="med_rect_btf" data-pw-mobi="med_rect_btf"></div> -->
+		</div>
+		<div id="adContainerSpectate"> <!-- spectate -->
+			<div id="smashkarts-io_300x250_3"></div> <!-- adinplay -->
+
+			<!-- playwire -->
+			<div id="pw_spectate"></div>
+		</div>
+		<div id="adContainerDeath"> <!-- death -->
+
+			<!-- adinplay -->
+			<div id="smashkarts-io_728x90-new"></div>
+			<div id="smashkarts-io_970x250_md"></div>
+			<div id="smashkarts-io_320x100"></div>
+
+			<!-- playwire -->
+			<div id="pw_ondeath"></div>
+			<!-- <div data-pw-desk="leaderboard_atf" data-pw-mobi="leaderboard_atf"></div> -->
+		</div>
+	</div>
+	<!-- framed portal-style layout (desktop home site, AdinPlay only) - see scripts/frame-layout.js. The AdinPlay unit divs inside each slot are created by frame-layout.js from frameAdUnits (constants.js) -->
+	<div id="frameLeft" class="frameSlot"></div>
+	<div id="frameRight" class="frameSlot"></div>
+	<div id="frameBanner" class="frameSlot"></div>
+	<div id="frameBar">
+		<div id="frameBarLogo"><img src="images/smashkarts.png" alt="Smash Karts"></div>
+		<div id="frameInfo"></div>
+		<div id="frameBarActions">
+			<button id="framePlayMobileBtn" type="button" title="Play On Mobile" aria-label="Play On Mobile">
+				<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="2" width="10" height="20" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18" r="1" fill="currentColor"/><rect x="9.5" y="5" width="5" height="5" fill="currentColor"/></svg>
+			</button>
+			<button id="frameControlsBtn" type="button" title="Controls" aria-label="Controls">
+				<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="6" width="20" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7.5 14h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+			</button>
+			<a id="frameDiscordBtn" href="https://discord.gg/smashkarts" target="_blank" rel="noopener" title="Discord" aria-label="Discord">
+				<!-- Official Discord "Clyde" logomark, from discord-icon-svgrepo-com.svg - currentColor so it matches the other bar icons -->
+				<svg viewBox="0 -28.5 256 256" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M216.856339,16.5966031 C200.285002,8.84328665 182.566144,3.2084988 164.041564,0 C161.766523,4.11318106 159.108624,9.64549908 157.276099,14.0464379 C137.583995,11.0849896 118.072967,11.0849896 98.7430163,14.0464379 C96.9108417,9.64549908 94.1925838,4.11318106 91.8971895,0 C73.3526068,3.2084988 55.6133949,8.86399117 39.0420583,16.6376612 C5.61752293,67.146514 -3.4433191,116.400813 1.08711069,164.955721 C23.2560196,181.510915 44.7403634,191.567697 65.8621325,198.148576 C71.0772151,190.971126 75.7283628,183.341335 79.7352139,175.300261 C72.104019,172.400575 64.7949724,168.822202 57.8887866,164.667963 C59.7209612,163.310589 61.5131304,161.891452 63.2445898,160.431257 C105.36741,180.133187 151.134928,180.133187 192.754523,160.431257 C194.506336,161.891452 196.298154,163.310589 198.110326,164.667963 C191.183787,168.842556 183.854737,172.420929 176.223542,175.320965 C180.230393,183.341335 184.861538,190.991831 190.096624,198.16893 C211.238746,191.588051 232.743023,181.531619 254.911949,164.955721 C260.227747,108.668201 245.831087,59.8662432 216.856339,16.5966031 Z M85.4738752,135.09489 C72.8290281,135.09489 62.4592217,123.290155 62.4592217,108.914901 C62.4592217,94.5396472 72.607595,82.7145587 85.4738752,82.7145587 C98.3405064,82.7145587 108.709962,94.5189427 108.488529,108.914901 C108.508531,123.290155 98.3405064,135.09489 85.4738752,135.09489 Z M170.525237,135.09489 C157.88039,135.09489 147.510584,123.290155 147.510584,108.914901 C147.510584,94.5396472 157.658606,82.7145587 170.525237,82.7145587 C183.391518,82.7145587 193.761324,94.5189427 193.539891,108.914901 C193.539891,123.290155 183.391518,135.09489 170.525237,135.09489 Z" fill="currentColor" fill-rule="nonzero"/></svg>
+			</a>
+			<!-- TODO confirm handle: @smashkarts is assumed, the official account isn't linked anywhere yet -->
+			<a id="frameTikTokBtn" href="https://www.tiktok.com/@smash_karts" target="_blank" rel="noopener" title="TikTok" aria-label="TikTok">
+				<!-- TikTok note logomark (Simple Icons) - currentColor so it matches the other bar icons -->
+				<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.840-.02 8.750-.08 1.4-.54 2.79-1.35 3.940-1.31 1.920-3.58 3.170-5.91 3.210-1.43.08-2.860-.31-4.080-1.030-2.020-1.190-3.440-3.370-3.650-5.710-.02-.5-.03-1-.01-1.490.18-1.9 1.120-3.720 2.580-4.960 1.660-1.440 3.980-2.130 6.150-1.720.02 1.480-.04 2.960-.04 4.440-.99-.32-2.150-.23-3.020.37-.63.41-1.110 1.040-1.360 1.750-.21.51-.15 1.070-.14 1.610.24 1.640 1.820 3.020 3.500 2.870 1.120-.01 2.190-.66 2.770-1.610.19-.33.4-.67.41-1.060.1-1.790.06-3.570.07-5.360.01-4.030-.01-8.050.02-12.070z" fill="currentColor"/></svg>
+			</a>
+			<a id="frameYouTubeBtn" href="https://www.youtube.com/@SmashKarts" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube">
+				<!-- YouTube logomark (Simple Icons) - currentColor so it matches the other bar icons -->
+				<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" fill="currentColor"/></svg>
+			</a>
+			<button id="frameFullscreenBtn" type="button" title="Fullscreen" aria-label="Fullscreen">
+				<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
+		</div>
+	</div>
+	<div id="framePlayMobilePanel" class="frameSlidePanel" hidden>
+		<div class="frameSlidePanelHeader">
+			<h3>Play On Mobile</h3>
+			<button id="framePlayMobileCloseBtn" type="button" aria-label="Close">&times;</button>
+		</div>
+		<div id="frameQrCode"><img src="images/skmobileqr.png" alt="QR code to play Smash Karts on mobile"></div>
+		<p>Scan with your phone's camera to play on mobile</p>
+	</div>
+	<div id="frameControlsPanel" class="frameSlidePanel" hidden>
+		<div class="frameSlidePanelHeader">
+			<h3>Controls</h3>
+			<button id="frameControlsCloseBtn" type="button" aria-label="Close">&times;</button>
+		</div>
+		<ul>
+			<li>WASD / Arrow keys &mdash; drive</li>
+			<li>Space &mdash; shoot</li>
+		</ul>
+	</div>
+	<div id="pw-video-container"> <!-- playwire -->
+		<div id="pw_video_placeholder"></div>
+	</div>
+	<button id="pw-video-skip-btn" type="button" disabled>Skip in 10s</button>
+	<div id="preroll"></div> <!-- adinplay -->
+	<iframe id="xsolla-iframe"></iframe>
+</div>
+<div id="loader">
+	<img class="logo" src="images/smashkarts.png">
+	<div class="spinner"></div>
+	<div class="progress">
+		<div class="full"></div>
+	</div>
+</div>
+<div id="rotate-landscape">
+	<img src="images/r.png" class="center">
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-analytics-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.9.3/firebase-functions-compat.js"></script>
+
+<script src="scripts/main.js"></script>
+<script src="scripts/auth.js"></script>
+<script src="scripts/startup-data.js"></script>
+<script src="scripts/shop.js"></script>
+<!-- (còpia local: es treu el detector de devtools, que no és del joc) -->
+<script src="scripts/frame-layout.js"></script>
+<script src="scripts/frame-bar.js"></script>
+<script src="scripts/house-promo-config.js"></script>
+<script src="scripts/house-promo.js"></script>
+ 
+<script src="scripts/ads-common-logic.js"></script>
+<!--<script src="scripts/ads-offcanvas-logic.js"></script>-->
+<script src="scripts/ads-positioning-logic.js"></script>
+<script src="scripts/ads-injector.js"></script>
+
+<script>
+	//Load timing for analytics, all times are ms since navigation start (performance.now()). Read by Unity via getLoadStats()
+	var loadTiming = { loaderStartMs: -1, unityReadyMs: -1, cdnEntries: [], observer: null, returningBrowser: -1, buildFiles: null, hiddenSince: -1, hiddenIntervals: [] };
+
+	//every [start, end] the tab was hidden. Unity's main loop is throttled to ~1fps while hidden, so loads that were hidden are slower for reasons unrelated to loading
+	try
+	{
+		if (document.visibilityState === "hidden") loadTiming.hiddenSince = 0;
+		document.addEventListener("visibilitychange", () =>
+		{
+			if (document.visibilityState === "hidden")
+			{
+				if (loadTiming.hiddenSince < 0) loadTiming.hiddenSince = performance.now();
+			}
+			else if (loadTiming.hiddenSince >= 0)
+			{
+				loadTiming.hiddenIntervals.push([loadTiming.hiddenSince, performance.now()]);
+				loadTiming.hiddenSince = -1;
+			}
+		});
+	}
+	catch (e) {}
+
+	//returning browser = Unity's IndexedDB cache (bundles + data file, keyed by url) already existed before this load, -1 when the browser can't tell
+	try
+	{
+		if (indexedDB.databases) indexedDB.databases().then((dbs) => { loadTiming.returningBrowser = dbs.some((db) => db.name && db.name.indexOf("UnityCache") >= 0) ? 1 : 0; }).catch(() => {});
+	}
+	catch (e) {}
+	try
+	{
+		//keep build file and addressables requests (either CDN) so they can't be lost when the browser's resource timing buffer fills up with ad requests
+		loadTiming.observer = new PerformanceObserver((list) => addCdnTimingEntries(list.getEntries()));
+		loadTiming.observer.observe({ type: "resource", buffered: true });
+	}
+	catch (e) {}
+
+	function addCdnTimingEntries(entries)
+	{
+		for (var i = 0; i < entries.length; i++)
+		{
+			var name = entries[i].name;
+			//getStartupDataMulti isn't a CDN request, it's kept for startup-data.js's token / net split (sd_token_ms / sd_net_ms)
+			if (name.indexOf("/Build2020New/") >= 0 || name.indexOf("/assetbundles/") >= 0 || name.indexOf("/getStartupDataMulti") >= 0) loadTiming.cdnEntries.push(entries[i]);
+		}
+	}
+
+	//Used for installing progressive web apps
+	// (còpia local: no es registra cap service worker, el del catàleg ja
+	//  s'encarrega d'això i dos service workers al mateix origen es
+	//  barallen)
+
+	const firebaseConfig = {
+    apiKey: "AIzaSyAdY2qq9083amKDS0R8tn2tjIKQB8mocco",
+    authDomain: "webgltest-17af1.firebaseapp.com",
+    databaseURL: "https://webgltest-17af1.firebaseio.com",
+    projectId: "webgltest-17af1",
+    messagingSenderId: "480659433590",
+    appId: "1:480659433590:web:a01ad1599e963843a0d757",
+    measurementId: "G-1W23DRFHK9"
+};
+
+	
+	// Initialize Firebase
+	firebase.initializeApp(firebaseConfig);
+
+	
+
+	// (còpia local: no s'envien esdeveniments d'anàlisi a la consola original)
+	// analytics = firebase.analytics();
+	// gtag('config', 'G-1W23DRFHK9', {'cookie_flags': 'samesite=none;secure'}); 
+	
+	firebaseSetScreen("loading_start");
+	firebaseLogEvent("loading_page_start");
+
+	updateAdBlockDetected();
+	updateLoadingAdBanner();
+	
+	var timerStart = Date.now();
+	var sentGameInstanceStartEvent = false;
+
+	// choose the data file based on whether there's support for the ASTC texture compression format
+	var dataFile = "/9ff5cfd4f9126294d93b18753b2471f0.data";
+	var mobileDataFile = "/812464d741b829877916e06df29447eb.data";
+    
+    var addressableCatalogFilename = "catalog_2026.12.07.17.37.15.json";
+    var mobileAddressableCatalogFilename = "catalog_2026.12.07.17.38.22.json";
+	var usingMobileData = false;
+
+	//vars rather than inline so build-ab.js can swap in the A/B test variant's files
+	var loaderFile = "c4ce55f6fd990c1236bc84106eb955bf.loader.js";
+	var frameworkFile = "00954cc4592bfaf10e4d0fde7ae3e207.framework.js";
+	var codeFile = "d73d8c6dc74f3dfb62df86b000b3e352.wasm";
+
+	//safety check to ensure we dont try to use the mobileDataFile if the filename hasnt been parsed during the build phase
+	if(!mobileDataFile.includes("MOBILE_DATA_FILENAME"))
+	{
+		var c = document.createElement("canvas");
+		var gl = c.getContext("webgl");
+		var gl2 = c.getContext("webgl2");
+		if ((gl && gl.getExtension('WEBGL_compressed_texture_astc')) || (gl2 && gl2.getExtension('WEBGL_compressed_texture_astc'))) 
+		{
+			dataFile = mobileDataFile;
+			usingMobileData = true;
+
+            if(!mobileAddressableCatalogFilename.includes("MOBILE_ADDRESSABLE_CATALOG_FILENAME"))
+            {
+                addressableCatalogFilename = mobileAddressableCatalogFilename;
+            }
+		}
+	}
+
+	//A/B group first, build-url-split.js can pick the CDN per group
+	//Web build A/B test: each player is put on this page's build (control) or a second build (variant) and kept there (localStorage) so their browser cache stays warm.
+//buildscripts/ab_pair_variant.sh fills in the line below with the variant's build-manifest.json, test id and percentage. Unpaired, every player gets control and buildAbGroup is ""
+//?build=control or ?build=variant forces one for this load without changing the stored choice
+var buildAbVariant = null; var buildAbTest = ""; var buildAbVariantPercent = 0; //__BUILD_AB_VARIANT_MANIFEST__
+//only these hosts are in the test, everywhere else (proxies, portals) stays on control
+const buildAbHosts = ["smashkarts.io", "www.smashkarts.io", "smashkarts-dev.firebaseapp.com", "smashkarts-dev.web.app", "localhost"];
+var buildAbIsNew = false;
+const buildAbGroup = (function ()
+{
+	if (buildAbVariant == null || buildAbTest === "") return "";
+	if (buildAbHosts.indexOf(window.location.hostname) < 0) return "";
+
+	try
+	{
+		var forced = new URLSearchParams(window.location.search).get("build");
+		if (forced === "control" || forced === "variant") return forced;
+	}
+	catch (e) {}
+
+	//kill switch: re-pairing with 0% sends everyone, including stored variant players, back to control
+	if (buildAbVariantPercent <= 0) return "control";
+
+	//stored as "<test id>:<group>" so a new test id re-rolls everyone
+	var storageKey = "skBuildAb";
+	var stored = null;
+	try { stored = localStorage.getItem(storageKey); } catch (e) {}
+	if (stored === buildAbTest + ":control") return "control";
+	if (stored === buildAbTest + ":variant") return "variant";
+
+	buildAbIsNew = true;
+	var picked = (Math.random() * 100 < buildAbVariantPercent) ? "variant" : "control";
+	try { localStorage.setItem(storageKey, buildAbTest + ":" + picked); } catch (e) {}
+	return picked;
+})();
+
+if (buildAbGroup === "variant")
+{
+	loaderFile = buildAbVariant.loader;
+	frameworkFile = buildAbVariant.framework;
+	codeFile = buildAbVariant.code;
+
+	//same texture format choice the page made for control, falling back to desktop files if the variant skipped the mobile build
+	var buildAbUseMobile = usingMobileData && buildAbVariant.mobileData !== "" && buildAbVariant.mobileCatalog !== "";
+	dataFile = "/" + (buildAbUseMobile ? buildAbVariant.mobileData : buildAbVariant.data);
+	addressableCatalogFilename = buildAbUseMobile ? buildAbVariant.mobileCatalog : buildAbVariant.catalog;
+
+	//auth.js reports this as build_ver on events sent before unity loads
+	if (typeof buildVersion !== "undefined") buildVersion = buildAbVariant.buildVer;
+}
+
+if (buildAbGroup !== "")
+{
+	console.log("[Build AB] test: " + buildAbTest + ", group: " + buildAbGroup + (buildAbIsNew ? " (new)" : "") + ", variant: " + buildAbVariantPercent + "%");
+
+	//the user property lets every firebase analytics event be split by A/B group. build_ab_page is sent before unity loads,
+	//so comparing it per group with later events shows variant load failures that unity never gets to report
+	try
+	{
+		if (enableFirebaseAnalytics && firebase.analytics != null)
+		{
+			firebase.analytics().setUserProperties({ build_ab: buildAbTest + ":" + buildAbGroup });
+			firebase.analytics().logEvent("build_ab_page", { test: buildAbTest, group: buildAbGroup, is_new: buildAbIsNew ? 1 : 0 });
+		}
+	}
+	catch (e) {}
+}
+
+	//CDN A/B split: each player is put on Bunny or Cloudflare R2 and kept there (localStorage) so their browser cache stays warm.
+//?cdn=bunny or ?cdn=cf forces one for this load without changing the stored choice
+//The percentage below is the default, buildscripts/set_cdn_split.sh sets it per deploy without a rebuild
+const cdnSplitCfPercent = 100;  //__CDN_SPLIT_CF_PERCENT__
+//optional per web build A/B test group percentages that replace cdnSplitCfPercent for that group, eg { control: 100, variant: 0 }.
+//Needs build-ab.js to run first (it does, index-template.html injects it just above this script).
+//Don't write the template tag names in these scripts: PostProcessBuildWebGL replaces them in comments too, which injected build-ab.js twice in skb05
+const cdnSplitCfPercentByGroup = {}; //__CDN_SPLIT_CF_PERCENT_BY_GROUP__
+//R2 only allows CORS from these hosts, everywhere else (proxies, portals) stays on Bunny
+const cdnSplitCfHosts = ["smashkarts.io", "www.smashkarts.io", "smashkarts-dev.firebaseapp.com", "smashkarts-dev.web.app", "localhost"];
+const cdnUrls = {
+	bunny: { build: "Build2020New", addressables: "assetbundles/remote/webgl" },
+	cf: { build: "Build2020New", addressables: "assetbundles/remote/webgl" },
+};
+var cdnIsNew = false;
+const cdnName = (function ()
+{
+	if (cdnSplitCfHosts.indexOf(window.location.hostname) < 0) return "bunny";
+
+	try
+	{
+		var forced = new URLSearchParams(window.location.search).get("cdn");
+		if (cdnUrls[forced]) return forced;
+	}
+	catch (e) {}
+
+	//each player keeps a fixed bucket in [0, 100) and is on cf while it's below the percentage, so changing the percentage
+	//only moves the players between the old and new value (eg 50 → 90 moves bunny players in [50, 90) to cf) and nobody else
+	var bucket = NaN;
+	var stored = null;
+	try
+	{
+		bucket = parseFloat(localStorage.getItem("skCdnBucket"));
+		stored = localStorage.getItem("skCdn");
+	}
+	catch (e) {}
+
+	if (!(bucket >= 0 && bucket < 100))
+	{
+		//players assigned before buckets get one that keeps their CDN at the 50% split they were assigned under
+		if (stored === "cf") bucket = Math.random() * 50;
+		else if (stored === "bunny") bucket = 50 + Math.random() * 50;
+		else bucket = Math.random() * 100;
+		try { localStorage.setItem("skCdnBucket", bucket.toString()); } catch (e) {}
+	}
+
+	var cfPercent = cdnSplitCfPercent;
+	if (typeof buildAbGroup !== "undefined" && typeof cdnSplitCfPercentByGroup[buildAbGroup] === "number") cfPercent = cdnSplitCfPercentByGroup[buildAbGroup];
+
+	var picked = (bucket < cfPercent) ? "cf" : "bunny";
+
+	//new = first load on this CDN, ie a cold browser cache, including players moved by a percentage change
+	if (picked !== stored)
+	{
+		cdnIsNew = true;
+		try { localStorage.setItem("skCdn", picked); } catch (e) {}
+	}
+	return picked;
+})();
+const buildUrl = cdnUrls[cdnName].build;
+const addressablesUrl = cdnUrls[cdnName].addressables;
+
+
+	//auth starts now rather than on window load, so a returning player's session is restored and the startup call (startup-data.js) begins
+	//before Unity starts. After the A/B block, which can set the buildVersion the call sends.
+	//Low-core Chromebooks start it once the build files are downloaded instead: early, it competes with the WASM compile for CPU (~1.6 s slower
+	//build + boot + catalog in the 6–8 Nov A/B), and they have ~2 s of slack before Unity asks for the data
+	const AUTH_DEFER_MAX_CORES = 4;
+	const AUTH_DEFER_MAX_WAIT_MS = 10000;
+	window.authDeferred = navigator.userAgent.indexOf("CrOS") >= 0 && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= AUTH_DEFER_MAX_CORES;
+	if (window.authDeferred) setTimeout(registerDeferredAuthListener, AUTH_DEFER_MAX_WAIT_MS);
+	else registerAuthListener(true);
+
+	//lets every firebase analytics event (old and new) be split by CDN
+	if (typeof cdnName !== "undefined" && enableFirebaseAnalytics && firebase.analytics != null) firebase.analytics().setUserProperties({ cdn: cdnName });
+	const loaderUrl = buildUrl + "/" + loaderFile;
+	const config = {
+		dataUrl: buildUrl + dataFile,
+		frameworkUrl: buildUrl + "/" + frameworkFile,
+		codeUrl: buildUrl + "/" + codeFile,
+		// #if MEMORY_FILENAME
+		//         memoryUrl: buildUrl + "/",
+		// #endif
+		// #if SYMBOLS_FILENAME
+		//         symbolsUrl: buildUrl + "/",
+		// #endif
+		streamingAssetsUrl: "StreamingAssets",
+		companyName: "TallTeam",
+		productName: "Smash Karts",
+		productVersion: "2.17.004",
+		//the data file and bundle names are content hashes, so a copy in Unity's IndexedDB cache is valid forever. Unity's default
+		//is must-revalidate, a 304 round trip per file on every load (~330 ms each on Cloudflare), immutable uses the cached copy without asking the CDN
+		cacheControl: function (url) { return (url == config.dataUrl || url.match(/\.bundle/)) ? "immutable" : "no-store"; },
+	};
+	//the four build files, absolute so they compare with resource timing entry names, for the per file stats in getLoadStats()
+	loadTiming.buildFiles = {
+		loader: new URL(loaderUrl, document.baseURI).href,
+		framework: new URL(config.frameworkUrl, document.baseURI).href,
+		wasm: new URL(config.codeUrl, document.baseURI).href,
+		data: new URL(config.dataUrl, document.baseURI).href,
+	};
+
+	var mainContainer = document.querySelector("#mainContainer");
+	var gameContainer = document.querySelector("#gameContainer");
+	var canvas = document.querySelector("#gameCanvas");
+	var loadingBar = document.querySelector("#loader");
+	var progressBarFull = document.querySelector("#loader .progress .full");
+	var rotateLandscape = document.querySelector("#rotate-landscape");
+	
+	if (isMobile())
+	{
+		mainContainer.className = "unity-mobile";
+
+		// if(isIos())
+		// {
+		// 	//Allow scrolling on mobile iOS so user can scroll off the top tab bar
+		// 	document.body.style.overflow = "visible";
+		// }
+
+		if (isAndroid())
+		{
+			// iOS Safari doesn't support requestFullscreen() on arbitrary elements, so this
+			// is Android-only. Reuses the same fullscreen plumbing as the desktop toggle button.
+			setElementFullScreen(document.documentElement, "auto");
+
+			// Keeps `fs` accurate (e.g. if the player leaves fullscreen via the back button/
+			// gesture rather than our own toggle) and shows a "tap to continue" prompt with
+			// its own gesture handler to get back into fullscreen, since the one-time
+			// first-gesture listener above has already fired and removed itself by then.
+			initFullscreenRecovery(document.getElementById("fullscreenPrompt"));
+		}
+	}
+	else
+	{
+		rotateLandscape.id = "rotateLandscapeOff";
+		rotateLandscape.style.display = "none";
+	}
+	const progress = document.querySelector("#loader .progress");
+	progress.style.display = "block";
+	progressBarFull.style.width = "0%";
+
+	var script = document.createElement("script");
+	script.src = loaderUrl;
+
+	var progressCreateUnityInstance = 0;
+	var progressPostCreateUnityInstance = 0;
+	var updateProgressInterval = setInterval(updateProgress, 100);
+
+	var gameInstance;
+	script.onload = () =>
+	{
+		createUnityInstance(canvas, config, (progress) =>
+		{
+			progressCreateUnityInstance = 100 * progress;
+			setProgressWidth();
+			//the loader reports 0.9 once the build files are downloaded
+			if (window.authDeferred && progress >= 0.9) registerDeferredAuthListener();
+		}).then((unityInstance) =>
+		{
+			if (isMobile()) document.body.style.background = "#000000";
+			loadingBar.style.display = "none";
+			window.unityGame = unityInstance;
+			gameInstance = unityInstance;
+
+			if (updateProgressInterval) clearInterval(updateProgressInterval);
+
+			loadTiming.unityReadyMs = performance.now();
+			var lt = Date.now() - timerStart;
+			firebaseLogEventWithParam("loading_page_complete", "time", lt);
+			setV(lt);
+
+			onUnityLoadComplete();
+		}).catch((message) =>
+		{
+			alert("TT UnityLoader Error" + message);
+		});
+	};
+	loadTiming.loaderStartMs = performance.now();
+	document.body.appendChild(script);
+
+	function onUnityLoadComplete()
+	{
+		//tell unity what ad providers are enabled
+		window.unityGame.SendMessage(unityFirebaseGameOjbectName, "SetDisplayAdProvider", displayAdProvider);
+		window.unityGame.SendMessage(unityFirebaseGameOjbectName, "SetVideoAdProvider", videoAdProvider);
+
+		//log AB test assignment to analytics
+		if (abTestSelectedProvider) {
+			window.unityGame.SendMessage(unityFirebaseGameOjbectName, "OnJSABTestLoaded", abTestSelectedProvider);
+		}
+		
+		trySendAdBlockDetectedMessage();
+	}
+
+	function updateProgress()
+	{
+		if (progressCreateUnityInstance > 85)
+		{
+			progressPostCreateUnityInstance += 1;
+			setProgressWidth();
+		}
+	}
+
+	function setProgressWidth()
+	{
+		if (progressCreateUnityInstance == 100.0)
+		{
+			progressBarFull.style.width = "100%";
+		}
+		else
+		{
+			var percent;
+			if (isMobile())
+			{
+				percent = progressCreateUnityInstance * 0.6 + (progressPostCreateUnityInstance * 0.5 * 0.2 + progressCreateUnityInstance * 0.5 * 0.2 * 0.05);
+				percent = Math.min(percent, 90);
+			}
+			else
+			{
+				percent = progressCreateUnityInstance * 0.9 + progressPostCreateUnityInstance * 0.1;
+				percent = Math.min(percent, 95);
+			}
+			progressBarFull.style.width = percent + "%";
+		}
+	}
+
+	function setAdinPlaySubIdForABTest(val)
+	{
+		//set adinplay subid which enables segmented daily reports
+		aiptag.subid = val;
+	}
+
+    function getAddressableCatalogFilename()
+    {
+        return addressableCatalogFilename;
+    }
+
+    //base url Unity loads the addressables catalog and bundles from, set by the injected build-url-*.js script
+    function getAddressablesBaseUrl()
+    {
+        return (typeof addressablesUrl !== "undefined") ? addressablesUrl : "";
+    }
+
+    function getCdnName()
+    {
+        return (typeof cdnName !== "undefined") ? cdnName : "";
+    }
+
+    //true when this load put the player on a CDN for the first time, ie their browser cache for it is cold
+    function getCdnIsNew()
+    {
+        return (typeof cdnIsNew !== "undefined") && cdnIsNew;
+    }
+
+    function getReturningBrowser()
+    {
+        return loadTiming.returningBrowser;
+    }
+
+    //which of the four build files a resource timing entry is (loader, framework, wasm, data), "" for anything else
+    function getBuildFileKey(url)
+    {
+        var files = loadTiming.buildFiles;
+        if (!files) return "";
+        for (var key in files)
+        {
+            if (files[key] === url) return key;
+        }
+        return "";
+    }
+
+    //where the browser got the file from, read from the sizes resource timing exposes (they need Timing-Allow-Origin on the CDN):
+    //n = downloaded over the network (body transferred), c = browser http cache (no request sent),
+    //h = 304 revalidation, body from the browser http cache, i = 304 revalidation, body from Unity's IndexedDB cache,
+    //u = unknown (sizes hidden). x (not requested) is added by getLoadStats for build files with no entry
+    function getEntrySourceCode(e)
+    {
+        if (e.transferSize === 0 && e.encodedBodySize === 0) return "u";
+        if (e.transferSize === 0) return "c";
+        if (e.encodedBodySize === 0) return "i";
+        //a 304 only transfers headers but reports the cached body's size, a real download transfers at least the body
+        if (e.transferSize < e.encodedBodySize) return "h";
+        return "n";
+    }
+
+    var entrySourceNames = {
+        n: "network download",
+        c: "browser http cache (no request)",
+        h: "revalidated 304, body from browser http cache",
+        i: "revalidated 304, body from Unity's IndexedDB cache",
+        u: "unknown (sizes hidden, no Timing-Allow-Origin)",
+    };
+
+    function getEntrySource(e)
+    {
+        return entrySourceNames[getEntrySourceCode(e)];
+    }
+
+    //total ms at least one of the [start, end] intervals was in flight, overlaps counted once
+    function getBusyMs(intervals)
+    {
+        intervals.sort((a, b) => a[0] - b[0]);
+        var busy = 0;
+        var runStart = -1;
+        var runEnd = -1;
+        for (var i = 0; i < intervals.length; i++)
+        {
+            if (intervals[i][0] > runEnd)
+            {
+                if (runEnd >= 0) busy += runEnd - runStart;
+                runStart = intervals[i][0];
+                runEnd = intervals[i][1];
+            }
+            else if (intervals[i][1] > runEnd)
+            {
+                runEnd = intervals[i][1];
+            }
+        }
+        if (runEnd >= 0) busy += runEnd - runStart;
+        return busy;
+    }
+
+    //request sent → first byte: round trip plus the CDN's response time, including any origin fetch on an edge miss. -1 without Timing-Allow-Origin
+    function getTtfbMs(e)
+    {
+        return e.requestStart > 0 && e.responseStart > 0 ? Math.round(e.responseStart - e.requestStart) : -1;
+    }
+
+    //1 if the tab was hidden at any point since sinceMs (including now), 0 if not
+    function wasHiddenSince(sinceMs)
+    {
+        if (loadTiming.hiddenSince >= 0) return 1;
+        for (var i = 0; i < loadTiming.hiddenIntervals.length; i++)
+        {
+            if (loadTiming.hiddenIntervals[i][1] >= sinceMs) return 1;
+        }
+        return 0;
+    }
+
+    function logBuildFileEntry(key, e)
+    {
+        var ms = Math.round(e.responseEnd - e.startTime);
+        var line = "[LoadTiming] " + key + ": " + ms + " ms (start " + Math.round(e.startTime) + ", end " + Math.round(e.responseEnd) + ")";
+        //responseStart is 0 for cross-origin requests without Timing-Allow-Origin
+        if (e.responseStart > 0) line += ", first byte " + Math.round(e.responseStart - e.startTime) + " ms (" + getTtfbMs(e) + " ms after the request was sent), body " + Math.round(e.responseEnd - e.responseStart) + " ms";
+        if (e.transferSize > 0) line += ", " + Math.round(e.transferSize / 1024) + " KB transferred";
+        if (e.decodedBodySize > 0) line += ", " + Math.round(e.decodedBodySize / 1024) + " KB decoded";
+        if (e.nextHopProtocol) line += ", " + e.nextHopProtocol;
+        line += ", " + getEntrySource(e) + ", " + e.name;
+        console.log(line);
+    }
+
+    //Page load milestones plus totals for CDN requests whose url contains pathPart and started at or after sinceMs.
+    //cached = served from the browser's http cache, reval = revalidated from Unity's IndexedDB cache (304, no body).
+    //kb, cached and reval need a Timing-Allow-Origin header on the CDN, without it the browser hides sizes and they're sent as -1
+    //net = ms at least one matching request was in flight (excludes gaps where nothing was downloading, eg the loader parsing the framework before requesting the wasm).
+    //loaderMs/frameworkMs/wasmMs/dataMs (+ Kb) = each build file's request start → last byte, -1 when that file wasn't requested.
+    //src = one getEntrySourceCode letter per build file in the order loader, framework, wasm, data, x when not requested. "nnnn" = all four freshly downloaded.
+    //loaderTtfb/frameworkTtfb/wasmTtfb/dataTtfb = getTtfbMs per build file. catalogMs/catalogTtfb = the addressables catalog request, whatever pathPart is.
+    //hidden = 1 if the tab was hidden at any point since sinceMs.
+    //Each build file is also logged to the console, plus a summary line for every call.
+    function getLoadStats(pathPart, sinceMs)
+    {
+        if (loadTiming.observer) addCdnTimingEntries(loadTiming.observer.takeRecords());
+
+        var stats = {
+            now: performance.now(), loaderStart: loadTiming.loaderStartMs, unityReady: loadTiming.unityReadyMs, n: 0, start: -1, end: -1, kb: -1, cached: -1, reval: -1, net: -1,
+            loaderMs: -1, frameworkMs: -1, wasmMs: -1, dataMs: -1, loaderKb: -1, frameworkKb: -1, wasmKb: -1, dataKb: -1, src: "",
+            loaderTtfb: -1, frameworkTtfb: -1, wasmTtfb: -1, dataTtfb: -1, catalogMs: -1, catalogTtfb: -1, hidden: wasHiddenSince(sinceMs)
+        };
+        var catalogEntry = null;
+        var bytes = 0;
+        var cached = 0;
+        var reval = 0;
+        var sizesVisible = false;
+        var intervals = [];
+        var files = {};
+
+        for (var i = 0; i < loadTiming.cdnEntries.length; i++)
+        {
+            var e = loadTiming.cdnEntries[i];
+            if (!catalogEntry && /\/assetbundles\/.*catalog_[^\/]*\.json/.test(e.name)) catalogEntry = e;
+            if (e.name.indexOf(pathPart) < 0 || e.startTime < sinceMs) continue;
+
+            stats.n++;
+            if (stats.start < 0 || e.startTime < stats.start) stats.start = e.startTime;
+            if (e.responseEnd > stats.end) stats.end = e.responseEnd;
+            intervals.push([e.startTime, e.responseEnd]);
+
+            //with Timing-Allow-Origin a network response always has transferSize > 0 (headers) and a cache hit has a body size
+            var code = getEntrySourceCode(e);
+            if (code !== "u")
+            {
+                sizesVisible = true;
+                bytes += e.transferSize;
+                if (code === "c") cached++;
+                else if (code === "h" || code === "i") reval++;
+            }
+
+            //a file requested more than once (eg a retry) covers its first start → last end and the bytes of every request
+            var key = getBuildFileKey(e.name);
+            if (key)
+            {
+                var f = files[key];
+                if (!f) f = files[key] = { start: e.startTime, end: e.responseEnd, bytes: 0, sizesVisible: false, src: code, ttfb: getTtfbMs(e) };
+                f.start = Math.min(f.start, e.startTime);
+                f.end = Math.max(f.end, e.responseEnd);
+                f.bytes += e.transferSize;
+                if (code !== "u") f.sizesVisible = true;
+                //a network download in any request wins, so a retry after a failed revalidation still reads as a download
+                if (code === "n" || f.src === "u")
+                {
+                    f.src = code;
+                    f.ttfb = getTtfbMs(e);
+                }
+                logBuildFileEntry(key, e);
+            }
+        }
+
+        //no requests is a known 0, -1 only means the CDN hid the sizes
+        if (sizesVisible || stats.n === 0)
+        {
+            stats.kb = Math.round(bytes / 1024);
+            stats.cached = cached;
+            stats.reval = reval;
+        }
+
+        stats.net = Math.round(getBusyMs(intervals));
+
+        for (var fileKey in files)
+        {
+            stats[fileKey + "Ms"] = Math.round(files[fileKey].end - files[fileKey].start);
+            if (files[fileKey].sizesVisible) stats[fileKey + "Kb"] = Math.round(files[fileKey].bytes / 1024);
+            stats[fileKey + "Ttfb"] = files[fileKey].ttfb;
+        }
+
+        if (catalogEntry)
+        {
+            stats.catalogMs = Math.round(catalogEntry.responseEnd - catalogEntry.startTime);
+            stats.catalogTtfb = getTtfbMs(catalogEntry);
+        }
+
+        //only for calls that cover the build files, "" for addressables calls
+        if (loadTiming.buildFiles && loadTiming.buildFiles.loader.indexOf(pathPart) >= 0)
+        {
+            for (var buildKey in loadTiming.buildFiles) stats.src += files[buildKey] ? files[buildKey].src : "x";
+        }
+
+        console.log("[LoadTiming] " + pathPart + " since " + Math.round(sinceMs) + ": " + stats.n + " requests"
+            + (stats.n > 0 ? ", first start " + Math.round(stats.start) + " → last end " + Math.round(stats.end) + " = " + Math.round(stats.end - stats.start) + " ms elapsed, " + stats.net + " ms with a download in flight" : "")
+            + (stats.n === 0 ? "" : ", " + (stats.kb >= 0 ? stats.kb + " KB transferred, " + stats.cached + " from http cache, " + stats.reval + " revalidated" : "sizes hidden (no Timing-Allow-Origin)"))
+            + (stats.src ? ", src " + stats.src + " (loader, framework, wasm, data)" : "")
+            + (stats.hidden ? ", tab was hidden" : ""));
+        if (stats.src && catalogEntry)
+        {
+            console.log("[LoadTiming] catalog: " + stats.catalogMs + " ms (start " + Math.round(catalogEntry.startTime) + ", end " + Math.round(catalogEntry.responseEnd) + "), "
+                + stats.catalogTtfb + " ms request sent → first byte, " + getEntrySource(catalogEntry) + ", " + catalogEntry.name);
+        }
+
+        return JSON.stringify(stats);
+    }
+
+</script>
+</body>
+</html>

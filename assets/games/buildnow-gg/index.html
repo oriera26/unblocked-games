@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>BuildNow GG</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #13141e;
+      }
+      #loading-text {
+        color: #fff;
+        font-size: 32px;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+        margin-top: 20px;
+      }
+      #unity-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+    </style>
+  </head>
+  <body class="noselect">
+    <div id="loading-text">LOADING...</div>
+    <canvas id="unity-canvas"></canvas>
+
+    <script>
+      /*
+       * BuildNow.GG, còpia local.
+       *
+       * El motor és un build de Unity (WebGL) publicat originalment a
+       * CrazyGames. Aquí no hi ha cap referència externa: el carregador,
+       * el wasm, les dades i el framework són dins d'aquesta carpeta, i
+       * elStreamingAssets (catàleg d'Addressables i configuració dels
+       * serveis d'Unity) és a la carpeta germana.
+       *
+       * Els quatre fitxers del build tenen el nom del seu hash de
+       * contingut: és el que fa Unity i no hi ha res a triar.
+       */
+      const BUILD = {
+        loader: 'Build/7a2dbded24d57e056180125b1583e7c4.loader.js',
+        data: 'Build/cdbbb83c0ef9757d51e8dedb4979dcc3.data',
+        framework: 'Build/a5be907e9d9d6bb329821c8ff1f56bfa.framework.js',
+        code: 'Build/901d99861a55e3f0d428f836413f867e.wasm',
+      };
+
+      const canvas = document.querySelector('#unity-canvas');
+      const loadingText = document.getElementById('loading-text');
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+      }
+      window.addEventListener('load', resizeCanvas);
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const script = document.createElement('script');
+      script.src = BUILD.loader;
+      script.onload = () => {
+        createUnityInstance(
+          canvas,
+          {
+            dataUrl: BUILD.data,
+            frameworkUrl: BUILD.framework,
+            codeUrl: BUILD.code,
+            streamingAssetsUrl: 'StreamingAssets',
+            companyName: 'BuildNow GG',
+            productName: 'BuildNow GG',
+            productVersion: '1.0.0',
+          },
+          (progress) => {
+            loadingText.innerText = `LOADING... ${Math.round(progress * 100)}%`;
+          }
+        )
+          .then((unityInstance) => {
+            loadingText.style.display = 'none';
+            window.gameInstance = unityInstance;
+          })
+          .catch((message) => {
+            loadingText.innerText = `Error: ${message}`;
+          });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
