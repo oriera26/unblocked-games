@@ -3,6 +3,43 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
+## El recàrreg del canvi d'aïllament és silenciós
+
+El canvi d'aïllament (quan un joc obliga el catàleg a ser una pàgina
+aïllada, o al revés) es fa recarregant la pàgina: les capçaleres que ho
+decideixen només es poden posar en una càrrega nova. El recàrreg, però,
+**no es pot veure**: l'usuari ha de veure la pantalla de càrrega, no el
+catàleg carregant-se de zero.
+
+### Com funciona
+
+- En pitjar el joc, la pantalla de càrrega (la negra amb el mando) tapa
+  el catàleg **de cop**, i la navegació passa al fotograma següent: el
+  recàrreg sembla un carregament, no una pàgina nova.
+- La pàgina nova arrenca amb la pantalla de càrrega (ja és al HTML, és
+  el primer que es veu) i **no la treu fins que el joc s'ha obert**:
+  l'usuari no veu mai el catàleg.
+- El catàleg torna **on era**: la mateixa categoria, la mateixa cerca
+  (amb el text tal com l'havia escrit) i el mateix desplaçament.
+- La marca que diu «aquest recàrreg és silenciós» només serveix si
+  l'URL demana un joc (`?open=...`): si l'usuari recarrega la pàgina a
+  mà, el catàleg surt normal.
+
+### Què s'ha canviat
+
+- `assets/js/quiet-mode.js` (nou) — la marca del recàrreg silenciós i
+  l'estat del catàleg que es conserva.
+- `assets/js/boot-screen.js` (nou) — `showBootScreen()` / 
+  `hideBootScreen()`. La pantalla de càrrega **no s'esborra del DOM**
+  quan s'amaga: ha de poder tornar a ensenyar-se per al recàrreg.
+- `assets/js/player.js` — `reloadForGame()` desa l'estat del catàleg,
+  ensenya la pantalla de càrrega i navega al fotograma següent.
+- `assets/js/main.js` — `restoreCatalogueState()` i `restoreScroll()`
+  tornen a posar el catàleg on era; el joc de l'URL s'obre **abans** de
+  treure la pantalla de càrrega.
+- `assets/css/boot.css` — `.boot-screen.is-instant`: la pantalla
+  apareix sense esvaïment (el recàrreg ja fa de transició).
+
 ## Aïllament dinàmic: les partides dels jocs de tercers es conserven
 
 El catàleg era una pàgina aïllada (`Cross-Origin-Embedder-Policy`) sempre,
@@ -68,6 +105,10 @@ del recàrreg (`?open=...`).
 - Alternar GTA IV → GTA III → GTA IV a la mateixa pestanya: cada canvi
   d'aïllament es fa amb un sol recàrreg, sense bucles.
 - Sense service worker: GTA IV s'obre en una pestanya nova aïllada.
+- Recàrreg silenciós: en pitjar el joc, la pantalla de càrrega tapa el
+  catàleg a l'instant; a la pàgina nova el catàleg no es veu fins que
+  el joc s'ha obert; la cerca, la categoria i el desplaçament es
+  recuperen.
 - `node tools/check-all.mjs --no-open`: 8/8.
 
 ## Els jocs externs s'obren dins del modal

@@ -41,6 +41,8 @@ import { startDetection } from './detection.js';
 import { initI18n, onLangChange, t } from './i18n.js';
 import { initPlayerMenu } from './volume.js';
 import { initUpdate } from './update.js';
+import { hideBootScreen } from './boot-screen.js';
+import { endQuietReload, isQuietReload, readQuietState } from './quiet-mode.js';
 
 /**
  * El catàleg, amb els noms nets i sense duplicats.
@@ -644,19 +646,46 @@ function startSocialBackground() {
 }
 
 /**
- * Tanca la pàgina de càrrega (la negra amb el mando).
+ * Torna a posar el catàleg on era abans del recàrreg silenciós.
  *
- * Es tanca quan la graella ja té les primeres targetes dibuixades:
- * fins llavors el fons negre és el que fa de requadre i, amb les
- * portades desfocades a sota, el passage es veu suau.
+ * El canvi d'aïllament recarrega la pàgina, i el recàrreg ha de ser
+ * invisible de veritat: no n'hi ha de fer només del ratolí, sinó també
+ * de la categoria, de la cerca i de la posició a la llista.
+ *
+ * @param {object} state
  */
-function hideBootScreen() {
-    const boot = document.getElementById('bootScreen');
-    if (!boot) return;
-    boot.classList.add('is-hidden');
-    /* Un cop amagada no cal que continuï al DOM: el `transition` del
-       CSS necessita el temps de l'esvaïment i prou. */
-    window.setTimeout(() => boot.remove(), 700);
+function restoreCatalogueState(state) {
+    if (!state) return;
+
+    if (state.categoria) filters.category = state.categoria;
+
+    if (state.cerca) {
+        // El filtre es fa en minúscules, però el que es torna a veure
+        // al camp és el text tal com l'havia escrit l'usuari.
+        filters.search = state.cerca.trim().toLowerCase();
+        const search = byId('gameSearch');
+        if (search) search.value = state.cerca;
+    }
+}
+
+/**
+ * Torna a la posició de la llista on era abans del recàrreg.
+ *
+ * @param {object} state
+ */
+function restoreScroll(state) {
+    if (!state || !state.despl) return;
+
+    const scroller = byId('scrollContainer');
+    if (!scroller) return;
+
+    requestAnimationFrame(() => {
+        // Si la llista encara no és prou llarga (només s'ha dibuixat
+        // el primer bloc), s'hi arriba fins on es pugui: la resta es
+        // carrega quan l'usuari hi torni.
+        const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        scroller.scrollTop = Math.min(state.despl, max);
+    });
 }
 
 async function start() {
@@ -674,6 +703,13 @@ async function start() {
     // amb `t()`, i corregir-les després seria un parpelleig.
     await initI18n();
     initLangSelect();
+
+    /* El recàrreg silenciós (el canvi d'aïllament) ha de recuperar el
+     * lloc on era el catàleg: la categoria, la cerca i el desplaçament.
+     * Abans de dibuixar res, que aleshores ja surt ben situat. */
+    const quiet = isQuietReload();
+    const quietState = quiet ? readQuietState() : null;
+    if (quietState) restoreCatalogueState(quietState);
 
     // La ratxa s'ha de comptar un sol cop per sessió, quan arribem.
     checkStreak();
@@ -747,6 +783,16 @@ async function start() {
 
     applyFilters();
 
+    /* El joc que demanava l'URL (després d'un canvi d'aïllament) s'obre
+     * ABANS de treure la pantalla de càrrega: el recàrreg ha de ser
+     * invisible i l'única cosa que l'usuari ha de veure és el spinner
+     * del joc, no el catàleg carregant-se de zero. */
+    if (quiet) {
+        await openFromUrl();
+        endQuietReload();
+        restoreScroll(quietState);
+    }
+
     /* La pàgina negra ja no fa falta: la graella té les primeres
        targetes (amb la portada desfocada a sota). */
     hideBootScreen();
@@ -764,9 +810,8 @@ async function start() {
     requestAnimationFrame(moveActivePill);
     window.addEventListener('resize', moveActivePill);
 
-    // El joc que demanava l'URL (després d'un canvi d'aïllament) s'obre
-    // quan la interfície ja està a punt.
-    await openFromUrl();
+    // El joc que demanava l'URL, si no era un recàrreg silenciós.
+    if (!quiet) await openFromUrl();
 
     registerServiceWorker(isDesktop);
     if (!isDesktop) startDetection();

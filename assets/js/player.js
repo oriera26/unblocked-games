@@ -13,13 +13,15 @@
  */
 
 import { FALLBACK_DURATION, LOADER_DURATION, OFFLINE_URL } from './config.js';
-import { getGamePerformance, getPlayerZoom, recordPlay } from './state.js';
+import { filters, getGamePerformance, getPlayerZoom, recordPlay } from './state.js';
 import { bindPlaytimeFrame, startPlaytime, stopPlaytime } from './playtime.js';
 import { bindVolumeGame, clearVolumeGame, gameKeyOf, syncVolumeGame, watchVolumeGame } from './volume.js';
 import { perfModeEnabled } from './settings.js';
 import { gameSrc } from './game-path.js';
 import { downloadGame, isOfflineGame, isOfflineReady } from './offline-games.js';
 import { isAvailable } from './game-availability.js';
+import { showBootScreen } from './boot-screen.js';
+import { startQuietReload } from './quiet-mode.js';
 
 // Es reexporta perquè les eines (tools/test-server.mjs) l'importen d'aquí.
 export { gameSrc } from './game-path.js';
@@ -353,6 +355,11 @@ function forgetIsolationAttempt() {
  * (`?isolated=1`) i l'URL torna a demanar el joc (`?open=...`), que
  * s'obre tot seguit (`main.js`).
  *
+ * El recàrreg és silenciós: es marca com a tal (amb l'estat del catàleg
+ * perquè el torni a deixar on era) i es posa la pantalla de càrrega a
+ * l'instant. L'usuari no veu el catàleg carregant-se de zero: només la
+ * càrrega, com a l'arrencada de tota la vida.
+ *
  * @param {object} game
  * @param {boolean} isolated si el catàleg ha de quedar aïllat
  */
@@ -368,7 +375,27 @@ function reloadForGame(game, isolated) {
         // Sense sessionStorage el canvi es fa igual, però no es recorda.
     }
 
-    window.location.replace(url.href);
+    /* L'estat del catàleg (categoria, cerca i desplaçament) es desa
+     * perquè el recàrreg no perdi el lloc on era l'usuari. De la cerca
+     * es guarda el text tal com estava, no el filtrat: el que
+     * l'usuari ha escrit és el que ha de tornar a veure. */
+    const scroller = document.getElementById('scrollContainer');
+    const search = document.getElementById('gameSearch');
+    startQuietReload({
+        categoria: filters.category,
+        cerca: search ? search.value : filters.search,
+        despl: scroller ? scroller.scrollTop : window.scrollY
+    });
+
+    // La pantalla de càrrega tapa el catàleg de cop: el recàrreg ha de
+    // semblar un carregament, no una pàgina nova.
+    showBootScreen(true);
+
+    /* Es navega en el fotograma següent: així la pantalla de càrrega
+     * s'ha dibuixat abans que la pàgina comenci a marxar. */
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => window.location.replace(url.href));
+    });
 }
 
 /**

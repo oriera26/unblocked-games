@@ -28,6 +28,13 @@
     pointer-events: none;
 }
 
+/* Quan el recàrreg és el que fa de transició (canvi d'aïllament), la
+   pantalla apareix de cop: un esvaïment de 500 ms aquí seria una
+   espera inútil, perquè el recàrreg ja ocupa el lloc de la transició. */
+.boot-screen.is-instant {
+    transition: none;
+}
+
 /* --- El mando --------------------------------------------------
    L'opacitat va de baixa a alta i tornen a baixar: un sopir, no
    un parpelleig. */
