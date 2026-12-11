@@ -3,6 +3,29 @@
 Registre de canvis i d'errors trobats, pensat per fer servir com a cos del
 commit. Tot és **local**; encara no s'ha fet `push`.
 
+## El GTA V es queda amb l'encuat de ported2browser.app
+
+S'havia provat de substituir l'encuat del GTA V (`assets/games/gta5.html`)
+per un que apuntés directament al joc de **FivePlay**
+(`https://v2.fiveplay.lol/`), que sí que es deixa posar dins d'un
+requadre i que carregava el motor sense obrir una pestanya nova.
+
+**No s'ha fet, i no s'ha de fer**: aquell lloc mostra anuncis intrusius
+i anuncis pornogràfics dins del mateix requadre. El GTA V, doncs, torna
+a l'encuat anterior (`https://ported2browser.app/game/gta-5-browser/`),
+que és una pàgina d'arribada amb els enllaços per començar la partida
+al lloc original.
+
+Per deixar-ho ben net, s'han retirat també els permisos que feia
+falta per a FivePlay:
+
+- `assets/games/_embed/embed.js` — l'entrada `gta5` torna a apuntar a
+  `ported2browser.app`.
+- `assets/games/gta5.html` — la CSP, el botó «Obrir el joc» i l'ajuda
+  tornen a la versió anterior.
+- `index.html` i `server.js` — `v2.fiveplay.lol` ja no és a la llista
+  d'orígens que es poden encuar (`frame-src`).
+
 ## El recàrreg del canvi d'aïllament és silenciós
 
 El canvi d'aïllament (quan un joc obliga el catàleg a ser una pàgina
