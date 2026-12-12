@@ -17,7 +17,7 @@ import { filters, getGamePerformance, getPlayerZoom, recordPlay } from './state.
 import { bindPlaytimeFrame, startPlaytime, stopPlaytime } from './playtime.js';
 import { bindVolumeGame, clearVolumeGame, gameKeyOf, syncVolumeGame, watchVolumeGame } from './volume.js';
 import { perfModeEnabled } from './settings.js';
-import { gameSrc } from './game-path.js';
+import { gameSrc, isRemote, remoteFile, remoteLoader } from './game-path.js';
 import { downloadGame, isOfflineGame, isOfflineReady } from './offline-games.js';
 import { isAvailable } from './game-availability.js';
 import { showBootScreen } from './boot-screen.js';
@@ -184,10 +184,11 @@ function topIsIsolated() {
  * es demanen amb `?coi=1`.
  *
  * @param {object} game
+ * @param {string} [loadSrc] l'adreça amb què es carrega el joc
  * @returns {string}
  */
-function isolatedSrc(game) {
-    const src = gameSrc(game);
+function isolatedSrc(game, loadSrc) {
+    const src = loadSrc || gameSrc(game);
     return `${src}${src.includes('?') ? '&' : '?'}coi=1`;
 }
 
@@ -205,8 +206,8 @@ function opensInTab(game) {
 }
 
 /** Obre el joc en una pestanya nova. */
-function openInTab(game) {
-    const url = gameSrc(game);
+function openInTab(game, loadSrc) {
+    const url = loadSrc || gameSrc(game);
     const win = window.open(url, '_blank', 'noopener');
     if (!win) window.location.href = url;
 }
@@ -414,10 +415,11 @@ function reloadForGame(game, isolated) {
  * amb l'etiqueta pertinent (`?isolated=1`).
  *
  * @param {object} game
+ * @param {string} [loadSrc] l'adreça amb què es carrega el joc
  * @returns {boolean} si s'ha de deixar de continuar (s'ha recarregat la
  *   pàgina o s'ha obert una pestanya)
  */
-function handleIsolation(game) {
+function handleIsolation(game, loadSrc) {
     const want = wantedIsolation(game);
     if (want === null) return false;
 
@@ -431,8 +433,8 @@ function handleIsolation(game) {
      * que controla la pàgina és vell i encara aïlla sempre. No es torna
      * a recarregar (seria un bucle): es fa el millor que es pot. */
     if (isolationAlreadyTried(want)) {
-        if (want === '1') openIsolated(game);
-        else openInTab(game);
+        if (want === '1') openIsolated(game, loadSrc);
+        else openInTab(game, loadSrc);
         return true;
     }
 
@@ -440,7 +442,7 @@ function handleIsolation(game) {
      * l'aïllament només es pot demanar amb una pestanya nova, on el
      * joc és de primera classe. */
     if (want === '1' && !canBecomeIsolated()) {
-        openIsolated(game);
+        openIsolated(game, loadSrc);
         return true;
     }
 
@@ -458,12 +460,13 @@ function handleIsolation(game) {
  * queda sense aïllament i no pot jugar.
  *
  * @param {object} game
+ * @param {string} [loadSrc] l'adreça amb què es carrega el joc
  * @returns {string}
  */
-function modalSrc(game) {
+function modalSrc(game, loadSrc) {
     if (needsIsolation(game) && game.direct) return game.direct;
 
-    const src = gameSrc(game);
+    const src = loadSrc || gameSrc(game);
 
     /* Dins d'un catàleg aïllat, la pàgina que encua el joc de tercers
      * també ha de declarar la seva política d'aïllament (si no, el
@@ -477,8 +480,8 @@ function modalSrc(game) {
 }
 
 /** Obre el joc aïllat en una pestanya nova. */
-function openIsolated(game) {
-    const url = isolatedSrc(game);
+function openIsolated(game, loadSrc) {
+    const url = isolatedSrc(game, loadSrc);
     const win = window.open(url, '_blank', 'noopener');
     // Si el navegador bloqueja la pestanya nova, es deixa el joc en la
     // pestanya actual: la pàgina detecta que no és aïllada i avisa.
@@ -489,12 +492,32 @@ export async function launch(game) {
     cancelTimers();
     hideLoader();
 
-    /* Un joc que encara no s'ha publicat (els de Poki, ara mateix)
-       es detecta abans d'obrir-lo: si el servidor no el té, es
-       mostra l'avís «encara no està disponible» en lloc d'un
-       requadre trencat. La comprovació és asíncrona, així que
-       l'avís de mòbil i la càrrega es fan després. */
-    if (isLocalGame(game) && !(await isAvailable(gameSrc(game)))) {
+    const localSrc = gameSrc(game);
+
+    /* Els jocs remots no viuen al lloc publicat (no hi caben): es
+       serveixen des del repositori, amb el carregador que baixa el
+       fitxer i l'escriu dins del requadre. Si en tenim una còpia al
+       disc —a l'app d'escriptori i al servidor local— es fa servir la
+       del disc: és més ràpida i el joc queda al mateix origen. */
+    let loadSrc = localSrc;
+    let remote = false;
+    if (isRemote(localSrc)) {
+        if (await isAvailable(localSrc)) {
+            loadSrc = localSrc;
+        } else {
+            remote = true;
+            loadSrc = remoteLoader(localSrc);
+            if (!(await isAvailable(remoteFile(localSrc)))) {
+                showUnavailable(game);
+                return;
+            }
+        }
+    } else if (isLocalGame(game) && !(await isAvailable(localSrc))) {
+        /* Un joc que encara no s'ha publicat (els de Poki, ara mateix)
+           es detecta abans d'obrir-lo: si el servidor no el té, es
+           mostra l'avís «encara no està disponible» en lloc d'un
+           requadre trencat. La comprovació és asíncrona, així que
+           l'avís de mòbil i la càrrega es fan després. */
         showUnavailable(game);
         return;
     }
@@ -520,12 +543,12 @@ export async function launch(game) {
         await waitForServiceWorker();
     }
 
-    if (handleIsolation(game)) return;
+    if (handleIsolation(game, loadSrc)) return;
 
     // Els jocs que encauen un altre domini no poden viure dins del catàleg
     // aïllat: s'obren en una pestanya nova.
     if (opensInTab(game) && topIsIsolated()) {
-        openInTab(game);
+        openInTab(game, loadSrc);
         return;
     }
 
@@ -539,7 +562,7 @@ export async function launch(game) {
         return;
     }
 
-    openGame(game);
+    openGame(game, loadSrc, remote);
 }
 
 /**
@@ -562,11 +585,34 @@ function applyPlayerPreferences(game) {
 }
 
 /**
+ * El requadre encara mostra el carregador i no el joc?
+ *
+ * Els jocs remots passen pel carregador, que baixa el fitxer del
+ * repositori i l'escriu dins del requadre: el document del joc
+ * substitueix el del carregador, i el navegador ho anuncia amb un
+ * segon `load`.
+ *
+ * @param {HTMLIFrameElement} iframe
+ * @returns {boolean}
+ */
+function remoteLoaderPending(iframe) {
+    try {
+        const doc = iframe.contentDocument;
+        const root = doc && doc.documentElement;
+        return Boolean(root && root.hasAttribute('data-ula-remote-loader'));
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Carrega el joc dins de l'iframe i obre el modal.
  *
  * @param {object} game
+ * @param {string} [loadSrc] l'adreça amb què es carrega el joc
+ * @param {boolean} [remote] si el joc ve del repositori
  */
-function openGame(game) {
+function openGame(game, loadSrc, remote) {
     const iframe = document.getElementById('gameIframe');
     const modal = document.getElementById('gameModal');
     if (!iframe || !modal) return;
@@ -574,12 +620,12 @@ function openGame(game) {
     // Un joc aïllat només pot jugar dins del modal si el catàleg està
     // aïllat (ni quan l'usuari accepta l'avís de mòbil): altrament es
     // canvia l'aïllament del catàleg i es torna a carregar la pàgina.
-    if (handleIsolation(game)) return;
+    if (handleIsolation(game, loadSrc)) return;
 
     // Els jocs que encauen un altre domini no poden viure dins del catàleg
     // aïllat: s'obren en una pestanya nova.
     if (opensInTab(game) && topIsIsolated()) {
-        openInTab(game);
+        openInTab(game, loadSrc);
         return;
     }
 
@@ -598,7 +644,7 @@ function openGame(game) {
 
     // Els jocs aïllats s'open a la pàgina del joc, que és on el navegador
     // els deixa fer fils compartits dins del requadre.
-    iframe.src = modalSrc(game);
+    iframe.src = modalSrc(game, loadSrc);
     modal.classList.add('active');
     showLoader();
 
@@ -618,8 +664,9 @@ function openGame(game) {
     // funciona i és millor mostrar la pàgina d'error que un spinner
     // perpetu. Els jocs offline són molt grossos i triguen més a
     // analitzar-se: amb el mateix termini es marcaria com a trencat un
-    // joc que encara s'està carregant.
-    const fallbackMs = isOfflineGame(game) ? FALLBACK_DURATION * 4 : FALLBACK_DURATION;
+    // joc que encara s'està carregant. Els remots també: abans de ser
+    // un joc, han de baixar-se del repositori.
+    const fallbackMs = (isOfflineGame(game) || remote) ? FALLBACK_DURATION * 4 : FALLBACK_DURATION;
     fallbackTimeout = setTimeout(() => {
         fallbackTimeout = null;
         let doc = null;
@@ -644,6 +691,12 @@ function openGame(game) {
 
     if (onIframeLoad) iframe.removeEventListener('load', onIframeLoad);
     onIframeLoad = () => {
+        /* El carregador fa dos `load`: un quan arriba el carregador i un
+           altre quan el joc ja és dins del requadre. Fins que el document
+           no sigui el del joc, l'esperem: si no, el spinner s'amagaria
+           massa aviat i el volum esuria abans que el joc existís. */
+        if (remoteLoaderPending(iframe)) return;
+
         iframe.removeEventListener('load', onIframeLoad);
         onIframeLoad = null;
         cancelTimers();

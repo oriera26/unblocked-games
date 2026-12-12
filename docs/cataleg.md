@@ -86,9 +86,15 @@ es mostra.
 ## La Targeta
 
 Cada targeta mostra la portada (amb un **LQIP**: una versió minuscule i borrosa
-que s'ensenya mentre arriba la imatge bona), el títol, la categoria i, si el
-joc en té, el vídeo en bucle. El LQIP el genera `tools/make-lqip.mjs` i el
-service worker el serveix des d'una cache pròpia.
+de 16×16 que s'ensenya mentre arriba la imatge bona), el títol, la categoria
+i, si el joc en té, el vídeo en bucle. El LQIP el genera `tools/make-lqip.mjs`
+i el service worker el serveix des d'una cache pròpia.
+
+La portada de 400 px no viu al lloc publicat (són massa grosses per al límit
+de GitHub Pages): és a imgBB, i `assets/js/image-urls.js` diu on és cada una.
+La versió de 140 px i el LQIP sí que són al lloc, perquè són lleugeres i
+s'han de veure de seguida. Ho explica
+[desplegament.md](desplegament.md#els-fitxers-que-no-es-publiquen).
 
 ## L'infinite scroll
 

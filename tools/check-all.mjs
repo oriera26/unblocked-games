@@ -16,6 +16,10 @@
  *   9. Que l'avís de mòbil només surti en telèfons i tauletes.
  *  10. Que l'arrel del repositori contingui només el que hi ha de ser.
  *  11. Que els botons del modal només apareguin quan es mou el ratí.
+ *  12. Que el mapa dels jocs offline remots coincideixi entre el
+ *      service worker i el mòdul ES.
+ *  13. Que el precache del service worker i les exclusions del lloc
+ *      publiquin existents i no deixin cap joc remot al lloc.
  *
  * Ús: node tools/check-all.mjs [--no-open]
  */
@@ -287,7 +291,7 @@ await check('11. Arrel del repositori: només el que ha de ser-hi', async () => 
         'offline.html', 'package-lock.json', 'package.json',
         'service-worker.js', 'tools', 'version.json'
     ];
-    const ignorats = new Set(['node_modules', 'build', 'dist', '.git']);
+    const ignorats = new Set(['node_modules', 'build', 'dist', '.git', '_site']);
     const actuals = readdirSync(ROOT, { withFileTypes: true })
         .map((e) => e.name)
         .filter((name) => !ignorats.has(name))
@@ -432,6 +436,86 @@ await check('12. Botons del modal: només apareixen amb moviment del ratí', asy
         delete globalThis.document;
         delete globalThis.MutationObserver;
     }
+});
+
+await check('13. Els jocs offline remots: el SW i el mòdul van igual', async () => {
+    const { OFFLINE_SOURCES } = await import(
+        new URL('../assets/js/offline-sources.js', import.meta.url).href
+    );
+    const sw = await fs.readFile(resolve(ROOT, 'service-worker.js'), 'utf8');
+    const bloc = sw.match(/const OFFLINE_SOURCES = \{([\s\S]*?)\n\};/);
+    assert(bloc, 'el service worker no té el mapa OFFLINE_SOURCES');
+
+    /* El SW no pot importar mòduls ES: porta el mateix mapa escrit a mà.
+       Si els dos deixen de coincidir, la baixada es fa des d'un lloc i
+       el joc es cerca a un altre. */
+    const delSw = new Map();
+    for (const m of bloc[1].matchAll(/'([^']+)':\s*\n?\s*'([^']+)'/g)) delSw.set(m[1], m[2]);
+
+    const problemes = [];
+    for (const [nom, url] of Object.entries(OFFLINE_SOURCES)) {
+        if (!delSw.has(nom)) problemes.push(`el SW no coneix ${nom}`);
+        else if (delSw.get(nom) !== url) problemes.push(`l'adreça de ${nom} no és la mateixa`);
+    }
+    for (const nom of delSw.keys()) {
+        if (!OFFLINE_SOURCES[nom]) problemes.push(`el SW coneix ${nom} i el mòdul no`);
+    }
+
+    /* Les claus han de ser el nom del fitxer dins d'`assets/offline/`, i
+       el fitxer ha d'existir al repositori (el repositori és el que el
+       serveix). */
+    for (const nom of Object.keys(OFFLINE_SOURCES)) {
+        if (!existsSync(resolve(ROOT, 'assets/offline', nom))) {
+            problemes.push(`no hi ha el fitxer assets/offline/${nom}`);
+        }
+    }
+    assert(problemes.length === 0, problemes.join('; '));
+    return `${Object.keys(OFFLINE_SOURCES).length} jocs amb el mateix mapa als dos llocs`;
+});
+
+await check('14. El lloc publicat: precache i exclusions coherents', async () => {
+    const problemes = [];
+
+    /* Tots els fitxers del precache han d'existir: si en falta un, el
+       service worker no s'instal·la i el lloc deixa de funcionar sense
+       xarxa. */
+    const sw = await fs.readFile(resolve(ROOT, 'service-worker.js'), 'utf8');
+    const bloc = sw.match(/const PRECACHE_URLS = \[([\s\S]*?)\n\];/);
+    assert(bloc, 'el service worker no té la llista PRECACHE_URLS');
+    const urls = [...bloc[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    for (const url of urls) {
+        if (url === './') continue;
+        const rel = url.replace(/^\.\//, '');
+        if (!existsSync(resolve(ROOT, rel))) problemes.push(`precache: falta ${rel}`);
+    }
+
+    /* Les exclusions del lloc han de correspondre a fitxers que
+       existeixen: una ruta obsoleta vol dir que un fitxer que es volia
+       no publicar es publica igual. */
+    const fitxerExclusions = resolve(ROOT, 'tools/remote-files.txt');
+    assert(existsSync(fitxerExclusions), 'no hi ha tools/remote-files.txt');
+    const exclusions = (await fs.readFile(fitxerExclusions, 'utf8'))
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith('#'));
+    assert(exclusions.length > 0, 'tools/remote-files.txt és buida');
+    for (const rel of exclusions) {
+        if (!existsSync(resolve(ROOT, rel.replace(/\/$/, '')))) {
+            problemes.push(`exclusió obsoleta: ${rel}`);
+        }
+    }
+
+    /* I el contrari: cap joc remot es pot quedar al lloc publicat. */
+    const { REMOTE_GAMES } = await import(
+        new URL('../assets/js/remote-assets.js', import.meta.url).href
+    );
+    const fora = new Set(exclusions.map((e) => e.replace(/\/$/, '')));
+    for (const joc of REMOTE_GAMES) {
+        if (!fora.has(joc)) problemes.push(`el joc remot ${joc} no és a les exclusions`);
+    }
+
+    assert(problemes.length === 0, problemes.slice(0, 8).join('; '));
+    return `${urls.length} al precache, ${exclusions.length} exclusions, ${REMOTE_GAMES.size} jocs remots`;
 });
 
 console.log(`\n${checks.length - failures}/${checks.length} comprovacions correctes.`);

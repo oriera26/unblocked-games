@@ -4,6 +4,10 @@
 /electron/node_modules/
 /electron/dist/
 
+# El lloc que es prepara per publicar (`tools/build-site.mjs`): són 700
+# MB de còpies dels fitxers del repositori. No es versionen.
+/_site/
+
 # Els llots de portades i vídeos (`node tools/make-batches.mjs`): són
 # 810 MB d'artefactes derivats que es tornen a fer amb una ordre i que
 # no tenen res a veure amb el lloc publicat. La carpeta `build/` no es
@@ -28,6 +32,10 @@
 # (36 MB, que al límit de 1 GB de GitHub Pages van estret). Es queda al
 # disc, però no es versiona.
 assets/images-backup-*/
+
+# El mapa parcial de la pujada a imgBB: és el que permet reprendre la
+# pujada si es talla. El mapa que es versiona és `image-urls.js`.
+assets/js/image-urls.part.json
 
 # Els Thumbnails en petit (assets/images/*-140.webp) sí que es versionen:
 # el lloc en necessita per pintar la portada desfocada mentre arriba la

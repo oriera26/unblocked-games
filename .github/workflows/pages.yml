@@ -30,26 +30,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Prepara el lloc
         run: |
           set -euo pipefail
-          mkdir -p _site
 
-          for f in index.html offline.html manifest.json service-worker.js version.json googlea299b6218e33ce08.html; do
-            if [ ! -f "$f" ]; then
-              echo "::error::Falta el fitxer $f al repo"
-              exit 1
-            fi
-            cp "$f" _site/
-          done
-
-          # .nojekyll sempre l'assegurem nosaltres, no depenem que estigui comès
-          touch _site/.nojekyll
-
-          cp -r assets _site/assets
+          # Prepara `_site/` amb el llistat explícit de fitxers de l'arrel
+          # i tot `assets/` menys els fitxers que no caben (els jocs
+          # grans, els vídeos i les portades que són a imgBB: es
+          # serveixen des del repositori o des d'una xarxa de
+          # distribució de continguts).
+          #
+          # La llista és `tools/remote-files.txt` i la genera
+          # `tools/make-remote-list.mjs`. L'eina comprova la mida del
+          # lloc i la de l'artefacte i **falla** si alguna passa del
+          # límit: és millor que no publiquis res que un lloc trencat.
+          node tools/build-site.mjs
 
           echo "Fitxers a _site: $(find _site -type f | wc -l)"
-          find _site -maxdepth 2 -type f | head -40
+          find _site -maxdepth 2 -type f | head -20
 
       - uses: actions/upload-pages-artifact@v5
         with:

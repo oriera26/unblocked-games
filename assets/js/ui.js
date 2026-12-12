@@ -23,6 +23,27 @@ import { iconMarkup } from './icons.js';
 import { localeOf, t } from './i18n.js';
 import { isOfflineGame, stateOf } from './offline-games.js';
 import { isPokiAvailable, isPokiGame } from './poki-status.js';
+import { isLocalHost, isRemoteVideo, rawUrl } from './remote-assets.js';
+
+/**
+ * L'adreça d'un vídeo.
+ *
+ * Els vídeos no viuen al lloc publicat: són massa grossos per al límit
+ * de GitHub Pages. Es serveixen des del repositori, i el navegador els
+ * pot tocar sense cap cargador, perquè GitHub els dóna el tipus MIME
+ * que toca.
+ *
+ * A l'app d'escriptori i al servidor local els vídeos són al disc, i
+ * allà es fa servir la còpia local: és més ràpid i funciona sense
+ * xarxa.
+ *
+ * @param {string} path ruta local del vídeo
+ * @returns {string}
+ */
+function videoSrc(path) {
+    if (isLocalHost()) return path;
+    return isRemoteVideo(path) ? rawUrl(path) : path;
+}
 
 export const $ = (id) => document.getElementById(id);
 
@@ -399,12 +420,12 @@ function buildCard(game, globalIndex = Infinity) {
         video.loop = true;
         video.playsInline = true;
         video.preload = 'metadata';
-        video.src = game.video;
-        video.dataset.src = game.video;
+        video.src = videoSrc(game.video);
+        video.dataset.src = videoSrc(game.video);
         /* Reserva: hi ha una versió de qualitat baixa del mateix vídeo
            (`-low.webm`). Si l'alta no es pot carregar, es prova la
            baixa en lloc de deixar el requadre negre. */
-        const low = game.video.replace(/\.webm$/, '-low.webm');
+        const low = videoSrc(game.video.replace(/\.webm$/, '-low.webm'));
         if (low !== game.video) {
             video.dataset.low = low;
             video.addEventListener('error', () => {
@@ -418,7 +439,7 @@ function buildCard(game, globalIndex = Infinity) {
            això, el vídeo es veu com un requadre negre fins que fa el
            primer dibuix, i al fer passar el cursor per la targeta el
            salt de la portada al vídeo es nota massa. */
-        const poster = game.video.replace(/\.webm$/, '.webp');
+        const poster = videoSrc(game.video.replace(/\.webm$/, '.webp'));
         if (poster !== game.video) video.poster = poster;
         video.setAttribute('aria-hidden', 'true');
         media.appendChild(video);

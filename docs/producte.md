@@ -89,8 +89,14 @@ iPad) i no pel ratí: un ordinador amb pantalla tàctil no s'hi confon.
 | Del paquet UGS | 1.240 |
 | Propis, copiats i de tercers | 1.759 |
 | Idiomes | 100 |
-| Mida del repositori | ~2,5 GB (1,1 GB de vídeos i 106 MB de portades) |
+| Mida del repositori | ~3,1 GB (1,7 GB de jocs, 1 GB de vídeos, 220 MB d'jocs offline i 101 MB de portades) |
+| Mida del lloc publicat | ~689 MB (el límit de GitHub Pages és 1.000.000.000 de bytes) |
 | Dependències en temps d'execució | cap |
+
+El lloc publicat és molt més petit que el repositori perquè el que no hi
+cabeix —els jocs mésgrossos, els vídeos i les portades grans— es serveix
+des del repositori mateix o des d'una xarxa de distribució de continguts.
+Ho explica [desplegament.md](desplegament.md#els-fitxers-que-no-es-publiquen).
 
 ## El que el producte **no** fa
 

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ca" data-ula-remote-loader>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carregant el joc…</title>
+<style id="ula-css">
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #0b0d12;
+        color: #d8dee9;
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #ula-estat {
+        text-align: center;
+        padding: 24px;
+        max-width: 32em;
+    }
+    #ula-estat .rotator {
+        width: 42px;
+        height: 42px;
+        margin: 0 auto 18px;
+        border: 3px solid rgba(216, 222, 233, .18);
+        border-top-color: #7aa2f7;
+        border-radius: 50%;
+        animation: ula-gira 1s linear infinite;
+    }
+    @keyframes ula-gira { to { transform: rotate(360deg); } }
+    #ula-estat .detall {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #8993a4;
+    }
+    #ula-estat.error .rotator { display: none; }
+    #ula-estat.error .titol { color: #f7768e; }
+    a { color: #7aa2f7; }
+</style>
+</head>
+<body>
+<div id="ula-estat">
+    <div class="rotator"></div>
+    <div class="titol">S'està baixant el joc…</div>
+    <div class="detall"></div>
+</div>
+<script>
+/**
+ * _remote-loader.html · el joc que no viu al lloc publicat.
+ *
+ * Els jocs mésgrossos no es publiquen a GitHub Pages (el lloc té un
+ * límit d'1 GB), però continuen al repositori. GitHub els serveix com
+ * a `text/plain` per no executar codi d'un repositori aliè, i el
+ * navegador no dibuixa un document de text com si fos una pàgina.
+ *
+ * Aquesta pàgina ho arregla: baixa el joc del repositori (amb CORS
+ * obert), li posa la seva adreça i l'escriu dins del requadre. El joc
+ * queda al mateix origen que el catàleg, així que continua sent un
+ * joc normal: mateix origen, mateix aïllament, mateix control de
+ * volum.
+ */
+(function () {
+    'use strict';
+
+    var RAW_BASE = 'https://raw.githubusercontent.com/oriera26/unblocked-games/main/';
+    var LOADER_TAIL = 'assets/games/_remote-loader.html';
+
+    var estado = document.getElementById('ula-estat');
+    var detalle = estado ? estado.querySelector('.detall') : null;
+
+    function fallar(titulo, extra) {
+        /* L'error s'escriu com un document nou, i no es deixa en el DOM
+           que hi ha: així el navegador anuncia un segon `load`, el
+           catàleg sap que el joc ja no vindrà i deixa de fer girar el
+           spinner. */
+        var css = '';
+        try {
+            var full = document.getElementById('ula-css');
+            if (full) css = full.textContent;
+        } catch (err) {
+            css = '';
+        }
+
+        var html = '<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8">' +
+            '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+            '<title>No s\'ha pogut carregar el joc</title><style>' + css + '</style></head>' +
+            '<body><div id="ula-estat" class="error"><div class="titol">' + escapar(titulo) + '</div>' +
+            '<div class="detall">' + escapar(extra || '') + '</div></div></body></html>';
+
+        try {
+            document.open();
+            document.write(html);
+            document.close();
+        } catch (err) {
+            if (estado) estado.classList.add('error');
+            var t = estado && estado.querySelector('.titol');
+            if (t) t.textContent = titulo;
+        }
+    }
+
+    var AMP = String.fromCharCode(38);
+
+    function escapar(texto) {
+        return String(texto)
+            .replace(/&/g, AMP + 'amp;')
+            .replace(/</g, AMP + 'lt;')
+            .replace(/>/g, AMP + 'gt;');
+    }
+
+    function formatBytes(bytes) {
+        if (!bytes) return '';
+        var mb = bytes / 1048576;
+        return mb >= 1 ? ' (' + mb.toFixed(1) + ' MB)' : ' (' + Math.round(bytes / 1024) + ' KB)';
+    }
+
+    var params = new URLSearchParams(location.search);
+    var camino = params.get('p');
+
+    if (!camino) {
+        fallar('No se sap quin joc és', 'L\'adreça del carregador no porta cap joc.');
+        return;
+    }
+
+    /* L'adreça del fitxer al repositori. Cada carpeta i cada fitxer
+       s'escapa per separat: un nom amb espais o amb signes ha de
+       arribar igual. */
+    var partes = camino.split('/').map(function (p) { return encodeURIComponent(p); });
+    var remoto = RAW_BASE + partes.join('/');
+
+    /* L'arrel del lloc: el carregador viu a `<arrel>/assets/games/`, i
+       el joc ha de quedar a `<arrel>/assets/games/...` perquè la seva
+       adreça sigui la mateixa que si l'hagués servit el lloc. */
+    var raiz = location.pathname.slice(0, location.pathname.length - LOADER_TAIL.length);
+
+    var controller = null;
+    try {
+        controller = new AbortController();
+    } catch (err) {
+        controller = null;
+    }
+
+    var opciones = { cache: 'force-cache' };
+    if (controller) opciones.signal = controller.signal;
+
+    fetch(remoto, opciones).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var largo = Number(res.headers.get('content-length')) || 0;
+        if (detalle) detalle.textContent = 'Descarregant' + formatBytes(largo);
+        return res.text();
+    }).then(function (html) {
+        /* Els recursos relatius del joc (si en té) han de sortir del
+           repositori: sense això, el joc buscaria al lloc publicat on
+           no hi és. */
+        var base = remoto.replace(/[^/]*$/, '');
+        var cabecera = '<base href="' + base + '">';
+        var doc = html.replace(/<head(\s[^>]*)?>/i, function (m) { return m + cabecera; });
+
+        /* L'adreça del document passa a ser la del joc: així el que hi
+           ha dins calcula el mateix nom de fitxer que el que hi havia
+           quan el joc el servia el lloc, i el volum desat es conserva. */
+        try {
+            history.replaceState(null, '', raiz + '/' + camino.split('/').map(encodeURIComponent).join('/'));
+        } catch (err) {
+            /* Si el navegador no deixa canviar l'adreça, el joc es juga
+               igual: només es perden el nom de fitxer del volum. */
+        }
+
+        document.open();
+        document.write(doc);
+        document.close();
+    }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        fallar('No s\'ha pogut carregar el joc', String(err && err.message ? err.message : err));
+    });
+})();
+</script>
+</body>
+</html>

@@ -11,6 +11,10 @@
  *     desfocada mentre la gran arriba.
  *   - `lqip`: un|text minuscule que va al fons del requadre (el CSS
  *     el posa), perquè mai no quedi un forat negre.
+ *
+ * La portada de debò no viu al lloc publicat: és massa grossa per al
+ * límit de GitHub Pages i està a imgBB. El mapa de les adreces és
+ * `image-urls.js`, que es carrega abans d'aquest fitxer.
  */
 
 window.HERO_SIZES = '(min-width: 1600px) 800px, 100vw';
@@ -22,6 +26,15 @@ window.getImageUrls = function (gameImage) {
     const base = normalized
         .replace('assets/images/', '')
         .replace(/\.[^.]+$/, '');
+    /* La portada gran pot ser a imgBB. Les versions petites i el LQIP
+       són al lloc: són lleugeres i es descàriguen de seguida.
+
+       A l'app d'escriptori i al servidor local la portada és al disc,
+       i allà es fa servir la còpia local: és més ràpid i funciona
+       sense xarxa. */
+    const alDisc = typeof location !== 'undefined'
+        && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+    const remota = !alDisc && window.IMAGE_URLS ? window.IMAGE_URLS[normalized] : null;
     return {
         /* Rutes relatives, no absolutes: el lloc viu al subdirectori
            `/unblocked-games/` de GitHub Pages i allà `/assets/...` no
@@ -34,7 +47,7 @@ window.getImageUrls = function (gameImage) {
            això va amb `../`: des d'`assets/css/` arriba a
            `assets/images/lqip/`, tant al servidor local com a GitHub
            Pages. */
-        full:  normalized,
+        full:  remota || normalized,
         small: `assets/images/${base}-140.webp`,
         lqip:  `../images/lqip/${base}.webp`,
         sizes: '(min-width: 1600px) 400px, (max-width: 640px) 50vw, 140px'

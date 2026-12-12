@@ -206,16 +206,22 @@ function wantsIsolatedShell(rawUrl) {
     }
 }
 
+/**
+ * El repositori mateix: els jocs grossos, els vídeos i els jocs
+ * offline que no es publiquen al lloc es serveixen des d'allà.
+ */
+const RAW_ORIGIN = 'https://raw.githubusercontent.com';
+
 function csp(frameAncestors) {
     return [
         "default-src 'self'",
         `script-src 'self' ${GAPI_ORIGIN}`,
         "style-src 'self' 'unsafe-inline'",
-        `img-src 'self' data: blob: ${IMGBB_IMAGES.join(' ')}`,
-        "media-src 'self' blob:",
+        `img-src 'self' data: blob: ${IMGBB_IMAGES.join(' ')} ${RAW_ORIGIN}`,
+        `media-src 'self' blob: ${RAW_ORIGIN}`,
         "font-src 'self'",
         `frame-src 'self' ${AUTH_DOMAIN} ${GAME_FRAME_ORIGINS.join(' ')}`,
-        `connect-src 'self' ${AUTH_ORIGINS.join(' ')} ${IMGBB_UPLOAD}`,
+        `connect-src 'self' ${AUTH_ORIGINS.join(' ')} ${IMGBB_UPLOAD} ${RAW_ORIGIN}`,
         "worker-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'none'",

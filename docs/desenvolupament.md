@@ -16,7 +16,7 @@ npm install
 
 ```bash
 npm run serve     # servidor local a http://127.0.0.1:3000
-npm run check     # les 11 comprovacions automàtiques
+npm run check     # les 14 comprovacions automàtiques
 npm start         # l'app d'escriptori en mode desenvolupament
 npm run dist      # instal·lador de Windows
 npm run dist:linux # paquet de Debian/Ubuntu
@@ -54,7 +54,7 @@ tools\servidor-local.bat
 
 ### Les comprovacions
 
-`npm run check` executa `tools/check-all.mjs`, que fa onze comprovacions:
+`npm run check` executa `tools/check-all.mjs`, que fa catorze comprovacions:
 
 | # | Què comprova |
 | --- | --- |
@@ -70,9 +70,36 @@ tools\servidor-local.bat
 | 10 | Que l'avís de mòbil només surti en telèfons i tauletes |
 | 11 | Que l'arrel del repositori contingui només el que hi ha de ser |
 | 12 | Que els botons del modal només apareguin quan es mou el ratí |
+| 13 | Que el mapa dels jocs offline remots coincideixi entre el service worker i el mòdul ES |
+| 14 | Que el precache del service worker i les exclusions del lloc publiquin existents i no deixin cap joc remot al lloc |
 
 Amb `--open` obre els jocs en finestres reals ( útil per mirar-los a mà);
 sense això, no obre res.
+
+### La mida del lloc
+
+`npm run check:size` calcula què ocuparia el lloc publicat, amb les
+exclusions que fa el workflow, i falla si passa dels 1.000.000.000 de bytes
+(límit de GitHub Pages). Cal executar-lo quan s'afegeix un joc gros o una
+portada nova:
+
+```bash
+npm run check:size
+```
+
+El mateix lloc es pot construir de debò (és el que fa el workflow, i el que
+serves per provar el lloc tal com es publicarà):
+
+```bash
+node tools/build-site.mjs      # deixa el lloc a _site/
+```
+
+Si cal que un fitxer nou **no** es publiqui (perquè és massa gros), cal
+regenerar la llista d'exclusions i el mapa dels jocs remots:
+
+```bash
+npm run check:remote
+```
 
 ## L'estructura del codi
 
@@ -106,7 +133,11 @@ Les regles de la casa:
 | Eina | Per a què serveix |
 | --- | --- |
 | `tools/server.js` | El servidor local (sense dependències) |
-| `tools/check-all.mjs` | Les onze comprovacions |
+| `tools/check-all.mjs` | Les catorze comprovacions |
+| `tools/check-site-size.mjs` | La mida del lloc publicat, amb les exclusions del workflow |
+| `tools/build-site.mjs` | Prepara `_site/` (el que es publica) i en comprova la mida |
+| `tools/make-remote-list.mjs` | Genera la llista dels jocs remots i les exclusions del workflow |
+| `tools/upload-imgbb.mjs` | Puja les portades a imgBB i genera el mapa `image-urls.js` |
 | `tools/make-lqip.mjs` | Genera les miniatures borroses de les portades |
 | `tools/crop-images-1to1.mjs` | Retalla les portades a format 1:1 |
 | `tools/check-poki-games.mjs`, `tools/check-poki-strict.mjs` | Comproven que els jocs de Poki estiguin bé |
@@ -116,6 +147,9 @@ Les regles de la casa:
 | `tools/dbg-cataleg.mjs`, `tools/dbg-embed.mjs` | Depuració del catàleg i dels encuats |
 | `tools/test-infinite-scroll.cjs` | Prova el carregament progressiu del llistat |
 | `tools/make-batches.mjs` | Fa els llots de portades i vídeos |
+| `tools/test-remote-games.mjs` | Prova end-to-end que els jocs remots es carreguen des del repositori |
+| `tools/test-offline-games.mjs` | Prova end-to-end que els jocs offline es baixen i es juguen |
+| `tools/test-remote-assets.mjs` | Prova end-to-end que les portades (imgBB) i els vídeos (repositori) es carreguen |
 
 ### Els llots de portades i vídeos
 

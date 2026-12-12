@@ -12,7 +12,9 @@
     "serve": "node tools/server.js",
     "dist": "electron-builder --win --publish never",
     "dist:linux": "electron-builder --linux --publish never",
-    "check": "node tools/check-all.mjs --no-open"
+    "check": "node tools/check-all.mjs --no-open",
+    "check:size": "node tools/check-site-size.mjs",
+    "check:remote": "node tools/make-remote-list.mjs"
   },
   "devDependencies": {
     "electron": "44.5.1",

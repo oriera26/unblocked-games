@@ -86,6 +86,25 @@ usuari pitja una targeta
                          └─ l'iframe carrega assets/games/... o el lloc de tercers
 ```
 
+### Els jocs que no viuen al lloc publicat
+
+Els jocs massa grossos per al límit de GitHub Pages no es publiquen: es
+serveixen des del repositori mateix. N'hi ha de dos tipus:
+
+- **Els autònoms** (cap fitxer germà): el carregador
+  `assets/games/_remote-loader.html` baixa el joc i l'escriu dins del
+  requadre. GitHub serveix els `.html` com a `text/plain` i el navegador no
+  dibuixa un text com si fos una pàgina; el carregador hi posa la base i el
+  document sencer.
+- **Els jocs offline** (els sis grans de `assets/offline/`): el `service
+  worker` els baixa del repositori, els desa a la memòria cau i els serveix
+  com a `text/html`. Un cop baixats, es juguen sense xarxa.
+
+En tots dos casos el joc acaba sent del mateix origen que el catàleg, i per
+tant continua sent un joc normal: mateix origen, mateix aïllament, mateix
+control de volum. Els fitxers locals (a l'app d'escriptori i al servidor
+local) tenen prioritat i no es toquen.
+
 ### El recàrreg silenciós
 
 Algunes decisions (l'aïllament del catàleg) només es poden prendre en una

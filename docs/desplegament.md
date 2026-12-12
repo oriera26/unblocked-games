@@ -16,13 +16,80 @@ dispara a cada push a `main` i fa tres coses:
    `version.json` i el fitxer de verificació de Google. Si en falta algun, el
    workflow **falla** en lloc de publicar un lloc trencat.
 2. Hi afegeix `.nojekyll` (GitHub Pages no ha de passar per Jekyll) i copia
-   sencer `assets/`.
-3. Puja `_site/` com a artefacte i el desplega.
+   `assets/` **menys els fitxers que no caben** (vegeu «Els fitxers que no
+   es publiquen»).
+3. Comprova la mida del lloc i la de l'artefacte, i **falla** si alguna
+   passa del límit.
+4. Puja `_site/` com a artefacte i el desplega.
+
+Tot això ho fa `tools/build-site.mjs`: el lloc es construeix amb la mateixa
+llista d'exclusions que fa servir `tools/check-site-size.mjs`, de manera que
+el que es comprova i el que es publica no poden divergir.
 
 La llista és explícita a propòsit: és una comprovació de què es publica. Si
 algún dia s'afegeix un fitxer nou a l'arrel, cal afegir-lo a la llista del
 workflow i a la del filtre d'`electron-builder` (`package.json`), perquè el
 lloc i l'app han de servir exactament el mateix.
+
+### Els fitxers que no es publiquen
+
+El lloc publicat té un límit d'**1 GB de dades descomprimides** (i l'artefacte
+que es puja, un altre d'1 GiB). Amb tots els jocs, els vídeos i les portades
+hi ha havia uns 3,1 GB, i el desplegament fallava.
+
+Els fitxers que no s'hi publiquen **no es perden**: continuen al repositori i
+es serveixen des d'allà, amb `raw.githubusercontent.com`, que els deixa amb
+CORS obert (`*`) i sense ocupar espai al lloc publicat:
+
+| Què | On viu ara | Com s'aconsegueix |
+| --- | --- | --- |
+| Els 42 jocs autònoms de més de 2 MB | `raw.githubusercontent.com` | El carregador `assets/games/_remote-loader.html` el baixa i l'escriu dins del requadre |
+| Els sis jocs offline grans (220 MB) | `raw.githubusercontent.com` | El `service worker` els baixa i els desa a la memòria cau; després es juguen sense xarxa |
+| Els vídeos i els seus posters | `raw.githubusercontent.com` | Directament: el navegador ja els sap tocar (`video/webm`, `image/webp`) |
+| Les portades de 400 px | imgBB | `assets/js/image-urls.js` diu on és cada una |
+
+GitHub serveix els `.html` com a `text/plain` (per no executar codi d'un
+repositori aliè) i el navegador no dibuixa un document de text com si fos una
+pàgina: per això el joc passa pel carregador, que el baixa i el posa dins del
+requadre. El joc queda al mateix origen que el catàleg, així que continua
+sent un joc normal: mateix origen, mateix aïllament, mateix control de
+volum.
+
+Els jocs offline ho fan d'una altra manera: el `service worker` els baixa del
+repositori i els serveix com a `text/html` (ell mateix canvia el tipus, que és
+el que el navegador necessita per dibuixar-los). Un cop a la memòria cau, el
+joc es juga sense xarxa com sempre.
+
+La llista del que no es publica és `tools/remote-files.txt`, i la genera
+`tools/make-remote-list.mjs` (igual que `assets/js/remote-assets.js`, que és
+el que sap el codi quins jocs són remots). **Cal tornar-los a generar** quan
+s'afegeixi un joc gros o una portada:
+
+```bash
+node tools/make-remote-list.mjs
+```
+
+A l'app d'escriptori i al servidor local els fitxers són al disc, i allà es
+fa servir la còpia local: és més ràpid i funciona sense xarxa.
+
+### La mida
+
+El mateix repositori pot dir què ocupa el lloc abans de publicar-lo:
+
+```bash
+node tools/check-site-size.mjs
+```
+
+Ho calcula amb les mateixes exclusions que fa el workflow, i falla si el lloc
+passa dels 1.000.000.000 bytes. El workflow ho comprova també (i ho fa
+abans de pujar res), de manera que un lloc massa gran no arriba mai a
+publicar-se a mitges.
+
+El lloc es construeix amb `tools/build-site.mjs`, que deixa el resultat a
+`_site/` i en calcula també la mida de l'artefacte (el tar comprimit que es
+puja). Amb l'actual lloc, el publicat fa ~689 MB i l'artefacte ~14 MB: els
+dos plafons (1.000.000.000 de bytes descomprimits i 1.073.741.824 per a
+l'artefacte) estan amb escreix.
 
 ### Els domnis
 
@@ -95,7 +162,9 @@ Hi ha una política de contingut **estricta** declarada dues vegades:
 Les dues han de dir el mateix: `script-src 'self'` (només codi propi), sense
 `object`, sense `base`, sense enviaments de formularis. Les úniques escletxes
 són els dominis de Firebase i `apis.google.com`, tots explícits i
-justificats a [compte.md](compte.md).
+justificats a [compte.md](compte.md), i `raw.githubusercontent.com`, perquè
+s'han de poder baixar els jocs remots i els vídeos (i `i.ibb.co` per a les
+portades).
 
 ### Els secrets
 
@@ -119,7 +188,7 @@ firebase deploy --only firestore:rules --config config/firebase.json --project u
 
 ## El checklist de cada publicació
 
-1. `npm run check` → les 11 comprovacions en verd.
+1. `npm run check` → les 14 comprovacions en verd.
 2. Provar a mà el que ha canviat (al navegador i, si toca, a l'app).
 3. Pujar `version.json` amb la versió nova (`ula-vX.Y.Z`).
 4. Commit i push a `main`.

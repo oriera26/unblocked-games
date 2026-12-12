@@ -8,10 +8,16 @@
  * Els jocs normals surten de `assets/games/`; els offline, de
  * `assets/offline/`, que és la carpeta que el service worker tracta de
  * manera especial.
+ *
+ * Els jocs remots (els que no caben al lloc publicat) continuen al
+ * repositori i es serveixen des d'allà: el lloc on es viu el joc i el
+ * lloc on es busca el fitxer no sempre és el mateix, i això ho
+ * distingeix `remote-assets.js`.
  */
 
 import { GAMES_DIR, OFFLINE_GAMES_DIR } from './config.js';
 import { resolvePokiUrl } from './poki-status.js';
+import { isRemoteGame, loaderUrl, rawUrl } from './remote-assets.js';
 
 /**
  * La ruta del fitxer HTML d'un joc.
@@ -39,4 +45,38 @@ export function gameSrc(game) {
     const src = resolvePokiUrl(url);
     const hasExtension = /\.[a-z0-9]+$/i.test(src);
     return `${dir}${hasExtension ? src : `${src}.html`}`;
+}
+
+/**
+ * El joc es serveix des del repositori i no des del lloc publicat?
+ *
+ * @param {string} src ruta local del joc
+ * @returns {boolean}
+ */
+export function isRemote(src) {
+    return isRemoteGame(src);
+}
+
+/**
+ * L'adreça del carregador per a un joc remot.
+ *
+ * El carregador baixa el joc del repositori i l'escriu dins del
+ * requadre: GitHub serveix els `.html` com a text i el navegador no
+ * dibuixa un text com si fos una pàgina.
+ *
+ * @param {string} src ruta local del joc
+ * @returns {string}
+ */
+export function remoteLoader(src) {
+    return loaderUrl(src);
+}
+
+/**
+ * L'adreça del joc dins del repositori.
+ *
+ * @param {string} src ruta local del joc
+ * @returns {string}
+ */
+export function remoteFile(src) {
+    return rawUrl(src);
 }

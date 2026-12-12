@@ -48,6 +48,48 @@ const GAMES_PATH = new URL('./assets/games/', self.location.href).pathname;
 const OFFLINE_GAMES_PATH = new URL('./assets/offline/', self.location.href).pathname;
 
 /**
+ * Els jocs offline que no viuen al lloc publicat: on es baixen.
+ *
+ * El lloc publicat a GitHub Pages té un límit d'1 GB i els sis jocs
+ * offline ocupen 220 MB. Al lloc web es baixen des del mateix
+ * repositori, amb `raw.githubusercontent.com` (CORS obert, sense ocupa
+ * espai al lloc); un cop baixats, el SW els serveix des de la memòria
+ * cau i el joc funciona sense xarxa, com sempre.
+ *
+ * El mateix mapa és a `assets/js/offline-sources.js`, que en seria el
+ * mòdul ES. El SW no pot importar mòduls, així que el porta escrit a mà:
+ * `tools/check-all.mjs` (comprovació 13) avisa si els dos deixen de
+ * coincidir.
+ */
+const OFFLINE_SOURCES = {
+    '1v1.lol.html':
+        'https://raw.githubusercontent.com/oriera26/unblocked-games/main/assets/offline/1v1.lol.html',
+    'escaperoad.html':
+        'https://raw.githubusercontent.com/oriera26/unblocked-games/main/assets/offline/escaperoad.html',
+    'granny.html':
+        'https://raw.githubusercontent.com/oriera26/unblocked-games/main/assets/offline/granny.html',
+    'papascheeseria.html':
+        'https://raw.githubusercontent.com/oriera26/unblocked-games/main/assets/offline/papascheeseria.html',
+    'rocketsoccerderby.html':
+        'https://raw.githubusercontent.com/oriera26/unblocked-games/main/assets/offline/rocketsoccerderby.html',
+    'subwaysurfershavana.html':
+        'https://raw.githubusercontent.com/oriera26/unblocked-games/main/assets/offline/subwaysurfershavana.html'
+};
+
+/**
+ * L'adreça del repositori d'un joc offline, si en té.
+ *
+ * @param {string} pathname camí del joc dins del lloc
+ * @returns {string|null}
+ */
+function offlineSourceFor(pathname) {
+    if (typeof pathname !== 'string') return null;
+    const match = pathname.match(/assets\/offline\/([^/?#]+)$/);
+    if (!match) return null;
+    return OFFLINE_SOURCES[match[1]] || null;
+}
+
+/**
  * El pedaç de volum que corre dins de cada joc.
  *
  * S'insereix a l'HTML del joc abans que cap dels seus scripts, que és
@@ -84,6 +126,9 @@ const PRECACHE_URLS = [
     './assets/js/gameList-ugs.js',
     './assets/js/game-names.js',
     './assets/js/lqip.js',
+    './assets/js/image-urls.js',
+    './assets/js/remote-assets.js',
+    './assets/js/offline-sources.js',
     './assets/js/main.js',
     './assets/js/game-volume.js',
     './assets/js/offline.js',
@@ -394,6 +439,37 @@ async function serveOffline(request) {
     const cache = await caches.open(OFFLINE_CACHE);
     const hit = await cache.match(request);
     if (hit) return hit;
+
+    /* El joc no és a la cau. Si no es publica al lloc (els grans van al
+       repositori), es baixa de allí, es desa a la cau i es serveix. */
+    const url = new URL(request.url);
+    const source = offlineSourceFor(url.pathname);
+    if (source) {
+        try {
+            const response = await fetch(source, { cache: 'no-store' });
+            if (response.ok) {
+                /* El repositori serveix el HTML com a text; nosaltres el
+                   servim com a document, que és el que el navegador ha
+                   de dibuixar. Es serveix en streaming: el joc comença a
+                   pintar abans d'haver baixat els 38 MB sencers. */
+                const body = response.body;
+                if (!body) {
+                    const buffer = await response.arrayBuffer();
+                    const storable = new Response(buffer, { status: 200, headers: { 'Content-Type': 'text/html' } });
+                    await cache.put(request, storable.clone());
+                    return storable;
+                }
+                const storable = new Response(body, { status: 200, headers: { 'Content-Type': 'text/html' } });
+                const perLaCau = storable.clone();
+                await cache.put(request, perLaCau);
+                return storable;
+            }
+        } catch {
+            /* sense xarxa no hi ha res a fer */
+        }
+        return Response.error();
+    }
+
     try {
         return await fetch(request);
     } catch {
@@ -422,10 +498,19 @@ function postToClient(client, data) {
 async function downloadOffline(absUrl, client) {
     try {
         const cache = await caches.open(OFFLINE_CACHE);
-        const response = await fetch(absUrl, { cache: 'no-store' });
+
+        /* D'on es baixa: del lloc mateix (jocs locals) o del repositori
+           (els que no es publiquen perquè són massa grossos). */
+        const path = new URL(absUrl).pathname;
+        const source = offlineSourceFor(path);
+        const from = source || absUrl;
+
+        const response = await fetch(from, { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        const type = response.headers.get('content-type') || 'text/html';
+        /* El repositori serveix el HTML com a text; nosaltres el servim
+           com a document, que és el que el navegador ha de dibuixar. */
+        const type = source ? 'text/html' : (response.headers.get('content-type') || 'text/html');
         const total = Number(response.headers.get('content-length')) || 0;
 
         let bytes = 0;

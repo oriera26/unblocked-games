@@ -19,7 +19,7 @@
  * Aquesta eina les completa. No fa res a les que ja hi són.
  *
  * Ús:
- *   node tools/make-lqip.mjs [--dry-run]
+ *   node tools/make-lqip.mjs [--dry-run] [--force]
  */
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -38,6 +38,9 @@ const LQIP = join(IMAGES, 'lqip');
 
 const DRY = process.argv.includes('--dry-run');
 
+/* Torna a fer els LQIP que ja hi ha: cal per canviar-ne la mida. */
+const FORCE = process.argv.includes('--force');
+
 /** Les entrades del catàleg: només ens interessa la portada. */
 function catalogImages() {
     const src = readFileSync(LIST_FILE, 'utf8');
@@ -52,14 +55,18 @@ function baseName(rel) {
 /**
  * Fa el LQIP: una versió minúscula i esborrada de la portada.
  *
+ * Són 16×16 px: prou petits per ser un fons (cada fitxer pesa menys
+ * d'1 KB) i prou grans perquè amb el difuminat es reconegui la imatge
+ * sense fer-se un embolic de colors.
+ *
  * @param {string} source fitxer de partida
  * @param {string} dest on s'escriu
  */
 async function makeLqip(source, dest) {
     await sharp(source)
-        .resize({ width: 24, height: 24, fit: 'inside' })
-        .blur(1.2)
-        .webp({ quality: 35 })
+        .resize({ width: 16, height: 16, fit: 'inside' })
+        .blur(0.8)
+        .webp({ quality: 40 })
         .toFile(dest);
 }
 
@@ -109,7 +116,7 @@ for (const rel of images) {
 
     /* 2. El LQIP. Sempre en `.webp`: és el que busca el navegador. */
     const lqip = join(LQIP, `${base}.webp`);
-    if (!existsSync(lqip) || statSync(lqip).size === 0) {
+    if (FORCE || !existsSync(lqip) || statSync(lqip).size === 0) {
         /* La font és la versió petita si hi és (ja és baixa resolució);
            si no, la portada sencera. */
         const source = existsSync(small) ? small : full;

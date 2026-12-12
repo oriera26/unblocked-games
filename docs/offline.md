@@ -56,6 +56,14 @@ i l'usuari ha demanat explícitament tenir-los:
 - La targeta mostra l'estat (descarregant, instal·lat, esborrant) i l'usuari
   els pot esborrar quan vulguis.
 
+Els sis grans **no es publiquen** al lloc web: ocupen 220 MB i el lloc de
+GitHub Pages té un límit d'1 GB. Es baixen del mateix repositori
+(`raw.githubusercontent.com`), i el `service worker` els desa a la memòria
+cau igual que si s'haguessin baixat del lloc. Un cop baixats, es juguen
+sense xarxa com sempre. A l'app d'escriptori i al servidor local els fitxers
+són al disc, i allà no cal baixar res. Vegeu
+[desplegament.md](desplegament.md#els-fitxers-que-no-es-publiquen).
+
 ## El pedaç de volum
 
 Cada joc ha de tenir el mateix control de volum que la resta de l'aplicació.

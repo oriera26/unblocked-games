@@ -24,6 +24,7 @@
 
 import { OFFLINE_CACHE_NAME } from './config.js';
 import { gameSrc } from './game-path.js';
+import { offlineSource } from './offline-sources.js';
 
 /** Estat per `game.url`: { state, percent, bytes }. */
 const states = new Map();
@@ -287,10 +288,17 @@ function downloadViaServiceWorker(abs, url) {
 
 /** Baixada sense service worker: es llegeix el cos des de la pàgina. */
 async function downloadInPage(abs, url) {
-    const response = await fetch(abs, { cache: 'no-store' });
+    /* D'on es baixa: del lloc mateix (jocs locals) o del repositori (els
+       que no es publiquen perquè són massa grossos per al lloc). */
+    const source = offlineSource(abs);
+    const from = source || abs;
+
+    const response = await fetch(from, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-    const type = response.headers.get('content-type') || 'text/html';
+    /* El repositori serveix el HTML com a text; el joc s'ha de dibuixar
+       com un document. */
+    const type = source ? 'text/html' : (response.headers.get('content-type') || 'text/html');
     const total = Number(response.headers.get('content-length')) || 0;
     const cache = await caches.open(OFFLINE_CACHE_NAME);
 

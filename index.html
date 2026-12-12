@@ -17,7 +17,7 @@
          pàgina abans d'obrir el popup, i sense ell el popup ni s'obre.
          Si el domini del projecte canviés, això i firebase-config.js
          haurien de canviar alhora: tools/check-firebase.mjs ho comprova. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ibb.co https://*.ibb.co; media-src 'self' blob:; font-src 'self'; frame-src 'self' https://unblocked-games-by-ula.firebaseapp.com https://ported2browser.app https://ported2browser.pages.dev https://gamea.azgame.io; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://unblocked-games-by-ula.firebaseapp.com https://api.imgbb.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ibb.co https://*.ibb.co https://raw.githubusercontent.com; media-src 'self' blob: https://raw.githubusercontent.com; font-src 'self'; frame-src 'self' https://unblocked-games-by-ula.firebaseapp.com https://ported2browser.app https://ported2browser.pages.dev https://gamea.azgame.io; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://unblocked-games-by-ula.firebaseapp.com https://api.imgbb.com https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>UnblockedGames by Ula</title>
     <!-- Amb `defer` a propòsit: són 436 KB i, bloquejant, aturaven
          l'anàlisi de tot l'HTML — la barra de navegació no apareixia
@@ -462,7 +462,11 @@
 
     <!-- Abans del punt d'entrada, i un script clàssic a propòsit: si el
          mòdul no arriba a baixar-se (xarxa caiguda), aquest igualment
-         corre i, al cap d'uns segons, ofereix tornar-ho a provar. -->
+         corre i, al cap d'uns segons, ofereix tornar-ho a provar.
+
+         El mapa de les portades va abans de lqip.js: lqip.js el consulta
+         per saber on és cada portada (a imgBB o al lloc). -->
+    <script defer src="assets/js/image-urls.js"></script>
     <script defer src="assets/js/lqip.js"></script>
     <script defer src="assets/js/boot-watch.js"></script>
     <script type="module" src="assets/js/main.js"></script>
