@@ -66,6 +66,26 @@ moure i, sense botons, no hi hauria manera de tancar el joc.
 
 Ho decideix [`modal-controls.js`](../assets/js/modal-controls.js).
 
+### Al mòbil, el nav es redueix al logotip i al botó de menú
+
+En una pantalla de 640 px o menys, la barra de navegació no hi cap: hi ha el
+logotip a l'esquerra i el botó de tres línies a la dreta. La barra es queda
+amb aquesta sola fila, i en prémer el botó **cau sota un desplegable** amb
+totes les opcions: el segment de pestanyes (Jocs, Estadístiques, Social) i
+la fila de botons (cerca, actualització, configuració, tema i compte).
+
+La configuració, al seu torn, **s'obre com un desplegable dins del
+desplegable**: el panell de configuració no penja del botó (sortiria per la
+vora de la pantalla), sinó que ocupa tota l'amplada del desplegable, a sota
+de la fila de botons. I la llista d'idiomes, un tercer nivell, s'obre dins
+de la configuració. Res no queda fora de la targeta: el desplegable creix
+perquè hi cabgui tot.
+
+El desplegable es tanca amb el mateix botó, amb un clic fora, amb `Esc` i en
+canviar de pestanya (i llavors es tanca també la configuració); en passar a
+una pantalla més gran, es tanca sol. Ho decideix
+[`nav-menu.js`](../assets/js/nav-menu.js).
+
 ### Els jocs de Poki van al final
 
 El catàleg és enorme i la majoria venen de Poki. Però el llistat comença per

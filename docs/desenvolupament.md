@@ -54,7 +54,7 @@ tools\servidor-local.bat
 
 ### Les comprovacions
 
-`npm run check` executa `tools/check-all.mjs`, que fa catorze comprovacions:
+`npm run check` executa `tools/check-all.mjs`, que fa quinze comprovacions:
 
 | # | Què comprova |
 | --- | --- |
@@ -72,6 +72,15 @@ tools\servidor-local.bat
 | 12 | Que els botons del modal només apareguin quan es mou el ratí |
 | 13 | Que el mapa dels jocs offline remots coincideixi entre el service worker i el mòdul ES |
 | 14 | Que el precache del service worker i les exclusions del lloc publiquin existents i no deixin cap joc remot al lloc |
+| 15 | Que la maquetació estigui bé: el CSS es parseja, la graella omple l'amplada sense forats, les targetes 2x2 ocupen el doble i el nav del mòbil és un desplegable amb la configuració dins |
+
+La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
+Chromium) i fa seixanta-tres comprovacions de la maquetació a sis amplades
+de pantalla. Es pot fer sola:
+
+```bash
+node tools/test-layout.mjs
+```
 
 Amb `--open` obre els jocs en finestres reals ( útil per mirar-los a mà);
 sense això, no obre res.
@@ -133,7 +142,8 @@ Les regles de la casa:
 | Eina | Per a què serveix |
 | --- | --- |
 | `tools/server.js` | El servidor local (sense dependències) |
-| `tools/check-all.mjs` | Les catorze comprovacions |
+| `tools/check-all.mjs` | Les quinze comprovacions |
+| `tools/test-layout.mjs` | La maquetació: la graella, les targetes 2x2 i el nav del mòbil |
 | `tools/check-site-size.mjs` | La mida del lloc publicat, amb les exclusions del workflow |
 | `tools/build-site.mjs` | Prepara `_site/` (el que es publica) i en comprova la mida |
 | `tools/make-remote-list.mjs` | Genera la llista dels jocs remots i les exclusions del workflow |

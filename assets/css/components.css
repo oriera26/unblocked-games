@@ -364,12 +364,18 @@ html[dir="rtl"] .lang-menu {
 }
 .ula-toast[data-kind="ok"] { border-color: rgba(124, 252, 155, 0.45); }
 .ula-toast[data-kind="error"] { border-color: rgba(255, 138, 138, 0.45); }
- — SQUIRCLE · ⚡ OPT #4, #5, #6: sense drop-shadow, amb content-visibility i contain --- */
+/* — SQUIRCLE · ⚡ OPT #4, #5, #6: sense drop-shadow, amb content-visibility i contain --- */
 .card-wrapper {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
+    /* Quan la fila és més alta que la targeta —passa quan al costat hi
+       ha una targeta 2x2, que és el doble d'amplada i el doble
+       d'alçada— el contingut es centra en vertical. Si no, les
+       targetes petites quedarien penjades a dalt de la fila amb un
+       forat buit a sota. */
+    justify-content: center;
     cursor: pointer;
     transition: opacity 0.3s ease, transform 0.3s ease;
     opacity: 0;
@@ -463,13 +469,14 @@ html[dir="rtl"] .lang-menu {
 }
 
 /* --- Targetes 2x2 ---
-   Uns quants jocs ocupen dues files i dues columnes, com les
-   portades d'editorial. El requadre manté la proporció quadrada i el
-   títol va a sota, com a les targetes normals. */
-.card-wrapper.featured {
-    grid-column: span 2;
-    grid-row: span 2;
-}
+   Uns quants jocs ocupen dues columnes, com les portades
+   d'editorial. El requadre manté la proporció quadrada i el títol va
+   a sota, com a les targetes normals.
+
+   La graella és un `flex` (no un `grid`), així que el "span 2" del
+   grid ja no hi és: el doble d'amplada el dóna la regla
+   `.grid > .card-wrapper.featured` de `layout.css`, i l'alçada doble
+   surt sola perquè la portada és quadrada. */
 .card-wrapper.featured .card {
     aspect-ratio: 1;
 }
@@ -567,7 +574,9 @@ html[dir="rtl"] .lang-menu {
    peça és nova de caps i panses. */
 
 .hero-row {
-    grid-column: 1 / -1;
+    /* Ocupa la fila sencera. La graella és un `flex` (vegeu
+       `layout.css`), i això ho fa `flex: 1 0 100%`; aquí només es
+       reparteix en dues columnes el que hi ha a dins. */
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;

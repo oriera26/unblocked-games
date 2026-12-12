@@ -58,38 +58,106 @@
 
 @media (max-width: 640px) {
 
-    /* --- NAV en dues files ----------------------------------
+    /* --- NAV: logotip i botó de menú ---------------------------
        A menys de 640px, la píldora centrada dels enllaços es
        menja el logo per un costat i els botons per l'altre: cap
-       dels tres cap a la mateixa fila. La solució és fer-ho en
-       dues files i conservar-ho tot (res de menjar-se res).
+       dels tres cap a la mateixa fila. En lloc de fer-ho en dues
+       files (que deixava el nav alt i prim), el nav es redueix al
+       logotip i al botó de menú, i la resta viu dins del
+       desplegable que s'obre en tocar les tres línies.
 
-       L'ordre del DOM és nav-left, nav-center, nav-right. Sense
-       `order`, en embolicar la píldora del centre trencaria la
-       primera fila i els botons quedarien tots sols a una tercera. */
+       El desplegable (`.nav-panel`) cau sota la barra, que es queda
+       amb una sola fila: el logotip i el botó. Dins hi ha totes les
+       opcions —el segment de pestanyes i la fila de botons— i la
+       configuració s'hi obre com un desplegable més, dins d'un
+       desplegable. */
 
     nav {
         top: max(15px, calc(env(safe-area-inset-top, 0px) + 10px));
         width: calc(100% - 20px);
-        height: auto;
+        height: 56px;
         min-height: 56px;
         padding: 8px 12px;
-        flex-wrap: wrap;
-        row-gap: 6px;
-        column-gap: 10px;
-        border-radius: 24px;
+        border-radius: 28px;
+        /* La barra no creix mai: és el panell desplegable el que
+           apareix i desapareix. */
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
     }
 
-    .nav-left { order: 0; }
-    .nav-right { order: 1; gap: 10px; }
-    .nav-center {
-        order: 2;
-        position: static;
+    .nav-left {
+        order: 0;
+        gap: 10px;
+        min-width: 0;
+        /* Ocupa tota l'amplada del nav perquè el botó de menú quedi a
+           la dreta del logotip (i no al costat): el `space-between` del
+           nav no serveix de res, perquè quan el menú és tancat el
+           logotip és l'únic element visible. */
+        width: 100%;
+        justify-content: space-between;
+    }
+    .nav-burger { display: flex; flex: none; }
+
+    /* --- EL DESPLEGABLE -----------------------------------------
+       Una targeta que cau sota la barra del nav. Té el mateix vidre
+       i les mateixes vores que la barra, però amb un fons prou
+       opac: a sota hi ha el catàleg, i un menú translúcid no es
+       podria llegir. */
+    .nav-panel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+        background: var(--glass-menu-bg);
+        backdrop-filter: blur(14px) saturate(130%);
+        -webkit-backdrop-filter: blur(14px) saturate(130%);
+        border: 1px solid var(--glass-border-soft);
+        border-radius: 24px;
+        box-shadow:
+            var(--glass-shadow),
+            inset 0 1px 0 var(--glass-highlight);
+        /* Per damunt de la barra (que és `z-index: 1000`) i del
+           contingut, però per sota del modal. */
+        z-index: 1100;
+        /* Si amb la configuració i l'idioma oberts el desplegable
+           arriba massa baix, ha de poder-se desplaçar. */
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    nav.menu-open .nav-panel { display: flex; }
+
+    /* El segment de pestanyes: una fila tota, amb les pestanyes
+       repartides. `relative` i no `static`: el fons blau de la
+       pestanya activa és `position: absolute` i ha de penjar de la
+       píldora, no del desplegable (altrament el segment quedaria
+       desplaçat). */
+    nav.menu-open .nav-center {
+        display: flex;
+        position: relative;
         left: auto;
         transform: none;
-        flex: 1 0 100%;
+        flex: none;
+        width: 100%;
         justify-content: center;
         gap: 6px;
+    }
+
+    /* La fila de botons. */
+    nav.menu-open .nav-right {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--glass-border-soft);
     }
 
     .nav-link { font-size: 13px; padding: 6px 14px; }
@@ -100,10 +168,13 @@
     .theme-btn,
     .settings-btn { width: 34px; height: 34px; }
 
-    /* --- El contenidor ha de deixar lloc al nav de dues files --
+    /* --- El contenidor ha de deixar lloc al nav ----------------
        El `padding-top` es calcula des del mateix lloc d'on surt el
        nav, perquè en un iPhone amb notch la primera fila baixa tant
-       com baixa la franja d'estat. */
+       com baixa la franja d'estat. El nav ja és d'una sola fila,
+       així que el marge és el d'abans (105px) i no cal augmentar-lo:
+       el menú desplegat se superposa al contingut, que és el que es
+       fa amb qualsevol menú desplegable. */
     .container {
         padding-top: calc(max(15px, env(safe-area-inset-top, 0px) + 10px) + 105px);
         padding-left: 14px;
@@ -111,18 +182,17 @@
         padding-bottom: 150px;
     }
 
-    /* --- Cerca: en obrir-se cobreix el nav --------------------
-       Amb la barra oberta, logo + cerca + botons no caben a una
-       sola fila, així que l'obertura es converteix en una barra
-       damunt de tot. La posa la classe `.open` (el clic del botó),
-       no l'hover, que al mòbil no existeix. */
+    /* --- La cerca, dins del menú ------------------------------
+       Oberta, la cerca ocupa el seu propi espai al menú (una fila
+       tota) en lloc de cobrir el nav, que al mòbil només té el
+       logotip i el botó de menú. */
     .search-container.open {
-        position: absolute;
-        inset: 8px 10px;
-        z-index: 30;
-        background: var(--glass-bg-strong);
-        padding: 4px 6px;
-        border-radius: 18px;
+        position: static;
+        inset: auto;
+        z-index: auto;
+        background: var(--glass-bg-soft);
+        padding: 0;
+        border-radius: 30px;
     }
     .search-container.open .search-bar {
         flex: 1;
@@ -133,6 +203,10 @@
         pointer-events: all;
         /* Per sota de 16px el Safari fa zoom en enfocar el camp. */
         font-size: 16px;
+    }
+    nav.menu-open .search-container.open {
+        order: -1;
+        flex: 1 0 100%;
     }
 
     /* --- El modal es torna pantalla completa ------------------
@@ -181,8 +255,18 @@
        `115px` és el punt on un mòbil de 360px fa dues files i un
        de 414px n'hi fa tres. */
     .grid {
-        grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-        gap: 14px;
+        --card-min: 115px;
+        --card-gap: 14px;
+    }
+
+    /* --- Al mòbil no hi ha targetes 2x2 -------------------------
+       Els jocs de Poki, que a l'escriptori ocupen el doble (una
+       peça 2x2 dins la graella), en un mòbil no hi tenen lloc: en
+       dues columnes es quedarien amb la fila sencera i descol·locarien
+       la resta. Al mòbil tots els jocs són del mateix tamany, i el
+       doble d'amplada torna a l'escriptori. */
+    .grid > .card-wrapper.featured {
+        flex: 1 1 var(--card-min);
     }
 
     /* --- Estadístiques --------------------------------------- */
@@ -201,19 +285,67 @@
     .game-badge { margin-left: 4px; }
 
     /* --- Menú de configuració dins la pantalla ----------------
-       El menú es desancora del botó: `.settings-wrap` deixa de ser la
-       seva referència i passa a ser-ho el nav. A ≤640 el botó de
-       Configuració és prou a l'esquerra (hi ha els botons de tema i
-       de cerca al seu costat) perquè un menú de 320px li surti per
-       l'altra banda de la pantalla. Enganxat al nav, `right: 0` el
-       deixa sempre dins i `top: 100%` el cau per sota de les dues
-       files, sense tapar els enllaços. */
-    .settings-wrap { position: static; }
+       La configuració és un desplegable dins del desplegable: el
+       panell de configuració no penja del botó (el botó és al mig
+       de la fila i un panell de 320px ancorat a ell sortiria per
+       la vora de la pantalla), sinó que ocupa tota l'amplada del
+       desplegable, a sota de la fila de botons.
+
+       `display: contents` fa el treball: el contenidor del botó
+       desapareix com a caixa i el panell es converteix en un
+       element més de la fila, que ocupa una fila sencera
+       (`flex: 1 0 100%`). El desplegable creix perquè hi cabgui,
+       de manera que res no queda fora de la targeta. */
+    .settings-wrap { display: contents; }
     .settings-menu {
+        position: static;
+        flex: 1 0 100%;
+        display: none;
         min-width: 0;
-        width: min(320px, calc(100vw - 24px));
+        width: auto;
+        max-width: none;
+        transform: none;
+        opacity: 1;
+        background: var(--glass-bg-soft);
+        border-radius: 18px;
     }
-    .lang-select { width: 104px; }
+    .settings-menu.open {
+        display: block;
+        transform: none;
+    }
+
+    /* El panell apareix i desapareix amb `display`, de manera que no
+       pot fer la transició de l'escriptori. El que es veu és una
+       entrada curta, que és el que diu que s'ha desplegat. */
+    @keyframes nav-subpanel {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .settings-menu.open { animation: nav-subpanel 0.2s ease; }
+        .lang-select.open .lang-menu { animation: nav-subpanel 0.18s ease; }
+    }
+
+    /* --- L'idioma, un tercer nivell ----------------------------
+       La llista d'idiomes (~100 files) s'obre dins del panell de
+       configuració i ocupa tota l'amplada, en lloc de flotar a la
+       dreta, on no hi cabia. Com que el contenidor del botó
+       desapareix (`display: contents`), la llista passa a ser un
+       element més de la fila de l'idioma i salta a la línia
+       següent. */
+    .lang-select { display: contents; }
+    .settings-item-lang { flex-wrap: wrap; }
+    .lang-trigger { width: 116px; flex: none; }
+    .lang-menu {
+        position: static;
+        display: none;
+        flex: 1 0 100%;
+        width: auto;
+        max-height: 220px;
+        transform: none;
+        opacity: 1;
+    }
+    .lang-select.open .lang-menu { display: block; }
 
     /* --- Vista 404 ------------------------------------------- */
     .error-container { margin-top: 40px; padding: 44px 20px; }
@@ -236,7 +368,7 @@
     .stats-title { font-size: 22px; }
     .stat-card { padding: 12px; }
     .stat-value { font-size: 22px; }
-    .lang-select { width: 96px; }
+    .lang-trigger { width: 104px; }
 }
 
 /* ============================================================
@@ -245,13 +377,16 @@
 
 @media (min-width: 1440px) {
     /* En un monitor de 2K la graella pot aprofitar més ample en
-       lloc de deixar barreres als costats. */
-    /* L'amplada ara viu al `.view` centrat dins del contenidor d'ample
-       complet, que és qui rep la roda del ratolí. */
+       lloc de deixar barreres als costats. L'amplada ara viu al
+       `.view` centrat dins del contenidor d'ample complet, que és
+       qui rep la roda del ratolí; el catàleg, en canvi, s'escampa
+       de banda a banda (vegeu `#view-arcade` a layout.css). */
     .container > .view { max-width: 1200px; }
     .grid {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 22px;
+        /* Targetes una mica més grans: amb tota l'amplada, 140px de
+           mínim donaria targetes massa petites. */
+        --card-min: 180px;
+        --card-gap: 22px;
     }
 }
 

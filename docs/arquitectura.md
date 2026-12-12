@@ -32,6 +32,14 @@ Un sol document: la barra de navegació, el catàleg, el modal del joc i els
 avís (mòbil, joc no disponible). Els mòduls i les traduccions s'hi carreguen
 amb `defer`, i el manifest i la CSP hi són declarats.
 
+El nav té tres parts: el logotip (`nav-left`), les pestanyes (`nav-center`) i
+els botons (`nav-right`). Les dues darreres van dins d'un `nav-panel`, que a
+l'escriptori fa `display: contents` (és a dir, no hi ha cap caixa: el nav
+continua sent una sola fila) i al mòbil és el **desplegable que cau sota la
+barra**, amb totes les opcions dins. La configuració s'hi obre com un
+desplegable més: al mòbil el panell de configuració surt del fluxu del botó
+(`display: contents`) i ocupa tota l'amplada del desplegable.
+
 La **CSP** és la primera línia de defensa: `script-src 'self'` vol dir que
 només s'executa codi del mateix origen. Als jocs de tercers els hi encua el
 servei que els publica; el nostre codi no s'hi barreja.
@@ -51,6 +59,8 @@ responsabilitat:
 | `player.js` | Obre el joc dins del modal, decideix l'aïllament i gestiona el volum |
 | `modal-controls.js` | Els botons del modal només quan es mou el ratí |
 | `router.js` | Les vistes (`arcade`, `stats`, `404`) sense recàrrega |
+| `nav-menu.js` | El desplegable del nav al mòbil (logotip + botó de tres línies) |
+| `grid-fit.js` | El topall de la mida de les targetes de la graella |
 | `state.js` | Progrés, favorits i ratxa al `localStorage` |
 | `volume.js`, `game-volume.js` | El volum de cada joc, dins i fora del requadre |
 | `offline-games.js`, `offline.js` | Els jocs que es poden baixar i la seva memòria cau |

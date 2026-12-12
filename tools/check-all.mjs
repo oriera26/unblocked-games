@@ -20,6 +20,9 @@
  *      service worker i el mòdul ES.
  *  13. Que el precache del service worker i les exclusions del lloc
  *      publiquin existents i no deixin cap joc remot al lloc.
+ *  14. Que la maquetació estigui bé: el CSS es parseja, la graella
+ *      omple l'amplada sense forats, les targetes 2x2 ocupen el doble
+ *      i el nav del mòbil es redueix al logotip i al botó de menú.
  *
  * Ús: node tools/check-all.mjs [--no-open]
  */
@@ -516,6 +519,31 @@ await check('14. El lloc publicat: precache i exclusions coherents', async () =>
 
     assert(problemes.length === 0, problemes.slice(0, 8).join('; '));
     return `${urls.length} al precache, ${exclusions.length} exclusions, ${REMOTE_GAMES.size} jocs remots`;
+});
+
+await check('15. Maquetació: la graella, les targetes 2x2 i el nav del mòbil', async () => {
+    /* La prova de maquetació necessita un navegador (Edge instal·lat),
+       així que es deixa fora de la resta: si en aquest ordinador no
+       hi ha navegador, la comprovació no ha de fer fallar totes les
+       altres. */
+    const script = resolve(ROOT, 'tools/test-layout.mjs');
+    assert(existsSync(script), 'no hi ha tools/test-layout.mjs');
+    let sortida = '';
+    let codi = 0;
+    try {
+        sortida = execFileSync(process.execPath, [script], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: 10 * 60 * 1000
+        });
+    } catch (err) {
+        sortida = `${err.stdout ?? ''}${err.stderr ?? ''}`;
+        codi = err.status ?? 1;
+    }
+    const fallides = sortida.split(/\r?\n/).filter((l) => l.startsWith('❌'));
+    assert(codi === 0, `${fallides.length} comprovació(ns) fallen: ${fallides.join(' | ')}`);
+    const totals = sortida.split(/\r?\n/).filter((l) => l.startsWith('✅')).length;
+    return `${totals} comprovacions correctes`;
 });
 
 console.log(`\n${checks.length - failures}/${checks.length} comprovacions correctes.`);

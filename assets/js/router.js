@@ -38,11 +38,19 @@ function markNav(id) {
  *
  * Depèn de les mides reals dels elements, així que s'ha de cridar amb
  * maquetat fet; el moviment el fa la transició CSS del fons.
+ *
+ * Al mòbil, la píldola viu dins del menú desplegable: quan el menú
+ * és tancat no té mida, i llavors no es toca el fons (es conserva
+ * la darrera posició bona). El menú el torna a col·locar quan s'obre.
  */
-function moveNavPill() {
+export function moveNavPill() {
     const active = document.querySelector('.nav-link.active');
     const bg = document.getElementById('activeTab');
     if (!active || !bg) return;
+
+    /* Sense mida no hi ha res a col·locar: això passa quan la píldola
+       està amagada (menú del mòbil tancat). */
+    if (!active.offsetWidth) return;
 
     bg.style.width = `${active.offsetWidth}px`;
     bg.style.left = `${active.offsetLeft}px`;
@@ -193,7 +201,22 @@ export function startRouter({ onArrive } = {}) {
 
     const center = document.querySelector('.nav-center');
     if (center && typeof ResizeObserver === 'function') {
-        new ResizeObserver(() => requestAnimationFrame(moveNavPill)).observe(center);
+        const ro = new ResizeObserver(() => requestAnimationFrame(moveNavPill));
+        ro.observe(center);
+        /* Al mòbil la píldora ocupa tota l'amplada del desplegable: el
+           seu contenidor no canvia de mida, però el text de les
+           pestanyes sí que pot canviar (amb l'idioma, o quan la font
+           carrega tard i el text es torna a dibuixar amb les mides
+           bones). Es observen les pestanyes per saber quan s'ha de
+           tornar a col·locar el fons blau. */
+        for (const link of center.querySelectorAll('.nav-link')) ro.observe(link);
+    }
+
+    /* La font del nav pot arribar després de la primera pintada: les
+       pestanyes canvien de mida i el fons blau es queda a l'antic
+       lloc. */
+    if (document.fonts?.ready) {
+        document.fonts.ready.then(() => requestAnimationFrame(moveNavPill));
     }
 
     return viewFromUrl();

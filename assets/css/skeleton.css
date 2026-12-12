@@ -45,7 +45,10 @@ body.dark-theme .logo-img.logo-loading {
    provar. */
 
 .boot-fallback {
-    grid-column: 1 / -1;
+    /* La graella és un `flex` (vegeu `layout.css`): el panell ocupa
+       la fila sencera amb `flex: 1 0 100%`, que és l'equivalent de
+       l'antic `grid-column: 1 / -1`. */
+    flex: 1 0 100%;
     display: flex;
     flex-direction: column;
     align-items: center;

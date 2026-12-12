@@ -39,6 +39,8 @@ import { startDetection } from './detection.js';
 import { initI18n, onLangChange, t } from './i18n.js';
 import { initPlayerMenu } from './volume.js';
 import { initModalControls } from './modal-controls.js';
+import { initNavMenu } from './nav-menu.js';
+import { initGridFit } from './grid-fit.js';
 import { initUpdate } from './update.js';
 import { hideBootScreen } from './boot-screen.js';
 import { endQuietReload, isQuietReload, readQuietState } from './quiet-mode.js';
@@ -706,6 +708,11 @@ async function start() {
     optimitzaOrba();
     initGate();
     bindOfflineNotice();
+
+    /* El desplegable del nav (mòbil) i el topall de la mida de les
+       targetes: tots dos depenen de la mida de la finestra. */
+    initNavMenu();
+    initGridFit();
 
     initSettings();
     initCacheControl();

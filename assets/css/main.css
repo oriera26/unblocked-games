@@ -147,6 +147,7 @@ body.performance-mode #orb-1,
 body.performance-mode::after { display: none !important; }
 
 body.performance-mode nav,
+body.performance-mode .nav-panel,
 body.performance-mode .nav-center,
 body.performance-mode .nav-link:hover,
 body.performance-mode .category-pill-wrapper,

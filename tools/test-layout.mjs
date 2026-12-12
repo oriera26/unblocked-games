@@ -1,0 +1,493 @@
+#!/usr/bin/env node
+/**
+ * test-layout.mjs · prova end-to-end de la maquetació.
+ *
+ * Tres coses que no es veuen en les proves de dades, però que es
+ * trencen de vegades i costen molt de trobar:
+ *
+ *   1. Que el CSS es parseja com toca. Un comentari amb l'obertura
+ *      trencada (`—` en lloc de `/*`) fa que el navegador s'ofereixi
+ *      la regla següent: el selector es converteix en una barreja de
+ *      paraules i la regla deixa d'existir sense cap error visible.
+ *      Aquest cas ja va passar: la regla `.card-wrapper` es va perdre
+ *      i les targetes es van quedar sense `position: relative`.
+ *
+ *   2. Que la graella de jocs omple l'amplada i no deixa forats a la
+ *      darrera fila. La graella és un `flex` (no un `grid`) justament
+ *      per això: en un grid, la fila a meitat deixa buits.
+ *
+ *   3. Que el nav del mòbil es redueix al logotip i al botó de menú,
+ *      i que el desplegable que cau sota la barra conté el segment de
+ *      pestanyes, la resta de botons i el desplegable de configuració
+ *      (un desplegable dins d'un altre), tot dins de la pantalla.
+ *
+ *   4. Que les targetes 2x2 (els jocs de Poki) ocupen el doble
+ *      d'amplada a l'escriptori i a la tauleta, que la portada
+ *      continua sent quadrada, que no deixen forats a la fila i que
+ *      al mòbil no apareixen: allà tots els jocs són iguals.
+ *
+ * Cal el navegador Edge instal·lat (s'obre amb `channel: 'msedge'`).
+ *
+ * Ús:
+ *   node tools/test-layout.mjs
+ */
+import { createStaticServer } from './server.js';
+import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
+
+const server = createStaticServer();
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+const browser = await chromium.launch({ channel: 'msedge' });
+/* Sense service worker: el que es vol comprovar és el CSS del
+   repositori, no el que pot tenir a la memòria cau. */
+const context = await browser.newContext({ serviceWorkers: 'block' });
+
+/* La pàgina es recarrega sola quan detecta contingut nou: `update.js`
+   ho comprova quatre segons després d'arribar i, sense service worker,
+   acaba recarregant la pàgina igualment. A les proves això trencaria
+   el test a mitjan camí (l'element clicat desapareix i el clic no
+   arriba a fer res), així que el navegador arrenca amb la versió
+   ja recordada: no hi ha res nou i la pàgina es queda quieta. */
+const versio = JSON.parse(
+    await readFile(new URL('../version.json', import.meta.url), 'utf8')
+).version;
+await context.addInitScript((v) => {
+    try {
+        localStorage.setItem('ula:content-version', v);
+    } catch {
+        /* sense espai o sense permís: no és greu */
+    }
+}, versio);
+
+let errors = 0;
+function comprova(etiqueta, ok, detall = '') {
+    console.log(`${ok ? '✅' : '❌'} ${etiqueta}${detall ? ' — ' + detall : ''}`);
+    if (!ok) errors++;
+}
+
+/* ================================================================
+   1. El CSS es parseja
+   ================================================================ */
+
+console.log('=== el CSS es parseja ===');
+{
+    const page = await context.newPage();
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+
+    const info = await page.evaluate(() => {
+        /* Selectors suspects: si un comentari s'ha trencat, el selector
+           que en surt és una barreja de paraules. */
+        const suspects = [];
+        for (const sheet of document.styleSheets) {
+            let rules;
+            try { rules = sheet.cssRules; } catch { continue; }
+            for (const r of rules) {
+                const s = r.selectorText;
+                if (!s) continue;
+                if (/[—–⚡·]/.test(s) || /\s{2,}/.test(s)) {
+                    suspects.push({ full: sheet.href?.split('/').pop(), sel: s.slice(0, 100) });
+                }
+            }
+        }
+        const card = document.querySelector('#gameGrid > .card-wrapper');
+        const cs = card ? getComputedStyle(card) : null;
+        return {
+            suspects,
+            card: cs ? {
+                display: cs.display,
+                position: cs.position,
+                cursor: cs.cursor,
+                contain: cs.contain,
+                contentVisibility: cs.contentVisibility,
+            } : null,
+        };
+    });
+
+    comprova('cap selector trencat', info.suspects.length === 0,
+        info.suspects.map((s) => `${s.full}: ${s.sel}`).join(' | '));
+    comprova('la regla `.card-wrapper` s’aplica', !!info.card
+        && info.card.display === 'flex'
+        && info.card.position === 'relative'
+        && info.card.cursor === 'pointer',
+        info.card ? JSON.stringify(info.card) : 'no hi ha cap targeta');
+
+    await page.close();
+}
+
+/* ================================================================
+   2. La graella omple l'amplada
+   ================================================================ */
+
+console.log('\n=== la graella omple l’amplada ===');
+for (const width of [1920, 1440, 1280, 1024, 768, 390]) {
+    const page = await context.newPage();
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    /* Les targetes apareixen quan l'aplicació ja ha arrencat: fins
+       llavors el router encara no escolta les pestanyes. */
+    await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+
+    const m = await page.evaluate(() => {
+        const grid = document.getElementById('gameGrid');
+        if (!grid) return null;
+        const g = grid.getBoundingClientRect();
+        const cards = [...grid.querySelectorAll(':scope > .card-wrapper')];
+        if (!cards.length) return { error: 'no hi ha targetes' };
+
+        /* Agrupa les targetes per fila. Es fa servir `offsetTop` (la
+           posició de maquetació) i no `getBoundingClientRect`: les
+           targetes tenen una animació d'entrada que les despla uns
+           píxels, i així les files quedarien trencades. */
+        const files = [];
+        for (const c of cards) {
+            const fila = files.find((f) => Math.abs(f.top - c.offsetTop) < 2);
+            if (fila) fila.items.push(c.getBoundingClientRect());
+            else files.push({ top: c.offsetTop, items: [c.getBoundingClientRect()] });
+        }
+
+        const drets = files.map((f) => Math.max(...f.items.map((i) => i.right)));
+        const esquerres = files.map((f) => Math.min(...f.items.map((i) => i.left)));
+        return {
+            /* La primera fila ha de tocar les dues vores del contingut. */
+            voraEsq: Math.round(esquerres[0] - g.left),
+            voraDre: Math.round(g.right - drets[0]),
+            /* Les files amb tres targetes o més han d'omplir l'amplada.
+               Les que en tenen menys topen amb `--card-max` (una sola
+               targeta no ha d'ocupar tota la pantalla) i llavors es
+               centren: el buit sobrant es reparteix. */
+            forats: files.map((f, i) => ({
+                targetes: f.items.length,
+                dre: Math.round(g.right - drets[i]),
+                esq: Math.round(esquerres[i] - g.left),
+            })).filter((x) => x.targetes >= 3 && x.dre > 2),
+            /* Les files curtes han d'estar centrades. */
+            descentrades: files.map((f, i) => ({
+                targetes: f.items.length,
+                esq: Math.round(esquerres[i] - g.left),
+                dre: Math.round(g.right - drets[i]),
+            })).filter((x) => x.targetes < 3 && Math.abs(x.esq - x.dre) > 3),
+            files: files.map((f) => f.items.length),
+            /* Les portades han de seguir sent quadrades. Només es
+               comproven les targetes que el navegador ha maquetat de
+               debò: les que queden lluny de la pantalla tenen
+               `content-visibility: auto` i el navegador no les calcula
+               (l'amplada la sap el flex, però l'alçada és la de
+               reserva, no la real). */
+            quadrades: cards.map((c) => {
+                const img = c.querySelector('.card');
+                if (!img) return { classe: c.className, error: 'sense portada' };
+                const w = c.getBoundingClientRect();
+                /* Només les que es veuen: aquestes sí que estan
+                   maquetades. */
+                if (w.bottom <= 0 || w.top >= window.innerHeight) return null;
+                const r = img.getBoundingClientRect();
+                return {
+                    classe: c.className,
+                    w: Math.round(r.width * 10) / 10,
+                    h: Math.round(r.height * 10) / 10,
+                };
+            }).filter((x) => x !== null)
+                .filter((x) => x.error || Math.abs(x.w - x.h) >= 2),
+        };
+    });
+
+    if (!m || m.error) {
+        comprova(`${width}px: la graella es dibuixa`, false, m?.error || 'no hi ha graella');
+    } else {
+        comprova(`${width}px: sense vores buides als laterals`,
+            m.voraEsq <= 2 && m.voraDre <= 2,
+            `esq=${m.voraEsq} dre=${m.voraDre}`);
+        comprova(`${width}px: cap fila amb forats`, m.forats.length === 0,
+            `files=${m.files.join(',')} forats=${JSON.stringify(m.forats)}`);
+        comprova(`${width}px: les files curtes estan centrades`, m.descentrades.length === 0,
+            JSON.stringify(m.descentrades));
+        comprova(`${width}px: les portades són quadrades`, m.quadrades.length === 0,
+            JSON.stringify(m.quadrades.slice(0, 4)));
+    }
+    await page.close();
+}
+
+/* ================================================================
+   3. Les targetes 2x2 (els jocs de Poki)
+   ================================================================ */
+
+console.log('\n=== les targetes 2x2 ===');
+/* A l'escriptori i a la tauleta hi ha targetes que ocupen el doble
+   (una peça 2x2 dins la graella); al mòbil no: allà tots els jocs
+   són del mateix tamany. */
+for (const { width, doble } of [
+    { width: 1920, doble: true },
+    { width: 1024, doble: true },
+    { width: 768, doble: true },
+    { width: 641, doble: true },
+    { width: 640, doble: false },
+    { width: 390, doble: false },
+]) {
+    const page = await context.newPage();
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+    await page.waitForTimeout(600);
+
+    /* Simula una fila amb targetes 2x2: les mateixes que hi ha al
+       final del catàleg (els jocs de Poki). Es marquen targetes de la
+       primera fila, que és la que es veu a pantalla: les que queden
+       lluny no estan maquetades pel navegador (tenen
+       `content-visibility: auto`) i les seves mides no serien reals. */
+    await page.evaluate(() => {
+        const cards = [...document.querySelectorAll('#gameGrid > .card-wrapper')];
+        const primeraFila = cards.filter((c) => c.offsetTop === cards[0].offsetTop);
+        /* L'última de la fila sempre, i una de més si la fila és
+           prou llarga (al mòbil la fila només en té dues). */
+        const marques = new Set([primeraFila.length - 1]);
+        if (primeraFila.length > 3) marques.add(2);
+        marques.forEach((i) => primeraFila[i]?.classList.add('featured'));
+    });
+    await page.waitForTimeout(400);
+
+    const m = await page.evaluate(() => {
+        const grid = document.getElementById('gameGrid');
+        const g = grid.getBoundingClientRect();
+        const cards = [...grid.querySelectorAll(':scope > .card-wrapper')];
+
+        const files = [];
+        for (const c of cards) {
+            const fila = files.find((f) => Math.abs(f.top - c.offsetTop) < 2);
+            if (fila) fila.items.push(c); else files.push({ top: c.offsetTop, items: [c] });
+        }
+        const fila = files.find((f) => f.items.some((c) => c.classList.contains('featured')));
+        if (!fila) return { error: 'no hi ha cap fila amb targetes 2x2' };
+
+        const dades = fila.items.map((c) => {
+            const cover = c.querySelector('.card');
+            const r = c.getBoundingClientRect();
+            const cr = cover.getBoundingClientRect();
+            return {
+                feat: c.classList.contains('featured'),
+                w: r.width,
+                cw: cr.width,
+                ch: cr.height,
+                /* Distància de la portada al capdamunt de la targeta:
+                   si el contingut està centrat, no és zero. */
+                top: cr.top - r.top,
+            };
+        });
+
+        const normals = dades.filter((x) => !x.feat);
+        const grans = dades.filter((x) => x.feat);
+
+        /* L'amplada d'una columna: la de la targeta normal més
+           estreta. (Una targeta sola a la fila s'estira tota, així que
+           no serveix com a referència.) */
+        const refer = Math.min(
+            ...cards.filter((c) => !c.classList.contains('featured'))
+                .map((c) => c.getBoundingClientRect().width));
+        /* La separació real entre targetes (canvia amb la mida). */
+        const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+
+        const dreta = Math.max(...fila.items.map((c) => c.getBoundingClientRect().right));
+        return {
+            normals: normals.length,
+            grans: grans.length,
+            /* Una targeta 2x2 ha de ser el doble d'amplada que una de
+               normal (és a dir, dues columnes amb la separació de
+               mig), i la portada ha de continuar sent quadrada. */
+            ample: grans.length > 0 ? grans[0].w : 0,
+            ampleEsperada: refer > 0 ? 2 * refer + gap : 0,
+            ampladaNormal: refer,
+            quadrades: grans.every((x) => Math.abs(x.cw - x.ch) < 2),
+            mides: grans.map((x) => `${x.cw}|${x.ch}`),
+            /* El contingut de les targetes petites s'ha de centrar en
+               la fila: si quedés a dalt, hi hauria un forat buit a
+               sota (la fila és el doble d'alta per culpa de la 2x2). */
+            centrades: normals.length === 0 || normals.every((x) => x.top > 20),
+            forat: Math.round(g.right - dreta),
+        };
+    });
+
+    if (m.error) {
+        comprova(`${width}px: hi ha una fila amb targetes 2x2`, false, m.error);
+    } else if (doble) {
+        comprova(`${width}px: la targeta 2x2 és el doble d'amplada`,
+            Math.abs(m.ample - m.ampleEsperada) <= 4,
+            `amplada=${Math.round(m.ample)} esperada=${Math.round(m.ampleEsperada)}`);
+        comprova(`${width}px: la portada 2x2 és quadrada`, m.quadrades,
+            `mides=${m.mides.join(',')}`);
+        comprova(`${width}px: les targetes petites queden centrades a la fila`,
+            m.centrades);
+    } else {
+        /* Al mòbil no hi ha 2x2: la targeta marcada és de la mateixa
+           amplada que les altres. */
+        comprova(`${width}px: no hi ha targetes 2x2`,
+            Math.abs(m.ample - m.ampladaNormal) <= 2,
+            `amplada=${Math.round(m.ample)} normal=${Math.round(m.ampladaNormal)}`);
+    }
+    comprova(`${width}px: la fila no deixa forat a la dreta`,
+        m.forat <= 2, `forat=${m.forat}px`);
+
+    await page.close();
+}
+
+/* ================================================================
+   4. El nav del mòbil
+   ================================================================ */
+
+console.log('\n=== el nav del mòbil ===');
+{
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+
+    const visible = (sel) => page.evaluate((s) => {
+        const el = document.querySelector(s);
+        if (!el) return false;
+        const cs = getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
+    }, sel);
+
+    const geo = await page.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const nav = r('nav');
+        const logo = r('#logoLink');
+        const burger = r('#navBurger');
+        return {
+            navDret: Math.round(nav.right),
+            logoDret: Math.round(logo.right),
+            burgerEsq: Math.round(burger.left),
+            mateixaFila: Math.abs(logo.top - burger.top) < 14,
+        };
+    });
+
+    comprova('el botó de menú es veu', await visible('#navBurger'));
+    comprova('amb el menú tancat no hi ha pestanyes ni botons',
+        !(await visible('.nav-center')) && !(await visible('.nav-right')));
+    comprova('el logotip és a l’esquerra i el botó a la dreta',
+        geo.logoDret < geo.burgerEsq && geo.burgerEsq > geo.navDret - 60 && geo.mateixaFila,
+        JSON.stringify(geo));
+
+    await page.click('#navBurger');
+    await page.waitForTimeout(500);
+
+    comprova('el menú obert mostra el segment de pestanyes', await visible('.nav-center'));
+    comprova('el menú obert mostra els botons', await visible('.nav-right'));
+    const pestanyes = await page.evaluate(() =>
+        [...document.querySelectorAll('.nav-link')].map((l) => l.textContent.trim()));
+    comprova('hi ha les tres pestanyes', pestanyes.length === 3, pestanyes.join(' / '));
+
+    /* El segment blau ha de coincidir amb la pestanya activa. El
+       segment llisca amb una transició de 0,45 s, així que cal
+       esperar que s'aturi abans de comparar les mides. */
+    const segment = await page.waitForFunction(() => {
+        const bg = document.getElementById('activeTab').getBoundingClientRect();
+        const link = document.querySelector('.nav-link.active').getBoundingClientRect();
+        return Math.abs(bg.left - link.left) < 2 && Math.abs(bg.width - link.width) < 2;
+    }, null, { timeout: 5000 }).then(() => true).catch(async () => {
+        const d = await page.evaluate(() => {
+            const bg = document.getElementById('activeTab');
+            const active = document.querySelector('.nav-link.active');
+            const b = bg.getBoundingClientRect();
+            const a = active.getBoundingClientRect();
+            return `bg=${Math.round(b.left)}x${Math.round(b.width)} link=${Math.round(a.left)}x${Math.round(a.width)} ` +
+                `style=${bg.style.left}/${bg.style.width} offset=${active.offsetLeft}/${active.offsetWidth} ` +
+                `pare=${active.offsetParent?.className}`;
+        });
+        return d;
+    });
+    comprova('el segment blau és sota la pestanya activa', segment === true, segment === true ? '' : segment);
+
+    /* El desplegable ha de ser una targeta apart, que cau sota la
+       barra del nav (que es queda amb una sola fila). */
+    const panel = await page.evaluate(() => {
+        const p = document.getElementById('navMenu').getBoundingClientRect();
+        const n = document.querySelector('nav').getBoundingClientRect();
+        return {
+            sota: p.top >= n.bottom,
+            dinsPantalla: p.left >= 0 && p.right <= window.innerWidth && p.bottom <= window.innerHeight,
+            ample: Math.round(p.width),
+            navAlada: Math.round(n.height),
+        };
+    });
+    comprova('el desplegable cau sota la barra del nav', panel.sota,
+        `nav=${panel.navAlada}px`);
+    comprova('el desplegable no surt de la pantalla', panel.dinsPantalla,
+        `ample=${panel.ample}px`);
+
+    /* El desplegable de configuració ha de quedar dins del desplegable
+       del nav: és un desplegable dins d'un altre, no un panell flotant
+       que penga per fora. */
+    await page.click('#settingsBtn');
+    await page.waitForTimeout(500);
+    const config = await page.evaluate(() => {
+        const m = document.getElementById('settingsMenu');
+        const r = m.getBoundingClientRect();
+        const p = document.getElementById('navMenu').getBoundingClientRect();
+        return {
+            obert: m.classList.contains('open'),
+            dinsDelPanel: r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1,
+            dinsPantalla: r.left >= 0 && r.right <= window.innerWidth,
+        };
+    });
+    comprova('el desplegable de configuració s’obre', config.obert);
+    comprova('el desplegable de configuració és dins del desplegable del nav',
+        config.dinsDelPanel, JSON.stringify(config));
+    comprova('el desplegable de configuració queda dins de la pantalla',
+        config.dinsPantalla);
+
+    /* I la llista d'idiomes, un tercer nivell, dins de la
+       configuració. */
+    await page.click('#langTrigger');
+    await page.waitForTimeout(400);
+    const idioma = await page.evaluate(() => {
+        const l = document.getElementById('langMenu').getBoundingClientRect();
+        const c = document.getElementById('settingsMenu').getBoundingClientRect();
+        return {
+            obert: document.getElementById('langMenu').classList.contains('open') ||
+                document.getElementById('langSelect').classList.contains('open'),
+            dins: l.left >= c.left - 1 && l.right <= c.right + 1,
+        };
+    });
+    comprova('la llista d’idiomes s’obre dins de la configuració',
+        idioma.obert && idioma.dins, JSON.stringify(idioma));
+
+    /* En tancar el desplegable del nav, la configuració s'ha de
+       tancar també: si no, en reobrir-la sortiria sola. */
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    const tancatTot = await page.evaluate(() => ({
+        nav: document.querySelector('nav').classList.contains('menu-open'),
+        config: document.getElementById('settingsMenu').classList.contains('open'),
+    }));
+    comprova('en tancar el menú es tanca també la configuració',
+        !tancatTot.nav && !tancatTot.config, JSON.stringify(tancatTot));
+
+    /* Tancar el menú en canviar de pestanya. */
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    await page.click('#link-stats');
+    await page.waitForTimeout(800);
+    const tancat = await page.evaluate(() => ({
+        obert: document.querySelector('nav').classList.contains('menu-open'),
+        vista: document.querySelector('.view.active')?.id,
+    }));
+    comprova('en canviar de pestanya el menú es tanca', !tancat.obert && tancat.vista === 'view-stats',
+        JSON.stringify(tancat));
+
+    /* En tornar a escriptori, el nav ha de tornar a ser el de sempre. */
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.waitForTimeout(600);
+    comprova('a escriptori el botó de menú desapareix', !(await visible('#navBurger')));
+    comprova('a escriptori hi ha el segment i els botons',
+        (await visible('.nav-center')) && (await visible('.nav-right')));
+
+    await page.close();
+}
+
+await browser.close();
+server.close();
+
+console.log(errors === 0 ? '\nTotes les comprovacions són correctes.' : `\n${errors} comprovació(ns) fallen.`);
+process.exit(errors === 0 ? 0 : 1);

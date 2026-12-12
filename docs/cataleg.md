@@ -96,6 +96,48 @@ La versió de 140 px i el LQIP sí que són al lloc, perquè són lleugeres i
 s'han de veure de seguida. Ho explica
 [desplegament.md](desplegament.md#els-fitxers-que-no-es-publiquen).
 
+## La graella
+
+Les targetes es col·loquen en una graella que ocupa tota l'amplada
+del contenidor, sense vores buides als laterals: en un monitor de 1920 px
+el catàleg s'escorre de banda a banda, i les vistes que sí que tenen
+columnes laterals (estadístiques, social) es mantenen centrades.
+
+La graella és un `flex` i no un `grid` per un motiu concret: en un grid,
+la darrera fila (la que queda a meitat) deixa forats a la dreta, perquè
+les columnes que sobren no es recapten. En un `flex` amb `flex-wrap`, la
+línia a meitat estira les seves targetes i la fila omple l'amplada de
+debò.
+
+Hi ha un topall, però: `assets/js/grid-fit.js` calcula `--card-max` (quatre
+columnes) perquè una targeta sola — una cerca amb un resultat — no s'estigui
+tota l'amplada de la pantalla. Quan una fila topa amb el topall, queda
+centrada: el buit sobrant es reparteix i no queda tot a la dreta.
+
+El mateix mòdul calcula `--card-min`, que és l'amplada mínima d'una
+targeta i el que decideix quantes columnes hi caben. Els punts de tall
+del CSS el canvien (140 px per defecte, 115 px al mòbil, 180 px a partir
+de 1440 px).
+
+### Les targetes 2x2
+
+Els jocs de Poki (`featured: true`) ocupaven dues files i dues columnes
+quan la graella era un `grid`. Ara que la graella és un `flex`, el doble
+d'amplada el dóna la regla `.grid > .card-wrapper.featured`: el doble de
+base i el doble de creixement. L'alçada doble surt sola, perquè la
+portada és quadrada.
+
+Una fila amb una targeta 2x2 és el doble d'alta que les altres. Perquè
+les targetes petites no quedin penjades a dalt amb un forat buit a sota,
+el contingut es centra en vertical (`justify-content: center` a
+`.card-wrapper`).
+
+**Al mòbil no hi ha targetes 2x2.** En dues columnes, una peça 2x2 es
+quedaria amb la fila sencera i descol·locs la resta; per això, a 640 px
+o menys la regla `featured` torna a ser com la de les targetes normals i
+tots els jocs tenen el mateix tamany. A la tauleta i a l'escriptori, la
+peça 2x2 torna a aparèixer, sempre mesurant exactament dues columnes.
+
 ## L'infinite scroll
 
 El llistat no es dibuixa sencer: es dibuixen les primeres targetes i, quan

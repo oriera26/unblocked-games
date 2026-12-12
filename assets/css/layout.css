@@ -25,6 +25,15 @@ nav {
 .nav-left, .nav-right, .nav-center { z-index: 1; }
 .nav-left, .nav-right { display: flex; align-items: center; gap: 15px; }
 
+/* El panell del nav: les pestanyes i els botons.
+
+   A l'escriptori `display: contents` fa que el panell no existeixi
+   com a caixa: els seus fills es comporten com si fossen una part
+   més de la barra (i el segment de pestanyes, que és `absolute`,
+   continua depenent del nav). Al mòbil, en canvi, el panell és el
+   desplegable que cau sota la barra (vegeu responsive.css). */
+.nav-panel { display: contents; }
+
 .nav-center {
     position: absolute;
     left: 50%;
@@ -123,6 +132,51 @@ nav.search-on .nav-center {
     display: block;
 }
 .logo:hover .logo-img { transform: scaleX(1.05); }
+
+/* --- EL BOTÓ DE MENÚ ---
+   Les tres línies horitzontals del menú desplegable del mòbil. A
+   partir de 641px no es veu (el nav hi cab sencer), però el codi el
+   manté al DOM perquè el menú estigui a punt si la finestra es
+   redimensiona. */
+.nav-burger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--glass-border-soft);
+    border-radius: 50%;
+    background: var(--glass-bg-soft);
+    color: var(--text-main);
+    cursor: pointer;
+    opacity: 0.9;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+.nav-burger:hover { background: var(--glass-bg); opacity: 1; }
+.nav-burger-line {
+    display: block;
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.22s ease, opacity 0.22s ease, width 0.22s ease;
+}
+/* Obert: les línies es recullen, perquè la icona digui que el menú
+   està desplegat. */
+.nav-burger[aria-expanded="true"] {
+    background: var(--accent);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.25);
+    opacity: 1;
+}
+.nav-burger[aria-expanded="true"] .nav-burger-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.nav-burger[aria-expanded="true"] .nav-burger-line:nth-child(2) { opacity: 0; }
+.nav-burger[aria-expanded="true"] .nav-burger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
 /* --- CATEGORIES --- */
 .category-container {
@@ -230,11 +284,21 @@ nav.search-on .nav-center {
 }
 .container::-webkit-scrollbar { display: none; }
 
-/* La columna de contingut, centrada dins del contenidor d'amplada total. */
+/* La columna de contingut, centrada dins del contenidor d'amplada total.
+   El catàleg de jocs, en canvi, s'escampa: en una pantalla gran no hi ha
+   raó per deixar barreres buides als costats (vegeu `#view-arcade`). */
 .container > .view {
     width: 100%;
     max-width: 1100px;
     margin: 0 auto;
+}
+
+/* El catàleg ocupa tota l'amplada del contenidor. Les altres vistes
+   (estadístiques, social) sí que es centren, perquè la seva
+   composició té columnes laterals que es veurien esgarbades amb
+   pantalla ampla. */
+.container > #view-arcade {
+    max-width: none;
 }
 
 .view {
@@ -254,10 +318,60 @@ nav.search-on .nav-center {
 .view.animate-in-left { animation-name: slideFromLeft; display: block; }
 .view.animate-in-right { animation-name: slideFromRight; display: block; }
 
+/* --- LA GRAELLA DE JOCS ---
+   És un `flex` i no un `grid` per un motiu concret: en un grid, l'última
+   fila (la que queda a meitat) deixa forats a la dreta, perquè les
+   columnes que sobren no es recapten. En un flex amb `flex-wrap`, la
+   línia que queda a meitat reparteix l'espai sobrant entre les seves
+   targetes i la fila omple l'amplada de debò.
+
+   `--card-min` és l'amplada mínima d'una targeta (l'equivalent a la
+   mida mínima de les columnes) i `--card-max` el topall: el calcula
+   `assets/js/grid-fit.js` i serveix perquè una targeta sola (una
+   cerca amb un resultat) no s'estigui tota l'amplada de la pantalla.
+
+   `--card-gap` és la separació entre targetes. No és un `gap` pel
+   mig: les targetes 2x2 (els jocs de Poki) necessiten conèixer-la
+   per poder ocupar el doble d'amplada sense que la fila es treni.
+
+   `justify-content: center` no mou les files plenes (no hi ha espai
+   sobrant); només centra les files que topen amb `--card-max`, de
+   manera que el buit sobrant quedi repartit i no tot a la dreta. */
 .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--card-gap);
+    --card-min: 140px;
+    --card-max: 100%;
+    --card-gap: 20px;
+}
+
+/* Les targetes de la casa (`.hero-row`) ocupen la fila sencera: en un
+   flex, això vol dir una línia per elles soles. */
+.grid > .hero-row {
+    flex: 1 0 100%;
+    min-width: 0;
+}
+
+.grid > .card-wrapper {
+    flex: 1 1 var(--card-min);
+    min-width: 0;
+    max-width: var(--card-max);
+}
+
+/* Les targetes 2x2 (els jocs de Poki) ocupen el doble d'amplada i el
+   doble d'alçada que les normals: en un grid això era
+   `grid-column: span 2; grid-row: span 2`; en un flex, és el doble de
+   base i el doble de creixement. La portada és quadrada, així que
+   la peça queda igual de quadrada que abans.
+
+   El topall és el mateix que el de les targetes normals
+   (`--card-max`): una sola targeta 2x2 al final de la llista no ha
+   d'ocupar tota l'amplada de la pantalla. */
+.grid > .card-wrapper.featured {
+    flex: 2 1 calc(var(--card-min) * 2 + var(--card-gap));
+    max-width: var(--card-max);
 }
 
 /* L'espai que queda sota de l'última fila, on l'IntersectionObserver

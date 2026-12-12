@@ -130,6 +130,8 @@ const PRECACHE_URLS = [
     './assets/js/remote-assets.js',
     './assets/js/offline-sources.js',
     './assets/js/main.js',
+    './assets/js/grid-fit.js',
+    './assets/js/nav-menu.js',
     './assets/js/game-volume.js',
     './assets/js/offline.js',
     './assets/js/boot-watch.js',
