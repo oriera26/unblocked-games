@@ -90,8 +90,9 @@ ocupa espai a l'instal·lador.
 | Els PNG del logotip | El lloc fa servir el WebP | 95 KB |
 
 En total, uns **2,1 GB que no calia** a l'instal·lador: el paquet ha baixat
-de ~3 GB a **758 MB**. L'instal·lador de Windows queda en **616 MB** (la
-darrera versió publicada, la v1.5.5, feia 767 MB).
+de ~3 GB a **913 MB** (el mirror publicat de *My Perfect Hotel* hi afegeix
+uns 150 MB). L'instal·lador de Windows queda al voltant dels **770 MB**
+(el de la v1.5.5 feia 767 MB).
 
 > Els sis jocs offline grans (220 MB) són l'excepció: **van al paquet**. A
 > l'app d'escriptori no hi ha `service worker` (`settings.js` no el registra
@@ -117,7 +118,7 @@ Per això hi ha dues eines que ho vigilen:
   que fa servir l'electron-builder i calcula el resultat: què hi aniria,
   quant pesaria i quines coses s'hi quedarien fora. Posa un límit de
   **1,2 GB** als recursos del lloc, i amb el runtime d'Electron
-  l'instal·lador queda al voltant dels 616 MB.
+  l'instal·lador queda al voltant dels 770 MB.
 
 La simulació només compta els fitxers **versionats**, que són els que
 hi haurà al checkout del servidor. Al disc local hi ha fitxers que

@@ -126,16 +126,13 @@ export const POKI_REDIRECT = new Map([
     ["poki-ragdoll-hit/index.html", "ugs/ragdoll-hit.html"],
     ["poki-war-the-knights/index.html", "ugs/war-the-knights.html"],
     ["poki-steal-a-brainrot/index.html", "ugs/steal-a-brainrot.html"],
-    /* «My Perfect Hotel» NO hi és a prop: el seu mirror local
-       (assets/games/poki-my-perfect-hotel) està fora del repositori
-       (el .gitignore exclou les carpetes poki-) i, a més, li falten
-       27 fitxers del build de Unity. Si el mapa el donava per publicat,
-       el joc sortia al catàleg com si es pogués jugar i en obrir-lo
-       donava un 404. Sense entrada, resol a la carpeta
-       __unavailable__ i es comporta com la resta de jocs de Poki sense
-       codi: es veu, però avisa que encara no està disponible. (El joc
-       «Perfect Hotel» de la casa, clperfecthotel.html, és un altre i sí
-       que funciona.) */
+    /* «My Perfect Hotel» sí que hi és a prop: el mirror local
+       (assets/games/poki-my-perfect-hotel) es va completar i publicar,
+       de manera que el joc s'obre i es juga des del mateix origen. Es
+       queda aquí, al costat dels altres jocs publicats, perquè la
+       comanda que el treu del .gitignore el pugui tornar a treure si
+       mai es decideix que no es publica. */
+    ["poki-my-perfect-hotel/index.html", "poki-my-perfect-hotel/index.html"],
     ["poki-snow-riders/index.html", "ugs/snow-riders.html"],
     ["poki-zombroad/index.html", "ugs/zombroad.html"],
     ["poki-pilot-life/index.html", "ugs/pilot-life.html"],

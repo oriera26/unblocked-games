@@ -80,7 +80,7 @@ responsabilitat:
 | Mòdul | De què s'ocupa |
 | --- | --- |
 | `main.js` | Arrencada, filtres, obertura del joc demanat per l'URL |
-| `catalogue.js` | Construeix el llistat final: neteja els noms, elimina duplicats i posa els jocs de Poki al final |
+| `catalogue.js` | Construeix el llistat final: neteja els noms, elimina duplicats, posa els jocs fixats al principi i els jocs de Poki al final |
 | `gameList.js`, `gameList-ugs.js` | Les dades del catàleg (4522 entrades) |
 | `ui.js` | Dibuixa targetes, cerca, la llista de filtres (píldores a l'escriptori, files al mòbil) i Infinite scroll |
 | `player.js` | Obre el joc dins del modal, decideix l'aïllament i gestiona el volum |

@@ -75,6 +75,10 @@ const MIME = {
     '.br': 'application/octet-stream',
     '.gz': 'application/gzip',
 
+    /* El hash del catàleg d'Addressables (Smash Karts): és un text
+       amb el hash del catàleg, i el motor l'ha de poder llegir. */
+    '.hash': 'text/plain; charset=utf-8',
+
     '.woff': 'font/woff',
     '.woff2': 'font/woff2',
     '.ttf': 'font/ttf',

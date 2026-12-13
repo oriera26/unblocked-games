@@ -38,20 +38,52 @@ Són dades pures: el fitxer no fa res, només exporta la llista.
 
 ## L'ordre
 
-L'ordre final és el resultat de tres ordenacions, aplicades en ordre:
+L'ordre final és el resultat de quatre ordenacions, aplicades en ordre:
 
-1. **L'ordre base** — `orderForDisplay()` (a `catalogue.js`): **els jocs de
-   Poki van al final**. Dins de cada grup es manté l'ordre original, de manera
-   que ningú no canvia de lloc dins del seu grup.
+1. **L'ordre base** — `orderForDisplay()` (a `catalogue.js`): **els jocs
+   fixats van al principi i els jocs de Poki van al final**. Dins de cada
+   grup es manté l'ordre original, de manera que ningú no canvia de lloc
+   dins del seu grup.
 2. **Els disponibles primer** — un joc de Poki que encara no s'ha publicat es
    queda al final del seu grup i se li posa l'etiqueta «encara no disponible».
 3. **Els favorits primer** — si el jugador ha marcat un joc com a favorit,
    puja a dalt de tot.
+4. **Els fixats al davant de tot** — els jocs fixats es posen al principi
+   fins i tot quan hi ha favorits.
 
 El motiu de la primera ordenació és de producte: el catàleg és enorme i la
 majoria venen de Poki. El llistat ha de començar per la selecció (els jocs de
 la casa, els que tenen portada i vídeo propis, el paquet UGS) i acabar amb el
 gran bloc de Poki.
+
+### Els jocs fixats
+
+Dos jocs es fixen al **principi del llistat**, i la llista es manté així
+sigui quin sigui el filtre o la categoria:
+
+| Joc | Per què |
+| --- | --- |
+| *Smash Karts* | Còpia local completa del llot de smashkarts.io: el build d'Unity, els 163 *bundles* d'Addressables i el catàleg. No depèn de cap CDN. |
+| *My Perfect Hotel* | Mirror local de Poki complet i publicat: el build d'Unity i tots els bundles. També es juga des del mateix origen. |
+
+Es fixen a `PINNED_GAMES`, dins de [`catalogue.js`](../assets/js/catalogue.js),
+i no a `gameList.js`, que és un catàleg generat: la llista de fixats és una
+decisió del lloc, i ha de valer igual al web, a l'app d'escriptori i a les
+eines del repositori.
+
+A la pàgina, els dos jocs fixats són les **primeres targetes de la graella**,
+a l'escriptori, a la tauleta i al mòbil. El que veus per damunt no és un joc
+sino la fila de presentació de la casa (*ulaFootball* i *Neon Arena*, els
+jocs propis del lloc), que té la seva pròpia peça i ocupa tota l'amplada.
+
+Aquesta fila va **sempre abans** de les targetes, i és un detall de maquetació
+que no és opcional: la graella és un `flex` que es parteix en línies, i una
+peça que ocupa tota l'amplada talla la línia on és. Si la fila de la casa
+anés després de les targetes fixades, la primera línia es quedaria amb només
+dues targetes, que creixerien fins al màxim i deixarem uns marges buids de
+171 px als dos laterals. Per això `loadMore()` (a [`ui.js`](../assets/js/ui.js))
+munta les files de la casa en un fragment apart i les afegeix abans de les
+targetes del bloc.
 
 ### Quins jocs de Poki es poden jugar de veritat
 
@@ -59,21 +91,23 @@ De les 1.525 entrades de Poki:
 
 | | Entrades | Què passa |
 | --- | --- | --- |
-| **Amb codi publicat** | **164** | S'obren i es juguen: el fitxer HTML viu al lloc i el reproductor el carrega |
-| **Sense codi publicat** | **1.361** | Es veuen al catàleg, esbojats i amb l'etiqueta «encara no disponible»; en obrir-los surt l'avís dins del modal |
+| **Amb codi publicat** | **165** | S'obren i es juguen: el fitxer HTML viu al lloc i el reproductor el carrega |
+| **Sense codi publicat** | **1.360** | Es veuen al catàleg, esbojats i amb l'etiqueta «encara no disponible»; en obrir-los surt l'avís dins del modal |
 
 El que decideix-ho és el mapa `POKI_REDIRECT` de
 [`poki-status.js`](../assets/js/poki-status.js): cada entrada hi apunta al
 fitxer real del joc. Una entrada de Poki que **no** hi és resol a
 `__unavailable__/<slug>.html`, que no existeix: això és el que fa que el
-reproductor mostri l'avís en lloc d'un requadre trencat. Els 164 jocs amb
+reproductor mostri l'avís en lloc d'un requadre trencat. Els 165 jocs amb
 codi tenen **tots** el fitxer al lloc publicat (verificat amb una petició
 HEAD a cadascun).
 
 Els jocs de Poki que encara no tenen codi **no es perden**: el mirror local
 (`assets/games/poki-<slug>/`) es queda al repositori de treball. Les
 carpetes `poki-` estan al `.gitignore` a propòsit: el codi de Poki no es
-publica amb el lloc, només les portades i els vídeos.
+publica amb el lloc, només les portades i els vídeos. L'**excepció** és
+*My Perfect Hotel*, que sí que es publica: el seu mirror està complet i
+s'ha comprovat que el joc arrenca i es juga.
 
 Aquest mateix ordre el comparteixen les eines del repositori: el
 [generador de llots](desenvolupament.md#llots-de-portades-i-vídeos) treu

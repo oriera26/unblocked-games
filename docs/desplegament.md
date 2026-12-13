@@ -105,8 +105,8 @@ publicar-se a mitges.
 
 El lloc es construeix amb `tools/build-site.mjs`, que deixa el resultat a
 `_site/` i en calcula també la mida de l'artefacte (el tar comprimit que es
-puja). Amb l'actual lloc, el publicat fa ~537 MB (53,7 % del límit) i
-l'artefacte ~39 MB: els dos plafons (1.000.000.000 de bytes descomprimits i
+puja). Amb l'actual lloc, el publicat fa ~693 MB (72,6 % del límit) i
+l'artefacte ~44 MB: els dos plafons (1.000.000.000 de bytes descomprimits i
 1.073.741.824 per a l'artefacte) estan amb escreix.
 
 La mida es calcula sobre els fitxers **versionats**, que són els que hi
@@ -156,10 +156,12 @@ s'encarrega de tot el procés, en tres feines:
 
 ### 0. Quan **no** cal fer release
 
-Cada release publica 1,2 GB d'instal·ladors (616 MB el `.exe` + 609 MB el
-`.deb`). Un commit que només toca la documentació o les eines no ha de
-gastar un número de versió ni pujar 1,2 GB. Per això, si el missatge del
-commit conté la marca `[skip release]`, el workflow no fa res: ni tan sols
+Cada release publica uns 1,5 GB d'instal·ladors (el `.exe` i el `.deb` de
+l'última versió eren de 616 MB i 609 MB; amb el mirror publicat de *My
+Perfect Hotel* creixen uns 150 MB). Un commit que només toca la documentació o
+les eines no ha de gastar un número de versió ni pujar 1,5 GB. Per això, si el
+missatge del commit conté la marca `[skip release]`, el workflow no fa res: ni
+tan sols
 baixa el repositori (3 GB), perquè la comprovació va abans del `checkout`.
 
 La marca és **explícita**: sense ella, cada push a `main` fa release, com
@@ -204,7 +206,7 @@ i la versió que veu l'usuari dins de l'app coincideixin amb la tag.
 
 > **El paquet de Windows té un límit dur.** L'instal·lador el construeix el
 > NSIS, un programa de 32 bits que no pot fer un instal·lador de més de
-> 2 GB. El paquet de l'app ha de quedar per sota (ara és de 758 MB), i per
+> 2 GB. El paquet de l'app ha de quedar per sota (ara és de 913 MB), i per
 > això hi ha `tools/make-app-filter.mjs` (que genera el filtre del
 > `package.json`) i `tools/check-app-package.mjs` (que el simula i avisa si
 > es passa de límit). Els dos els crida `npm run check`.

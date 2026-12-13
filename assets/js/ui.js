@@ -23,6 +23,7 @@ import { localeOf, t } from './i18n.js';
 import { isOfflineGame, stateOf } from './offline-games.js';
 import { isPokiAvailable, isPokiGame } from './poki-status.js';
 import { isRemoteVideo, rawUrl } from './remote-assets.js';
+import { pinnedFirst } from './catalogue.js';
 
 /**
  * L'adreça d'un vídeo.
@@ -860,7 +861,16 @@ export function loadMore() {
     // Les cards de la casa comparteixen una fila pròpia: el contenidor
     // les reparteix en dues columnes i, si només n'hi ha una, la deixa
     // ocupar tota l'amplada.
+    //
+    // La fila de la casa va **sempre abans** de les targetes del bloc.
+    // La graella és un `flex` que es parteix en línies, i una peça que
+    // ocupa tota l'amplada (`flex: 1 0 100%`) talla la línia on és:
+    // si la fila de la casa anés després de les targetes fixats, la
+    // primera línia es quedaria amb només dues targetes, que creixerien
+    // fins al màxim i deixarem uns marges buids als dos laterals.
+    const filesCasa = [];
     let heroRow = null;
+    const targetes = document.createDocumentFragment();
     for (let i = 0; i < batch.length; i++) {
         const game = batch[i];
         const globalIndex = itemsShown + i;
@@ -868,14 +878,16 @@ export function loadMore() {
             if (!heroRow) {
                 heroRow = document.createElement('div');
                 heroRow.className = 'hero-row';
-                fragment.appendChild(heroRow);
+                filesCasa.push(heroRow);
             }
             heroRow.appendChild(buildHeroCard(game, globalIndex));
         } else {
             heroRow = null;
-            fragment.appendChild(buildCard(game, globalIndex));
+            targetes.appendChild(buildCard(game, globalIndex));
         }
     }
+    for (const fila of filesCasa) fragment.appendChild(fila);
+    fragment.appendChild(targetes);
     grid.appendChild(fragment);
 
     itemsShown += batch.length;
@@ -1007,8 +1019,22 @@ function availableFirst(games) {
         .map((entry) => entry.game);
 }
 
+/**
+ * Els jocs fixats al davant de tot, encara que hi hagi favorits.
+ *
+ * Els fixats són els jocs que el lloc vol destacar (el mirror local de
+ * Smash Karts i el de My Perfect Hotel). Venen per damunt dels favorits
+ * perquè el jugador es trobi de seguida el que el lloc vol ensenyar.
+ *
+ * @param {object[]} games
+ * @returns {object[]}
+ */
+function fixedFirst(games) {
+    return pinnedFirst(games);
+}
+
 export function filterGames(games) {
-    return favoritesFirst(availableFirst(games.filter(matches)));
+    return fixedFirst(favoritesFirst(availableFirst(games.filter(matches))));
 }
 
 /* ================================================================

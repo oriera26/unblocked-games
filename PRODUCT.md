@@ -83,8 +83,9 @@ grans, sense dependre de cap servei extern per dibuixar-se.
 - L'API d'imgBB només es fa servir per a les fotos de perfil del Social, i
   les claus no es versionen mai.
 - decisions obertes: cap. La interfície mòbil, la mida del lloc publicat
-  (~537 MB, el 53,7 % del límit de GitHub Pages) i la del paquet de l'app
-  (~758 MB de recursos, instal·lador de ~616 MB) estan closes.
+  (~693 MB, el 72,6 % del límit de GitHub Pages) i la del paquet de l'app
+  (~913 MB de recursos; l'instal·lador creix uns 150 MB amb el mirror
+  publicat de *My Perfect Hotel*) estan closes.
 
 ## Brand Commitments
 

@@ -12,8 +12,10 @@
  *      completes (manifest + adaptadors locals + cap URL externa necessària).
  *   7. Que el servidor local serveixi el lloc i els jocs nous amb el
  *      Content-Type correcte.
- *   8. Que l'ordre de mostrar deixi els jocs de Poki al final.
- *   9. Que l'avís de mòbil només surti en telèfons i tauletes.
+ *   8. Que l'ordre de mostrar deixi els jocs fixats al principi i els
+ *      jocs de Poki al final, i que els jocs fixats (Smash Karts i
+ *      My Perfect Hotel) hi siguin, tinguin els fitxers i es puguin jugar.
+ *   9. Que l'avís de mòbil només surti en telèfons i taulettes.
  *  10. Que l'arrel del repositori contingui només el que hi ha de ser.
  *  11. Que els botons del modal només apareguin quan es mou el ratí.
  *  12. Que el mapa dels jocs offline remots coincideixi entre el
@@ -37,7 +39,7 @@
  *      res del que el navegador demana.
  *  20. Que totes les peticions que el navegador fa al servidor local
  *      existeixin dins del paquet de l'app.
- *
+ *  21. Que el workflow de release tingui la marca [skip release].
  * Ús: node tools/check-all.mjs [--no-open]
  */
 import { promises as fs } from 'node:fs';
@@ -256,14 +258,62 @@ await check('8. Servidor local: el lloc i els jocs nous es serveixen bé', async
     return `${expected.length} rutes correctes`;
 });
 
-await check('9. Catàleg: l\'ordre de mostrar (els de Poki al final)', async () => {
-    const { buildCatalogue } = await import(new URL('../assets/js/catalogue.js', import.meta.url).href);
+await check('9. Catàleg: l\'ordre de mostrar (els fixats al principi, els de Poki al final)', async () => {
+    const { buildCatalogue, PINNED_GAMES } = await import(
+        new URL('../assets/js/catalogue.js', import.meta.url).href
+    );
     const list = buildCatalogue(GAMES);
-    const firstPoki = list.findIndex((g) => isPokiUrl(g.url));
-    const lastOther = list.map((g) => !isPokiUrl(g.url)).lastIndexOf(true);
-    assert(firstPoki > 0, 'no hi ha cap joc de Poki al catàleg');
-    assert(lastOther < firstPoki, `els jocs de Poki no són al final (últim no-Poki ${lastOther}, primer Poki ${firstPoki})`);
-    return `${list.length} jocs: ${firstPoki} no-Poki abans dels ${list.length - firstPoki} de Poki`;
+
+    /* Els jocs fixats han d'estar al principi, en l'ordre de la llista. */
+    const primerFixat = PINNED_GAMES.length;
+    for (let i = 0; i < PINNED_GAMES.length; i++) {
+        const pos = list.findIndex((g) => g.url === PINNED_GAMES[i]);
+        assert(pos === i, `el joc fixat ${PINNED_GAMES[i]} és a la posició ${pos}, hauria de ser ${i}`);
+    }
+
+    /* I els jocs de Poki que no estan fixats, al final. */
+    const pokiNoFixats = list.filter((g) => isPokiUrl(g.url) && !PINNED_GAMES.includes(g.url));
+    const primerPoki = pokiNoFixats.length
+        ? list.findIndex((g) => g.url === pokiNoFixats[0].url)
+        : list.length;
+    const ultimNoPoki = list.map((g) => !isPokiUrl(g.url) || PINNED_GAMES.includes(g.url)).lastIndexOf(true);
+    assert(primerPoki > 0, 'no hi ha cap joc de Poki al catàleg');
+    assert(
+        ultimNoPoki < primerPoki,
+        `els jocs de Poki no són al final (últim no-Poki ${ultimNoPoki}, primer Poki ${primerPoki})`
+    );
+
+    return (
+        `${list.length} jocs: ${PINNED_GAMES.length} fixats al principi, ` +
+        `${ultimNoPoki + 1 - PINNED_GAMES.length} no-Poki al mig i ` +
+        `${pokiNoFixats.length} de Poki al final`
+    );
+});
+
+await check('9b. Els jocs fixats: hi són, es juguen i tenen els fitxers', async () => {
+    const { PINNED_GAMES } = await import(new URL('../assets/js/catalogue.js', import.meta.url).href);
+    const { isPokiAvailable, resolvePokiUrl } = await import(
+        new URL('../assets/js/poki-status.js', import.meta.url).href
+    );
+    const { gameSrc } = await import(new URL('../assets/js/game-path.js', import.meta.url).href);
+
+    const detalls = [];
+    for (const url of PINNED_GAMES) {
+        const game = GAMES.find((g) => g.url === url);
+        assert(game, `el joc fixat ${url} no és al catàleg`);
+
+        const src = gameSrc(game);
+        assert(existsSync(resolve(ROOT, src)), `el joc fixat ${url} no té el fitxer ${src}`);
+
+        if (isPokiUrl(url)) {
+            assert(isPokiAvailable(url), `el joc fixat ${url} està marcat com a no disponible`);
+            const dest = resolvePokiUrl(url);
+            assert(existsSync(resolve(ROOT, `assets/games/${dest}`)), `no hi ha el codi de ${url}`);
+        }
+
+        detalls.push(game.name);
+    }
+    return detalls.join(' i ');
 });
 
 await check('10. Avís de mòbil: només en telèfons i tauletes', async () => {

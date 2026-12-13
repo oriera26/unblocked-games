@@ -27,6 +27,38 @@ a un servidor de tercers per als fitxers: l'única cosa que continua anant
 cap fora és el compte i el servidor del joc (que no es poden copiar, perquè
 són el backend d'un joc en línia).
 
+La còpia de *Smash Karts* la fa `tools/mirror-smash-karts.mjs`, que baixa el
+lloc original i hi aplica les adaptacions que la còpia local necessita:
+
+- **L'adreça dels addressables ha de ser absoluta.** Unity rebutja les
+  rutes relatives quan carrega el catàleg («Invalid path in
+  TextDataProvider») i els *bundles* («Invalid path in AssetBundleProvider»).
+  L'índex resol l'adreça contra la pàgina actual (`document.baseURI`), de
+  manera que serveix al lloc web, en local i a l'app d'escriptori sense
+  saber l'origen de antemunt.
+- **Les rutes interiors del catàleg** porten el marcador
+  `{UnityEngine.AddressableAssets.Addressables.RuntimePath}`, que el motor
+  resol a l'adreça de `StreamingAssets` del mateix origen on s'està servint
+  el joc.
+- **No hi ha anuncis ni mètriques**: el proveïdor d'anuncis és el de buit i
+  les mètriques de Firebase estan apagades.
+- **No es registra cap service worker** (dos service workers al mateix
+  origen es barallen) ni el detector de devtools (que no és del joc).
+
+### *My Perfect Hotel*: l'únic joc de Poki que es publica
+
+La resta de jocs de Poki tenen el mirror al disc, però el codi no es puja al
+repositori (el `.gitignore` exclou les carpetes `poki-`). *My Perfect
+Hotel* és l'excepció: el seu mirror
+(`assets/games/poki-my-perfect-hotel/`) està complet —135 fitxers: el build
+d'Unity, el catàleg d'Addressables i tots els *bundles*— i el joc arrenca i
+es juga des del mateix origen.
+
+Al catàleg és el primer joc de Poki que té codi publicat: el mapa
+`POKI_REDIRECT` de [`poki-status.js`](../assets/js/poki-status.js) el apunta
+a `poki-my-perfect-hotel/index.html`, i la resta resol a `__unavailable__/`,
+que és el que fa que sorti l'avís «encara no disponible».
+
 ## Els jocs de tercers (`tercers: true`)
 
 El motor i les dades els serveix qui els publica. El nostre lloc només hi posa

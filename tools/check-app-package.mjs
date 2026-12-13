@@ -393,6 +393,37 @@ const RAW_BASE =
  * @param {Set<string>} rutes les rutes que hi ha al paquet
  * @returns {Promise<{ok: boolean, errors: string[], local: number, extern: number}>}
  */
+/**
+ * Avalua una funció a la pàgina, tolerant que es torni a carregar.
+ *
+ * El lloc comprova la versió del contingut quan s'obre i, si ha
+ * canviat, es torna a carregar (és el que fa `update.js`). En un
+ * navegador nou, això pot passar justament mentre la comprovació
+ * llisca la llista: el context d'execució desapareix i Playwright
+ * llença «Execution context was destroyed». Quan passa, s'espera que
+ * la pàgina torni a estar a punt i es torna a provar.
+ *
+ * @param {import('playwright').Page} page
+ * @param {() => void} fn
+ * @returns {Promise<void>}
+ */
+async function avaluaSiCal(page, fn) {
+    for (let intent = 0; intent < 4; intent++) {
+        try {
+            await page.evaluate(fn);
+            return;
+        } catch (err) {
+            const msg = String(err && err.message ? err.message : err);
+            if (!/Execution context was destroyed|navigation|Target closed/i.test(msg)) throw err;
+            await page
+                .waitForSelector('#gameGrid > .card-wrapper', { timeout: 60000 })
+                .catch(() => {});
+            await page.waitForTimeout(1000);
+        }
+    }
+    throw new Error("la pàgina no s'ha estabilitzat");
+}
+
 export async function checkAppRequests(rutes) {
     const { createStaticServer } = await import('./server.js');
     const { chromium } = await import('playwright');
@@ -432,7 +463,7 @@ export async function checkAppRequests(rutes) {
            Poki, que són les que tenen vídeo: sense això la meitat de
            les peticions no es fan i la comprovació no val per a res. */
         for (let i = 0; i < 12; i++) {
-            await page.evaluate(() => {
+            await avaluaSiCal(page, () => {
                 const sc = document.getElementById('scrollContainer');
                 if (sc) sc.scrollTop = sc.scrollHeight;
                 else window.scrollTo(0, document.body.scrollHeight);
@@ -452,7 +483,7 @@ export async function checkAppRequests(rutes) {
            de la lupa, així que no es pot escriure-hi amb el ratí: es
            posa el valor i es dispara l'event `input`, que és exactament
            el que fa el codi quan l'usuari escriu. */
-        await page.evaluate(() => {
+        await avaluaSiCal(page, () => {
             const input = document.getElementById('gameSearch');
             input.value = '1010 Color Match';
             input.dispatchEvent(new Event('input', { bubbles: true }));

@@ -211,13 +211,16 @@ for (const width of [1920, 1440, 1280, 1024, 768, 390]) {
 }
 
 /* ================================================================
-   3. Les targetes 2x2 (els jocs de Poki)
+   3. Les targetes 2x2 (els jocs fixats i els de Poki)
    ================================================================ */
 
 console.log('\n=== les targetes 2x2 ===');
 /* A l'escriptori i a la tauleta hi ha targetes que ocupen el doble
    (una peça 2x2 dins la graella); al mòbil no: allà tots els jocs
-   són del mateix tamany. */
+   són del mateix tamany. La primera fila del catàleg en té una de
+   veritat (Smash Karts, un dels jocs fixats), i és la que es mesura:
+   les de Poki són al final del llistat i el navegador no les maqueta
+   (tenen `content-visibility: auto`). */
 for (const { width, doble } of [
     { width: 1920, doble: true },
     { width: 1024, doble: true },
@@ -232,21 +235,12 @@ for (const { width, doble } of [
     await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
     await page.waitForTimeout(600);
 
-    /* Simula una fila amb targetes 2x2: les mateixes que hi ha al
-       final del catàleg (els jocs de Poki). Es marquen targetes de la
-       primera fila, que és la que es veu a pantalla: les que queden
-       lluny no estan maquetades pel navegador (tenen
-       `content-visibility: auto`) i les seves mides no serien reals. */
-    await page.evaluate(() => {
-        const cards = [...document.querySelectorAll('#gameGrid > .card-wrapper')];
-        const primeraFila = cards.filter((c) => c.offsetTop === cards[0].offsetTop);
-        /* L'última de la fila sempre, i una de més si la fila és
-           prou llarga (al mòbil la fila només en té dues). */
-        const marques = new Set([primeraFila.length - 1]);
-        if (primeraFila.length > 3) marques.add(2);
-        marques.forEach((i) => primeraFila[i]?.classList.add('featured'));
-    });
-    await page.waitForTimeout(400);
+    /* La primera fila del catàleg ja conté una targeta 2x2 de debò:
+       els jocs fixats (Smash Karts) són al principi del llistat i
+       ocupen el doble. No cal simular res: es mesura la fila real,
+       que és la que es veu a pantalla. (Les que queden lluny no estan
+       maquetades pel navegador — tenen `content-visibility: auto` — i
+       les seves mides no serien reals.) */
 
     const m = await page.evaluate(() => {
         const grid = document.getElementById('gameGrid');

@@ -46,7 +46,7 @@ assets/js/image-urls.part.json
 # ... i les portades dels jocs de Poki també: no ixen amb el script de
 # crop, sinó que es baixen amb el joc.
 
-# Els jocs de Poki (8,5 GB) encara NO es publiquen: queden al disc per
+# Els jocs de Poki encara NO es publiquen: queden al disc per
 # poder-hi jugar en local, pero no s'han de pujar al repositori. GitHub
 # Pages no accepta un lloc de mes d'1 GB i el repositori ja es gran.
 # Quan es decideixi publicar-los, s'esborra aquesta linea.
@@ -57,3 +57,12 @@ assets/js/image-urls.part.json
 # (assets/videos/poki/) si que es publiquen: son el que fa el cataleg
 # i el que es veu a la graella.
 assets/games/poki-*/
+
+# ... excepte «My Perfect Hotel», que sí que es publica: el seu mirror
+# local està complet (135 fitxers, el build d'Unity i els bundles) i
+# el joc arrenca i es juga des del mateix origen. Va al principi del
+# catàleg, com a Smash Karts. Si es vol deixar de publicar-lo, només
+# cal esborrar les dues línies de negació de sota.
+!assets/games/poki-my-perfect-hotel/
+!assets/games/poki-my-perfect-hotel/**
+

@@ -79,7 +79,7 @@ tools\servidor-local.bat
 | 6 | Que les còpies offline dels Penalty Shooters tinguin el manifest complet |
 | 7 | Que els adaptadors locals no necessitin cap URL externa |
 | 8 | Que el servidor local serveixi el lloc i els jocs nous amb el `Content-Type` correcte |
-| 9 | Que l'ordre de mostrar deixi els jocs de Poki al final |
+| 9 | Que l'ordre de mostrar deixi els jocs fixats al principi i els jocs de Poki al final, i que els dos jocs fixats hi siguin, tinguin els fitxers i es puguin jugar |
 | 10 | Que l'avís de mòbil només surti en telèfons i taulettes |
 | 11 | Que l'arrel del repositori contingui només el que hi ha de ser |
 | 12 | Que els botons del modal només apareguin quan es mou el ratí |

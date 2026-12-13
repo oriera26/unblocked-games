@@ -419,9 +419,16 @@ const cdnSplitCfPercent = 100;  //__CDN_SPLIT_CF_PERCENT__
 const cdnSplitCfPercentByGroup = {}; //__CDN_SPLIT_CF_PERCENT_BY_GROUP__
 //R2 only allows CORS from these hosts, everywhere else (proxies, portals) stays on Bunny
 const cdnSplitCfHosts = ["smashkarts.io", "www.smashkarts.io", "smashkarts-dev.firebaseapp.com", "smashkarts-dev.web.app", "localhost"];
+// (còpia local: l'adreça dels addressables ha de ser ABSOLUTA. Unity
+//  rebutja les rutes relatives quan carrega el catàleg — «Invalid path
+//  in TextDataProvider» — i al CDN original no hi ha res a què tirar:
+//  el catàleg i els bundles han de venir del mateix origen, on estan
+//  baixats. Es resolen contra la pàgina actual, que és la mateixa
+//  carpeta del joc al lloc web i a l'app d'escriptori.)
+const localAddressablesUrl = new URL("assetbundles/remote/webgl", document.baseURI).href;
 const cdnUrls = {
-	bunny: { build: "Build2020New", addressables: "assetbundles/remote/webgl" },
-	cf: { build: "Build2020New", addressables: "assetbundles/remote/webgl" },
+	bunny: { build: "Build2020New", addressables: localAddressablesUrl },
+	cf: { build: "Build2020New", addressables: localAddressablesUrl },
 };
 var cdnIsNew = false;
 const cdnName = (function ()
