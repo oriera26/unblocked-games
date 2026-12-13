@@ -32,7 +32,7 @@ Són dades pures: el fitxer no fa res, només exporta la llista.
 | Origen | Entrades | Notes |
 | --- | --- | --- |
 | Jocs de la casa | 3 | *ulaFootball*, *Neon Arena*, *Escape Road 3* |
-| Poki | 1.526 | Mirror local amb portada i vídeo |
+| Poki | 1.525 | Mirror local amb portada i vídeo |
 | Paquet UGS | 1.240 | Import massiu; els fitxers es serveixen des del seu repositori |
 | Copiats i de tercers | 1.753 | Inclou els GTA i les còpies `cl*` |
 
@@ -52,6 +52,28 @@ El motiu de la primera ordenació és de producte: el catàleg és enorme i la
 majoria venen de Poki. El llistat ha de començar per la selecció (els jocs de
 la casa, els que tenen portada i vídeo propis, el paquet UGS) i acabar amb el
 gran bloc de Poki.
+
+### Quins jocs de Poki es poden jugar de veritat
+
+De les 1.525 entrades de Poki:
+
+| | Entrades | Què passa |
+| --- | --- | --- |
+| **Amb codi publicat** | **164** | S'obren i es juguen: el fitxer HTML viu al lloc i el reproductor el carrega |
+| **Sense codi publicat** | **1.361** | Es veuen al catàleg, esbojats i amb l'etiqueta «encara no disponible»; en obrir-los surt l'avís dins del modal |
+
+El que decideix-ho és el mapa `POKI_REDIRECT` de
+[`poki-status.js`](../assets/js/poki-status.js): cada entrada hi apunta al
+fitxer real del joc. Una entrada de Poki que **no** hi és resol a
+`__unavailable__/<slug>.html`, que no existeix: això és el que fa que el
+reproductor mostri l'avís en lloc d'un requadre trencat. Els 164 jocs amb
+codi tenen **tots** el fitxer al lloc publicat (verificat amb una petició
+HEAD a cadascun).
+
+Els jocs de Poki que encara no tenen codi **no es perden**: el mirror local
+(`assets/games/poki-<slug>/`) es queda al repositori de treball. Les
+carpetes `poki-` estan al `.gitignore` a propòsit: el codi de Poki no es
+publica amb el lloc, només les portades i els vídeos.
 
 Aquest mateix ordre el comparteixen les eines del repositori: el
 [generador de llots](desenvolupament.md#llots-de-portades-i-vídeos) treu
