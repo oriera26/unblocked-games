@@ -18,6 +18,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -50,6 +51,52 @@ export function loadExclusions() {
 }
 
 /**
+ * El fitxer queda fora perquè el seu nom (o el d'una de les
+ * carpetes que el contenen) és a la llista d'exclusions?
+ *
+ * @param {Set<string>} exclusions
+ * @param {string} rel ruta relativa amb barres
+ * @returns {boolean}
+ */
+function exclou(exclusions, rel) {
+    if (exclusions.has(rel)) return true;
+    const parts = rel.split('/');
+    for (let i = 1; i < parts.length; i++) {
+        if (exclusions.has(parts.slice(0, i).join('/'))) return true;
+    }
+    return false;
+}
+
+/**
+ * Els fitxers que hi ha al repositori, és a dir, els versionats.
+ *
+ * Això no és un detall menor: al servidor de GitHub Pages hi ha el
+ * que hi ha **al repositori**, i al repositori no hi ha els fitxers
+ * que `.gitignore` deixa fora (els jocs de Poki que es queden al disc
+ * per poder-hi jugar en local, per exemple). Si la mida es calcula
+ * recorrent el disc, el compte local seria més gran que el real, i les
+ * xifres que s'han publicat no correspondrien al que s'ha desplegat.
+ *
+ * Si el `git` no hi és (o el directori no és un repositori), es torna
+ * a la cerca pel disc: és pitjor, però millor que no calcular res.
+ *
+ * @returns {string[]|null} null si no es pot saber
+ */
+export function trackedFiles() {
+    try {
+        const out = execFileSync('git', ['ls-files', '-z'], {
+            cwd: ROOT,
+            maxBuffer: 1024 * 1024 * 512,
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore']
+        });
+        return out.split('\0').filter(Boolean).map((f) => f.split(path.sep).join('/'));
+    } catch {
+        return null;
+    }
+}
+
+/**
  * Els fitxers que es publiquen, amb la mida de cada un.
  *
  * @param {string[]} exclusions
@@ -64,6 +111,37 @@ export function collectFiles(exclusions) {
     const fitxers = new Set(exclusions.filter((e) => !e.endsWith('/')));
 
     const out = [];
+
+    /* Els fitxers versionats: és el que hi haurà al repositori, i
+       per tant el que es pot publicar. */
+    const versionats = trackedFiles();
+
+    if (versionats) {
+        for (const rel of versionats) {
+            const esAsset = rel.startsWith('assets/');
+            if (!esAsset && !ROOT_FILES.includes(rel)) continue;
+            if (esAsset) {
+                if (exclou(fitxers, rel)) continue;
+                /* Una carpeta exclosa (amb la barra final a la llista)
+                   exclou tot el que hi ha a dins: cal mirar tots els
+                   antecessors de la ruta, no només el nom del fitxer. */
+                if (exclou(carpetes, rel)) continue;
+            }
+            const abs = resolve(ROOT, rel);
+            let size;
+            try {
+                const st = fs.statSync(abs);
+                if (!st.isFile()) continue;
+                size = st.size;
+            } catch {
+                continue;
+            }
+            out.push({ rel, abs, size });
+        }
+        return out;
+    }
+
+    /* Sense `git`, es recorre el disc (com es feia abans). */
     const stack = [resolve(ROOT, 'assets')];
     while (stack.length) {
         const dir = stack.pop();

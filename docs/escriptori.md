@@ -90,7 +90,7 @@ ocupa espai a l'instal·lador.
 | Els PNG del logotip | El lloc fa servir el WebP | 95 KB |
 
 En total, uns **2,1 GB que no calia** a l'instal·lador: el paquet ha baixat
-de ~3 GB a **912 MB**. L'instal·lador de Windows queda en **692 MB** (la
+de ~3 GB a **758 MB**. L'instal·lador de Windows queda en **616 MB** (la
 darrera versió publicada, la v1.5.5, feia 767 MB).
 
 > Els sis jocs offline grans (220 MB) són l'excepció: **van al paquet**. A
@@ -117,7 +117,13 @@ Per això hi ha dues eines que ho vigilen:
   que fa servir l'electron-builder i calcula el resultat: què hi aniria,
   quant pesaria i quines coses s'hi quedarien fora. Posa un límit de
   **1,2 GB** als recursos del lloc, i amb el runtime d'Electron
-  l'instal·lador queda al voltant dels 700 MB.
+  l'instal·lador queda al voltant dels 616 MB.
+
+La simulació només compta els fitxers **versionats**, que són els que
+hi haurà al checkout del servidor. Al disc local hi ha fitxers que
+`.gitignore` deixa fora (els jocs de Poki, que es queden per poder-hi
+jugar en local): si es comptessin, la simulació donaria un paquet
+154 MB més gran del que és de debò.
 
 I `tools/check-all.mjs` hi afegeix tres comprovacions: que el filtre estigui
 al dia, que el paquet no passi del límit i que **totes les peticions que el

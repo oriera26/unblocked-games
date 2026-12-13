@@ -110,8 +110,8 @@ iPad) i no pel ratí: un ordinador amb pantalla tàctil no s'hi confon.
 | Propis, copiats i de tercers | 1.759 |
 | Idiomes | 100 |
 | Mida del repositori | ~3,1 GB (1,7 GB de jocs, 1 GB de vídeos, 220 MB d'jocs offline i 101 MB de portades) |
-| Mida del lloc publicat | ~692 MB (72,6 % del límit de GitHub Pages, que és de 1.000.000.000 de bytes) |
-| Mida del paquet de l'app | ~912 MB de recursos + el runtime d'Electron (instal·lador de ~700 MB) |
+| Mida del lloc publicat | ~537 MB (53,7 % del límit de GitHub Pages, que és de 1.000.000.000 de bytes) |
+| Mida del paquet de l'app | ~758 MB de recursos + el runtime d'Electron (instal·lador de ~616 MB) |
 | Dependències en temps d'execució | cap |
 
 El lloc publicat és molt més petit que el repositori perquè el que no hi

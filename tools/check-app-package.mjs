@@ -37,6 +37,7 @@ import path from 'node:path';
 import { Minimatch } from 'minimatch';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { trackedFiles } from './site-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -129,12 +130,21 @@ function passa(patterns, rel, isDir) {
 /**
  * Els fitxers que anirien al paquet, amb la mida de cada un.
  *
+ * Només es consideren els fitxers **versionats**: al servidor de GitHub
+ * el paquet es construeix des d'un checkout del repositori, i allà no hi
+ * ha els fitxers que `.gitignore` deixa fora (els jocs de Poki que es
+ * queden al disc per poder-hi jugar en local). Si la simulació comptés
+ * aquests fitxers, donaria un paquet més gran del que serà de debò.
+ *
  * @param {string[]} filter
  * @returns {{rel: string, size: number}[]}
  */
 function fitxersDelPaquet(filter) {
     const patterns = compila(filter);
     const out = [];
+
+    /* Els fitxers que hi ha al repositori. */
+    const versionats = new Set(trackedFiles() ?? []);
 
     /* Es recorre només el que pot contenir alguna cosa del paquet:
        `assets/` i l'arrel. La resta (`.git`, `node_modules`, `dist`,
@@ -153,7 +163,10 @@ function fitxersDelPaquet(filter) {
                 const isDir = entrada.isDirectory();
                 if (!passa(patterns, rel, isDir)) continue;
                 if (isDir) pila.push(abs);
-                else out.push({ rel, size: fs.statSync(abs).size });
+                else {
+                    if (versionats.size && !versionats.has(rel)) continue;
+                    out.push({ rel, size: fs.statSync(abs).size });
+                }
             }
         }
     }
@@ -271,6 +284,7 @@ export async function checkAppPackage() {
     );
     const totsElsJocs = [];
     const stack = [resolve(ROOT, 'assets', 'games')];
+    const versionats = new Set(trackedFiles() ?? []);
     while (stack.length) {
         const dir = stack.pop();
         for (const entrada of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -278,6 +292,10 @@ export async function checkAppPackage() {
             if (entrada.isDirectory()) stack.push(abs);
             else {
                 const rel = path.relative(ROOT, abs).split(path.sep).join('/');
+                /* Només els jocs que hi ha al repositori: els que es
+                   queden al disc (els de Poki, que `.gitignore` deixa
+                   fora) no es publiquen ni s'instal·len. */
+                if (versionats.size && !versionats.has(rel)) continue;
                 if (rel.endsWith('.html')) totsElsJocs.push(rel);
             }
         }

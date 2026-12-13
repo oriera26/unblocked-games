@@ -105,9 +105,15 @@ publicar-se a mitges.
 
 El lloc es construeix amb `tools/build-site.mjs`, que deixa el resultat a
 `_site/` i en calcula també la mida de l'artefacte (el tar comprimit que es
-puja). Amb l'actual lloc, el publicat fa ~692 MB (72,6 % del límit) i
-l'artefacte ~40 MB: els dos plafons (1.000.000.000 de bytes descomprimits i
+puja). Amb l'actual lloc, el publicat fa ~537 MB (53,7 % del límit) i
+l'artefacte ~39 MB: els dos plafons (1.000.000.000 de bytes descomprimits i
 1.073.741.824 per a l'artefacte) estan amb escreix.
+
+La mida es calcula sobre els fitxers **versionats**, que són els que hi
+haurà al checkout del servidor: els que `.gitignore` deixa al disc (els
+jocs de Poki que es queden per jugar-hi en local) no es publiquen ni
+s'instal·len, i si es comptessin les xifres no correspondrien al que
+realment s'ha desplegat.
 
 La mida s'ha reduït de cop en tres fronts:
 
@@ -179,7 +185,7 @@ i la versió que veu l'usuari dins de l'app coincideixin amb la tag.
 
 > **El paquet de Windows té un límit dur.** L'instal·lador el construeix el
 > NSIS, un programa de 32 bits que no pot fer un instal·lador de més de
-> 2 GB. El paquet de l'app ha de quedar per sota (ara és de 692 MB), i per
+> 2 GB. El paquet de l'app ha de quedar per sota (ara és de 758 MB), i per
 > això hi ha `tools/make-app-filter.mjs` (que genera el filtre del
 > `package.json`) i `tools/check-app-package.mjs` (que el simula i avisa si
 > es passa de límit). Els dos els crida `npm run check`.
