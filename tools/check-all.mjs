@@ -306,8 +306,16 @@ await check('10. Avís de mòbil: només en telèfons i tauletes', async () => {
 });
 
 await check('11. Arrel del repositori: només el que ha de ser-hi', async () => {
+    /* L'arrel del *repositori* és curta i ho ha de seguir: aquí no hi
+       ha de caure cap fitxer de feina. Les quatre entrades no
+       obvies són els artefactes de disseny (la veritat del producte,
+       el sistema visual i els briefs de superfície), que les eines de
+       disseny esperen a l'arrel per poder-les llegir. Cap d'ells no
+       es publica: el lloc només pren `assets/` i la llista explícita
+       de `tools/site-files.mjs`. */
     const esperats = [
-        '.firebaserc', '.gitignore', '.github', '.nojekyll', 'README.md',
+        '.firebaserc', '.gitignore', '.github', '.impeccable', '.nojekyll',
+        'DESIGN.md', 'PRODUCT.md', 'README.md',
         'assets', 'config', 'docs', 'electron',
         'googlea299b6218e33ce08.html', 'index.html', 'manifest.json',
         'offline.html', 'package-lock.json', 'package.json',

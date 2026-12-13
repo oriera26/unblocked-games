@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:00:00.000Z",
+  "title": "Design System: UnblockedGames by Ula",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Blau d'acció",
+        "canonical": "#007AFF",
+        "tonalRamp": [
+          "oklch(24% 0.09 258)",
+          "oklch(36% 0.14 257)",
+          "oklch(48% 0.18 257)",
+          "oklch(60% 0.21 256)",
+          "oklch(70% 0.20 256)",
+          "oklch(80% 0.15 256)",
+          "oklch(89% 0.08 256)",
+          "oklch(96% 0.03 256)"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Blau d'acció (fosc)",
+        "canonical": "#0A84FF",
+        "tonalRamp": [
+          "oklch(26% 0.09 258)",
+          "oklch(38% 0.15 257)",
+          "oklch(50% 0.19 257)",
+          "oklch(62% 0.21 256)",
+          "oklch(72% 0.19 256)",
+          "oklch(82% 0.13 256)",
+          "oklch(90% 0.07 256)",
+          "oklch(96% 0.03 256)"
+        ]
+      },
+      "bg-light": {
+        "role": "neutral",
+        "displayName": "Celi",
+        "canonical": "#eef1f6",
+        "tonalRamp": [
+          "oklch(16% 0.012 255)",
+          "oklch(28% 0.012 255)",
+          "oklch(40% 0.012 255)",
+          "oklch(55% 0.012 255)",
+          "oklch(70% 0.012 255)",
+          "oklch(82% 0.010 255)",
+          "oklch(91% 0.008 255)",
+          "oklch(97% 0.005 255)"
+        ]
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "Nit",
+        "canonical": "#05060a",
+        "tonalRamp": [
+          "oklch(12% 0.012 260)",
+          "oklch(22% 0.014 260)",
+          "oklch(33% 0.016 260)",
+          "oklch(45% 0.016 260)",
+          "oklch(58% 0.014 260)",
+          "oklch(70% 0.012 260)",
+          "oklch(84% 0.008 260)",
+          "oklch(96% 0.004 260)"
+        ]
+      },
+      "text-light": {
+        "role": "neutral",
+        "displayName": "Grafit",
+        "canonical": "#1d1d1f",
+        "tonalRamp": [
+          "oklch(16% 0.005 260)",
+          "oklch(28% 0.005 260)",
+          "oklch(40% 0.005 260)",
+          "oklch(55% 0.004 260)",
+          "oklch(68% 0.004 260)",
+          "oklch(80% 0.003 260)",
+          "oklch(90% 0.002 260)",
+          "oklch(97% 0.001 260)"
+        ]
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "#f5f5f7",
+        "tonalRamp": [
+          "oklch(16% 0.004 260)",
+          "oklch(28% 0.004 260)",
+          "oklch(40% 0.004 260)",
+          "oklch(55% 0.003 260)",
+          "oklch(68% 0.003 260)",
+          "oklch(80% 0.002 260)",
+          "oklch(90% 0.001 260)",
+          "oklch(97% 0.001 260)"
+        ]
+      },
+      "glass-light": {
+        "role": "neutral",
+        "displayName": "Vidre (llum)",
+        "canonical": "rgba(255, 255, 255, 0.62)",
+        "tonalRamp": [
+          "rgba(255,255,255,0.10)",
+          "rgba(255,255,255,0.20)",
+          "rgba(255,255,255,0.30)",
+          "rgba(255,255,255,0.42)",
+          "rgba(255,255,255,0.55)",
+          "rgba(255,255,255,0.68)",
+          "rgba(255,255,255,0.82)",
+          "rgba(255,255,255,0.94)"
+        ]
+      },
+      "glass-dark": {
+        "role": "neutral",
+        "displayName": "Vidre (fosc)",
+        "canonical": "rgba(48, 51, 62, 0.74)",
+        "tonalRamp": [
+          "rgba(10,11,16,0.74)",
+          "rgba(20,22,30,0.74)",
+          "rgba(30,32,40,0.74)",
+          "rgba(40,42,52,0.74)",
+          "rgba(52,55,66,0.74)",
+          "rgba(70,73,86,0.74)",
+          "rgba(100,104,118,0.74)",
+          "rgba(150,154,168,0.74)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "El títol de les estadístiques." },
+      "headline": { "displayName": "Headline", "purpose": "El títol de la fitxa del joc dins del modal." },
+      "title": { "displayName": "Title", "purpose": "El nom del joc a la targeta i el títol d'una secció." },
+      "body": { "displayName": "Body", "purpose": "Les descripcions." },
+      "label": { "displayName": "Label", "purpose": "Les capçaleres de secció i les etiquetes petites." }
+    },
+    "shadows": [
+      {
+        "name": "ambient-low",
+        "value": "0 8px 22px rgba(15, 20, 40, 0.10), 0 2px 6px rgba(15, 20, 40, 0.06)",
+        "purpose": "Vitrí: la superfície de l'escriptori (nav, píndoles)."
+      },
+      {
+        "name": "liquid-raised",
+        "value": "0 18px 40px rgba(15, 20, 40, 0.18), 0 4px 12px rgba(15, 20, 40, 0.10)",
+        "purpose": "Vitrí liquid: la capa de navegació a mòbil, que flota per damunt del contingut."
+      },
+      {
+        "name": "card-hover",
+        "value": "0 16px 32px rgba(15, 20, 40, 0.18)",
+        "purpose": "La targeta de joc, només en passar el ratí (pseudo-element)."
+      },
+      {
+        "name": "accent-glow",
+        "value": "0 4px 14px rgba(0, 122, 255, 0.30)",
+        "purpose": "El fons blau de la pestanya activa i del botó obert."
+      }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Entrada del full del menú i les transicions del contenidor de la cerca." },
+      { "name": "ease-spring", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "El fons blau que llisca cap a la pestanya triada i la categoria activa." },
+      { "name": "duration-sheet", "value": "0.24s", "purpose": "L'entrada del full del menú a mòbil." },
+      { "name": "duration-fast", "value": "0.15s", "purpose": "El hover dels botons i de les files." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "640px" },
+      { "name": "tablet", "value": "900px" },
+      { "name": "desktop-narrow", "value": "760px" },
+      { "name": "wide", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Barra de navegació flotant (mòbil)",
+      "kind": "nav",
+      "refersTo": "nav-pill",
+      "description": "Píl·la de vidre liquid a la part de baix de la pantalla, amb el logotip i el botó de menú.",
+      "html": "<div class=\"ds-nav-pill\"><span class=\"ds-logo\">ulaGames</span><button class=\"ds-burger\" aria-label=\"Menú\"><i></i><i></i><i></i></button></div>",
+      "css": ".ds-nav-pill { position: fixed; left: 16px; right: 16px; bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px)); height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-radius: 28px; background: linear-gradient(160deg, rgba(255,255,255,0.62), rgba(255,255,255,0.36)); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.66); box-shadow: 0 18px 40px rgba(15,20,40,0.18), 0 4px 12px rgba(15,20,40,0.10), inset 0 1px 0 rgba(255,255,255,0.9); } .ds-logo { font-family: \"SF Pro Display\", sans-serif; font-weight: 800; font-size: 16px; color: #1d1d1f; } .ds-burger { width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.66); background: rgba(255,255,255,0.10); cursor: pointer; } .ds-burger i { display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; } .ds-burger:hover { background: rgba(255,255,255,0.22); } .ds-burger:focus-visible { outline: 2px solid #007AFF; outline-offset: 2px; } .ds-burger:active { transform: scale(0.94); }"
+    },
+    {
+      "name": "Full del menú (mòbil)",
+      "kind": "custom",
+      "refersTo": "menu-sheet",
+      "description": "Full de vidre liquid de 320 px que neix a la barra i puja per damunt, ancorat a la dreta.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-sheet-tabs\"><span class=\"ds-tab is-active\">Jocs</span><span class=\"ds-tab\">Estadístiques</span><span class=\"ds-tab\">Social</span></div><div class=\"ds-row\"><span class=\"ds-row-icon\"></span><span class=\"ds-row-label\">El meu perfil</span></div><div class=\"ds-row\"><span class=\"ds-row-label\">Sincronitzar Versió</span><span class=\"ds-badge\">v1.31.0</span></div></div>",
+      "css": ".ds-sheet { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(320px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 24px; background: linear-gradient(160deg, rgba(255,255,255,0.78), rgba(255,255,255,0.46)); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.66); box-shadow: 0 18px 40px rgba(15,20,40,0.18), 0 4px 12px rgba(15,20,40,0.10), inset 0 1px 0 rgba(255,255,255,0.9); z-index: 1200; } .ds-sheet-tabs { display: flex; justify-content: center; gap: 4px; padding: 3px; border-radius: 40px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.42); } .ds-tab { font-family: \"SF Pro Display\", sans-serif; font-size: 12.5px; font-weight: 600; color: #1d1d1f; padding: 5px 12px; border-radius: 30px; } .ds-tab.is-active { background: #007AFF; color: #fff; } .ds-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; font-family: \"SF Pro Display\", sans-serif; font-size: 16px; font-weight: 600; color: #1d1d1f; } .ds-row:hover { background: rgba(255,255,255,0.10); } .ds-row-icon { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.18); flex: none; } .ds-badge { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.42); }"
+    },
+    {
+      "name": "Segment de pestanyes",
+      "kind": "chip",
+      "refersTo": "nav-pill",
+      "description": "Píl·la de vidre fi amb la pestanya activa en blau.",
+      "html": "<div class=\"ds-segment\"><span class=\"ds-seg is-active\">Jocs</span><span class=\"ds-seg\">Estadístiques</span><span class=\"ds-seg\">Social</span></div>",
+      "css": ".ds-segment { display: flex; gap: 8px; padding: 4px; border-radius: 40px; background: rgba(255,255,255,0.10); backdrop-filter: blur(5px) saturate(112%); -webkit-backdrop-filter: blur(5px) saturate(112%); border: 1px solid rgba(255,255,255,0.42); } .ds-seg { font-family: \"SF Pro Display\", sans-serif; font-size: 14px; font-weight: 600; color: #1d1d1f; padding: 6px 18px; border-radius: 30px; cursor: pointer; } .ds-seg.is-active { background: #007AFF; color: #fff; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 4px 14px rgba(0,122,255,0.30); } .ds-seg:hover:not(.is-active) { background: rgba(255,255,255,0.16); }"
+    },
+    {
+      "name": "Botó d'acció blau",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "L'únic color saturat de la interfície: actiu o acció.",
+      "html": "<button class=\"ds-btn\">Juga</button>",
+      "css": ".ds-btn { font-family: \"SF Pro Display\", sans-serif; font-size: 14px; font-weight: 600; color: #fff; background: #007AFF; border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; padding: 10px 18px; cursor: pointer; transition: background 0.15s ease, transform 0.15s ease; } .ds-btn:hover { background: #0A84FF; } .ds-btn:focus-visible { outline: 2px solid #007AFF; outline-offset: 2px; } .ds-btn:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Targeta de joc",
+      "kind": "card",
+      "refersTo": "game-card",
+      "description": "Quadrat d'aspecte 1:1 amb la portada de 150 px i el LQIP de fons.",
+      "html": "<div class=\"ds-card\"><img class=\"ds-cover\" src=\"portada-150.webp\" alt=\"ulaFootball\" width=\"150\" height=\"150\"></div>",
+      "css": ".ds-card { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 14px; border: 1px solid rgba(255,255,255,0.42); background: rgba(255,255,255,0.16); } .ds-cover { width: 100%; height: 100%; object-fit: cover; display: block; }"
+    },
+    {
+      "name": "Camp de cerca dins del menú",
+      "kind": "input",
+      "refersTo": "menu-sheet",
+      "description": "Fila de 44 px: la lupa a l'esquerra i el camp ocupant la resta.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-search-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" placeholder=\"Cerca un joc...\"></label>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.42); } .ds-search-icon { width: 24px; height: 24px; flex: none; color: #1d1d1f; opacity: 0.8; } .ds-search-input { flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-family: \"SF Pro Display\", sans-serif; font-size: 16px; color: #1d1d1f; } .ds-search:focus-within { border-color: #007AFF; }"
+    },
+    {
+      "name": "Pastilla de categoria",
+      "kind": "chip",
+      "refersTo": "game-card",
+      "description": "Categoria activa, en blau, dins de la tira de vidre.",
+      "html": "<button class=\"ds-cat is-active\">Tots</button><button class=\"ds-cat\">Acció</button>",
+      "css": ".ds-cat { font-family: \"SF Pro Display\", sans-serif; font-size: 11px; font-weight: 600; color: #1d1d1f; padding: 6px 12px; border-radius: 16px; border: none; background: transparent; cursor: pointer; white-space: nowrap; } .ds-cat.is-active { background: #007AFF; color: #fff; } .ds-cat:hover:not(.is-active) { background: rgba(255,255,255,0.16); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La finestra on juga la finestra",
+    "overview": "El producte és un catàleg enorme de jocs que es jugen dins d'un requadre. La metàfora és la **finestra**: el joc hi viu a dins, i tot el que hi ha al voltant —la barra, les categories, el menú— és **l'ampit i el vidre de la finestra**, no l'habitació. Això fixa una regla que governa tot el sistema: **el contingut és sòlid i el vidre és dels controls**. Les targetes, els títols i el text es pinten sobre el fons; el vidre només el duen les superfícies que floten per damunt (la barra, la tira de categories, el full del menú), i per això el vidre a iOS 26 no és un efecte decoratiu estèstic: és el material de la *capa de navegació*.\n\nHi ha dos llocs, i el sistema els tracta com a llocs diferents, no com un d adapts l'altre:\n\n- **L'escriptori** és una finestra gran i immobil: la barra és una píl·la translúcida penjada a dalt, centrada, amb el logotip, les pestanyes i els botons en fila. El vidre és fi i net (7 px de desfoque, 115 % de saturació), perquè al darrere hi ha una sola capa de contingut.\n- **El mòbil** és una finestra que es porta a la mà: la barra és una píl·la **flotant a la part de baix** (la zona del polze), amb un botó de menú circular a la dreta, i el menú és un **full compacte de 320 px que neix a la barra i puja** per damunt. Aquí el vidre és fort (24 px, 180 %), perquè hi ha contingut passant per sota i el control ha de continuar llegible.",
+    "keyCharacteristics": [
+      "El vidre és dels controls, mai del contingut. Les targetes dels jocs no tenen `backdrop-filter`: el fons translúcid les fa flotar, el gruix de vidre el tenen només les superfícies de control.",
+      "La geometria és la de la plataforma. 44 px de toc al mòbil, píldola i segment de pestanyes a l'escriptori, i el mateix llenguatge de vora arrodonida a les dues.",
+      "Cap element tapa el contingut sense raó. Quan el contingut passa per sota d'un control, es difumina; quan una llista es talla, la vora es difumina. El jugador sempre sap què hi ha sota.",
+      "Cap doble feina. Un sol model mental per a l'ús diari: prémer, jugar, tancar."
+    ],
+    "rules": [
+      { "name": "The One Blue Rule", "body": "Un sol color saturat a tota la interfície. Si un element és blau, és actiu o és una acció; si no, és estructura.", "section": "colors" },
+      { "name": "The Glass Is Not Content Rule", "body": "El contingut (targetes, títols, text del joc) no porta `backdrop-filter`. El vidre el porten les superfícies de control, i el seu cos ha de ser prou opac perquè el text es llegeixi sobre qualsevol fons.", "section": "colors" },
+      { "name": "The Layering Rule", "body": "El contingut és pla (la targeta té ombra només en passar el ratí, `0 16px 32px rgba(15,20,40,0.18)`, en un pseudo-element per no pintar-la dues vegades). Els controls són els únics que tenen ombra permanent.", "section": "elevation" },
+      { "name": "The Edge Fade Rule", "body": "Quan un element surt per sota d'un control, el contingut es difumina amb un degradat (`body::before`, 150 px, opacitat 0.72). Quan una llista es talla pel costat (les categories), la vora es difumina. La vora mai talla en sec.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do posar el control on el dit hi arriba: al mòbil, la barreixa de navegació viu al fons, no a dalt.",
+      "Do respectar els 44 px de toc a mòbil: files de menú i botó de menú.",
+      "Do fer que el contingut que passa per sota d'un control es difumini, mai es talli en sec.",
+      "Do mantenir el blau `--accent` com l'únic color saturat i l'únic que vol dir «actiu» o «acció».",
+      "Do usar `--liquid-*` (cos, filtre de 24 px, vora lluminosa i brill especular) a la capa de navegació mòbil i `--glass-*` (filtre de 7 px) a l'escriptori.",
+      "Do respectar l'àrea segura (`env(safe-area-inset-*)`) i el marge de 12 px inferior de la barra.",
+      "Do donar al text de la interfície contrast sobre qualsevol fons: si el fons del menú és translúcid, el cos ha de ser prou opac."
+    ],
+    "donts": [
+      "Don't posar `backdrop-filter` al contingut (targetes, targetes de joc, títols): el vidre pertany a la capa de control.",
+      "Don't obrir el menú a sota de la barra a mòbil: un full que penja sota és una cortina, no un menú; ha de pujar des del botó que l'obre.",
+      "Don't deixar el desplegable de menú a tota l'amplada del mòbil: com a molt 320 px, ancorat a la dreta.",
+      "Don't fer files de menú de menys de 44 px, ni text de menys de 16 px.",
+      "Don't allargar la barra quan s'obre el menú: 56 px sempre, i el que canvia és el full.",
+      "Don't afegir un segon color saturat: l'accent blau és l'únic.",
+      "Don't carregar el vídeo d'una miniatura abans que el ratí hi arribi."
+    ]
+  }
+}

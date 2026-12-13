@@ -179,12 +179,21 @@ const menu = await mob.evaluate(() => {
         Number(getComputedStyle(cerca).opacity) > 0.5
     );
     const filaCerca = document.querySelector('#navMenu .nav-search-label');
+    /* La geometria del full del menú: ha de sortir per damunt de la
+       barra flotant (que és al fons) i ser estret. */
+    const p = document.getElementById('navMenu').getBoundingClientRect();
+    const n = nav?.getBoundingClientRect();
     return {
         obert: nav?.classList.contains('menu-open') ?? false,
         files: [...new Set(files)],
         cercaVisible,
         cercaText: filaCerca?.textContent?.trim() || '',
-        altes: nav ? Math.round(nav.getBoundingClientRect().height) : 0
+        altes: nav ? Math.round(nav.getBoundingClientRect().height) : 0,
+        perSobre: n ? p.bottom <= n.top + 2 : false,
+        ample: Math.round(p.width),
+        amplePantalla: window.innerWidth,
+        navBottom: n ? Math.round(n.bottom) : 0,
+        pantalla: window.innerHeight
     };
 });
 
@@ -192,11 +201,16 @@ console.log(`  mòbil: botó de menú ${nav.hiHaBoto ? 'present' : 'ABSENT'}`);
 console.log(`  mòbil: desplegable ${menu.obert ? 'obert' : 'TANCAT'} · files: ${menu.files.join(' | ')}`);
 console.log(`  mòbil: camp de cerca visible: ${menu.cercaVisible ? 'sí' : 'NO'} (etiqueta: "${menu.cercaText}")`);
 console.log(`  mòbil: alçada de la navbar ${nav.altes} → ${menu.altes} px`);
+console.log(`  mòbil: el menú surt per damunt de la barra: ${menu.perSobre ? 'sí' : 'NO'} · amplada ${menu.ample}px de ${menu.amplePantalla}px`);
+console.log(`  mòbil: la barra és al fons: ${menu.navBottom >= menu.pantalla - 30 ? 'sí' : 'NO'} (${menu.navBottom} de ${menu.pantalla})`);
 
 if (!nav.hiHaBoto) errors.push('a mòbil no hi ha botó de menú');
 if (!menu.obert) errors.push('a mòbil el desplegable no s\'obre');
 if (menu.files.length < 4) errors.push(`el desplegable només mostra ${menu.files.length} files`);
 if (!menu.cercaVisible) errors.push('a mòbil el camp de cerca no és visible');
+if (!menu.perSobre) errors.push('a mòbil el desplegable no surt per damunt de la navbar');
+if (menu.ample > 320) errors.push(`a mòbil el desplegable és massa ample (${menu.ample}px)`);
+if (menu.navBottom < menu.pantalla - 30) errors.push('a mòbil la navbar no és la pil·la flotant del fons');
 if (menu.altes !== nav.altes) {
     avisos.push(`la navbar canvia d'alçada en obrir el menú (${nav.altes} → ${menu.altes})`);
 }

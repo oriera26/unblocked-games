@@ -35,10 +35,29 @@ amb `defer`, i el manifest i la CSP hi són declarats.
 El nav té tres parts: el logotip (`nav-left`), les pestanyes (`nav-center`) i
 els botons (`nav-right`). Les dues darreres van dins d'un `nav-panel`, que a
 l'escriptori fa `display: contents` (és a dir, no hi ha cap caixa: el nav
-continua sent una sola fila) i al mòbil és el **desplegable que cau sota la
-barra**, amb totes les opcions dins. La configuració s'hi obre com un
-desplegable més: al mòbil el panell de configuració surt del fluxu del botó
-(`display: contents`) i ocupa tota l'amplada del desplegable.
+continua sent una sola fila) i al mòbil és el **full compacte de vidre que
+surt per damunt de la barra flotant del fons**, amb totes les opcions dins.
+La configuració s'hi obre com un desplegable més: al mòbil el panell de
+configuració surt del fluxu del botó (`display: contents`) i ocupa tota
+l'amplada del full.
+
+### La interfície mòbil: patrons d'iOS
+
+Al mòbil (≤640 px) la interfície segueix els patrons d'Apple, i no pas una
+adaptació del disseny d'escriptori:
+
+| Patró | Com s'aplica aquí |
+| --- | --- |
+| Els controls surten per damunt del contingut | La barra i la tira de categories són fixes i floten; el contingut hi passa per sota i s'esvaeix a la vora |
+| La zona del polze | La barra és una píl·la flotant **a la part de baix** (16 px laterals, 12 px de marge inferior, àrea segura respectada) |
+| Menús, no cortines | El menú és un full de com a molt **320 px** ancorat al botó de menú, i **neix a la barra i puja** (`bottom: calc(100% + 10px)`) |
+| Objectius de toc de 44 pt | Les files del menú i el botó de menú fan 44 px |
+| Llista, no pàgina | Les files són llistes amb icona, text de 16 px i accessori a la dreta (la versió, la fletxa de la configuració) |
+| Material de vidre | `--liquid-*` (main.css): cos translúcid, desfoque fort, vora lluminosa i brill especular. El vidre és de la **capa de navegació**, no del contingut |
+| Vora en desplaçar-se | El contingut es difumina sota la barra, i la tira de categories es difumina a la vora dreta (hi ha més categories per desplaçar) |
+
+L'escriptori no canvia: la barra continua a dalt, centrada, amb el logotip,
+les tres pestanyes i els botons a la dreta.
 
 La **CSP** és la primera línia de defensa: `script-src 'self'` vol dir que
 només s'executa codi del mateix origen. Als jocs de tercers els hi encua el

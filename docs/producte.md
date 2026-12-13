@@ -66,20 +66,32 @@ moure i, sense botons, no hi hauria manera de tancar el joc.
 
 Ho decideix [`modal-controls.js`](../assets/js/modal-controls.js).
 
-### Al mòbil, el nav es redueix al logotip i al botó de menú
+### Al mòbil, el nav és una píldora flotant al fons
 
 En una pantalla de 640 px o menys, la barra de navegació no hi cap: hi ha el
-logotip a l'esquerra i el botó de tres línies a la dreta. La barra es queda
-amb aquesta sola fila, i en prémer el botó **cau sota un desplegable** amb
-totes les opcions: el segment de pestanyes (Jocs, Estadístiques, Social) i
-la fila de botons (cerca, actualització, configuració, tema i compte).
+logotip a l'esquerra i el botó de tres línies a la dreta. I a més canvia de
+lloc: **la barra és una píldora de vidre flotant a la part de baix** de la
+pantalla (16 px de marge lateral, 12 px de marge inferior, àrea segura
+respetada), a la zona del polze, on hi arriba el dit sense grimpar pel
+capdamunt. Just per damunt hi ha la tira de categories.
+
+En prémer el botó de menú, el desplegable **surt per damunt de la barra**,
+ancorat a la dreta i estret (com a molt 320 px): és un full de vidre, no una
+cortina que tapa la pantalla. Dins hi ha totes les opcions: el segment de
+pestanyes (Jocs, Estadístiques, Social) i les files de botons (perfil,
+cerca, sincronització, tema i compte). Les files fan 44 px —el mínim tactil
+d'Apple— amb icona i text de 16 px.
 
 La configuració, al seu torn, **s'obre com un desplegable dins del
 desplegable**: el panell de configuració no penja del botó (sortiria per la
-vora de la pantalla), sinó que ocupa tota l'amplada del desplegable, a sota
-de la fila de botons. I la llista d'idiomes, un tercer nivell, s'obre dins
-de la configuració. Res no queda fora de la targeta: el desplegable creix
+vora de la pantalla), sinó que ocupa tota l'amplada del full, amb un botó de
+retorn enrere. I la llista d'idiomes, un tercer nivell, s'obre dins de la
+configuració. Res no queda fora de la targeta: el desplegable creix
 perquè hi cabgui tot.
+
+El contingut que passa per sota de la barra i de la tira de categories
+s'esvaeix a poc a poc (l'efecte de vora d'iOS), de manera que res queda
+tallat en sec.
 
 El desplegable es tanca amb el mateix botó, amb un clic fora, amb `Esc` i en
 canviar de pestanya (i llavors es tanca també la configuració); en passar a

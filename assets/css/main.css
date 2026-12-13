@@ -39,6 +39,34 @@
     --glass-filter-strong: blur(calc(var(--glass-blur) - 3px)) saturate(var(--glass-saturate));
     --glass-filter-small: blur(5px) saturate(112%);
 
+    /* --- LIQUID GLASS (iOS 26) ---------------------------------
+       El material de la capa de navegació: la barra flotant, la
+       tira de categories i el full del menú.
+
+       A iOS 26 el vidre liquid no és un efecte decoratiu aplicat a
+       qualsevol cosa: és el material de la *capa de navegació* (barres
+       i botons que surten per damunt del contingut). Aquí passa el
+       mateix: el contingut (targetes, text) és sòlid i el vidre només
+       el duen les superfícies de control.
+
+       Quatre peces i prou:
+         · `--liquid-bg`        el cos translúcid, amb un lleu
+                               gradient que simula la llum que entra
+                                per dalt;
+         · `--liquid-filter`    el desfoque fort i la saturació alta
+                                que hi ha darrere del vidre;
+         · `--liquid-border`    la vora lluminosa de la vora;
+         · `--liquid-highlight`  el brill especular del caixetó. */
+    --liquid-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.36));
+    --liquid-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
+    --liquid-border: rgba(255, 255, 255, 0.66);
+    --liquid-highlight: rgba(255, 255, 255, 0.9);
+    --liquid-shadow:
+        0 18px 40px rgba(15, 20, 40, 0.18),
+        0 4px 12px rgba(15, 20, 40, 0.10);
+    --liquid-filter: blur(24px) saturate(180%);
+    --liquid-radius: 24px;
+
     /* ⚡ OPT #4: --squircle-shadow eliminat (usem pseudo-element) */
 }
 
@@ -57,6 +85,17 @@
     --glass-shadow:
         0 12px 40px rgba(0, 0, 0, 0.45),
         0 4px 12px rgba(0, 0, 0, 0.28);
+
+    /* El vidre liquid en fosc: el cos és molt menys blanc (a iOS el
+       vidre fosc deixa veure el contingut fosc a través) i la vora
+       és molt més discreta. */
+    --liquid-bg: linear-gradient(160deg, rgba(48, 51, 62, 0.74), rgba(24, 26, 34, 0.58));
+    --liquid-bg-strong: linear-gradient(160deg, rgba(56, 59, 72, 0.80), rgba(28, 30, 38, 0.64));
+    --liquid-border: rgba(255, 255, 255, 0.16);
+    --liquid-highlight: rgba(255, 255, 255, 0.20);
+    --liquid-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.55),
+        0 6px 16px rgba(0, 0, 0, 0.35);
 
     --pill-bg: rgba(255, 255, 255, 0.08);
     --table-hover: rgba(255, 255, 255, 0.05);

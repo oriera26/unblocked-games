@@ -87,6 +87,15 @@ A cada versió es publiquen dos binaris a **[Releases](https://github.com/oriera
 Aquest repositori no és només una pila de fitxers: cada decisió hi és explicada
 en **[`docs/`](docs/)**, que és on viu la documentació del producte.
 
+A la arrel del repositori hi ha, a més, la documentació de disseny:
+
+| Document | Què hi trobaràs |
+| --- | --- |
+| [`PRODUCT.md`](PRODUCT.md) | La veritat del producte: qui és, què ofereix i què no es pot trencar |
+| [`DESIGN.md`](DESIGN.md) | El sistema visual: colors, tipografia, formes, elevació i què fer i què no fer |
+
+I la documentació del projecte, a [`docs/`](docs/):
+
 | Document | Què hi trobaràs |
 | --- | --- |
 | [`docs/producte.md`](docs/producte.md) | Què és el producte, per a qui és i què ofereix |
@@ -132,11 +141,14 @@ npm run check:workflows  # mira a GitHub com han anat els workflows del push
 ├── manifest.json         Manifest de la PWA
 ├── version.json          Versió publicada (serveix el botó d'actualització)
 ├── offline.html          Pàgina sense connexió
+├── PRODUCT.md            La veritat del producte (per a les eines i les IA)
+├── DESIGN.md             El sistema visual (tokens, formes, regles)
 ├── assets/               El lloc: estils, mòduls, jocs, imatges, vídeos, idiomes
 ├── docs/                 La documentació del producte
 ├── tools/                Servidor local, comprovacions i eines
 ├── config/               Configuració de Firebase (Firestore)
 ├── electron/             Codi de l'app d'escriptori
+├── .impeccable/          Els briefs de superfície i el sidecar del sistema visual
 └── .github/workflows/    Publicació a Pages i construcció dels releases
 ```
 

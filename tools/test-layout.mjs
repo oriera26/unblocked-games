@@ -411,28 +411,42 @@ console.log('\n=== el nav del mòbil ===');
     });
     comprova('el segment blau és sota la pestanya activa', segment === true, segment === true ? '' : segment);
 
-    /* El desplegable ha de ser una targeta apart, que cau sota la
-       barra del nav (que es queda amb una sola fila). */
+    /* El desplegable ha de ser un full compacte que surt per DAMUNT
+       de la barra del nav (que és una píl·la flotant a la part de
+       baix), i no un llençol a tota l'amplada penjat a sota. */
     const panel = await page.evaluate(() => {
         const p = document.getElementById('navMenu').getBoundingClientRect();
         const n = document.querySelector('nav').getBoundingClientRect();
         return {
-            sota: p.top >= n.bottom,
+            perSobre: p.bottom <= n.top + 2,
+            fullBottom: Math.round(p.bottom),
+            navTop: Math.round(n.top),
             dinsPantalla: p.left >= 0 && p.right <= window.innerWidth && p.bottom <= window.innerHeight,
             ample: Math.round(p.width),
+            ampleNav: Math.round(n.width),
             navAlada: Math.round(n.height),
+            navBottom: Math.round(n.bottom),
+            pantalla: window.innerHeight,
+            ancoratDreta: Math.abs(p.right - n.right) < 40
         };
     });
-    comprova('el desplegable cau sota la barra del nav', panel.sota,
-        `nav=${panel.navAlada}px`);
+    comprova('el desplegable surt per damunt de la barra del nav', panel.perSobre,
+        `fullBottom=${panel.fullBottom} navTop=${panel.navTop}`);
     comprova('el desplegable no surt de la pantalla', panel.dinsPantalla,
         `ample=${panel.ample}px`);
+    comprova('el desplegable no ocupa tota l\'amplada (≤320 px)', panel.ample <= 320,
+        `ample=${panel.ample}px, barra=${panel.ampleNav}px`);
+    comprova('el desplegable està ancorat a la dreta, com el botó de menú', panel.ancoratDreta,
+        `amplada=${panel.ample}px`);
+    comprova('la barra del nav és una píl·la flotant a la part de baix',
+        panel.navBottom >= panel.pantalla - 30,
+        `navBottom=${panel.navBottom} pantalla=${panel.pantalla}`);
 
     /* --- Les files del desplegable ------------------------------
        Cinc files curtes, en aquest ordre: el perfil, la cerca, la
        sincronització (amb la versió al costat), el tema i la
        configuració. La barra del nav no canvia de mida: el que
-       canvia és el desplegable, que cau a sota. */
+       canvia és el full, que puja per damunt de la barra. */
     const files = await page.evaluate(() => {
         const mides = [];
         for (const sel of ['#accountBtn', '#searchContainer', '#updateWrap', '.theme-btn', '#settingsBtn']) {
@@ -466,8 +480,8 @@ console.log('\n=== el nav del mòbil ===');
         comprova('les files del menú tenen el text correcte',
             files.mides.every((m, i) => m.etiqueta === esperat[i]),
             files.mides.map((m) => `${m.etiqueta}`).join(' / '));
-        comprova('les files són compactes (≤42 px) i ocupen tota l\'amplada',
-            files.mides.every((m) => m.h <= 42 && m.w >= 300),
+        comprova('les files són compactes (44 px, el mínim tactil) i ocupen l\'amplada del full',
+            files.mides.every((m) => m.h >= 44 && m.h <= 46 && m.w >= 260),
             files.mides.map((m) => `${m.w}x${m.h}`).join(' '));
         comprova('les files estan alineades a l\'esquerra',
             new Set(files.mides.map((m) => m.x)).size === 1,
@@ -601,12 +615,54 @@ console.log('\n=== el nav del mòbil ===');
     comprova('en canviar de pestanya el menú es tanca', !tancat.obert && tancat.vista === 'view-stats',
         JSON.stringify(tancat));
 
+    /* --- Les maneres de tancar el menú --------------------------
+       Amb la barra ara a la part de baix, el menú s'obre i es tanca
+       amb el mateix botó, i el tancament ha de funcionar igual que
+       abans: el botó, la tecla Escape i un clic fora. */
+    const obert = () => page.evaluate(() =>
+        document.querySelector('nav').classList.contains('menu-open'));
+
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    comprova('el botó de menú obre el desplegable', await obert());
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    comprova('el mateix botó tanca el desplegable', !(await obert()));
+
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    comprova('la tecla Escape tanca el desplegable', !(await obert()));
+
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    /* Un clic al mig de la pantalla, lluny del full i de la barra. */
+    await page.mouse.click(30, 120);
+    await page.waitForTimeout(400);
+    comprova('un clic fora tanca el desplegable', !(await obert()));
+
     /* En tornar a escriptori, el nav ha de tornar a ser el de sempre. */
     await page.setViewportSize({ width: 1024, height: 800 });
     await page.waitForTimeout(600);
     comprova('a escriptori el botó de menú desapareix', !(await visible('#navBurger')));
     comprova('a escriptori hi ha el segment i els botons',
         (await visible('.nav-center')) && (await visible('.nav-right')));
+
+    /* I a escriptori la barra torna a ser la de sempre: a dalt,
+       centrada, amb la mateixa alçada. */
+    const escriptori = await page.evaluate(() => {
+        const n = document.querySelector('nav').getBoundingClientRect();
+        return {
+            top: Math.round(n.top),
+            alada: Math.round(n.height),
+            amplada: Math.round(n.width),
+            centre: Math.abs((n.left + n.right) / 2 - window.innerWidth / 2),
+        };
+    });
+    comprova('a escriptori la barra torna a dalt i centrada',
+        escriptori.top <= 30 && escriptori.alada === 56 && escriptori.centre <= 2,
+        JSON.stringify(escriptori));
 
     await page.close();
 }

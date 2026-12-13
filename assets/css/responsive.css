@@ -66,19 +66,46 @@
        logotip i al botó de menú, i la resta viu dins del
        desplegable que s'obre en tocar les tres línies.
 
-       El desplegable (`.nav-panel`) cau sota la barra, que es queda
-       amb una sola fila: el logotip i el botó. Dins hi ha totes les
-       opcions —el segment de pestanyes i la fila de botons— i la
-       configuració s'hi obre com un desplegable més, dins d'un
-       desplegable. */
+       LA BARRA ÉS A LA PART DE BAIX. A iOS 26 els controls de la
+       capa de navegació surten per damunt del contingut i viuen a la
+       zona del polze: la barra flotant del fons és el «tab bar», i
+       és on hi ha el botó de menú. Tota la resta hi arriba amb un
+       dit, sense grimpar pel capdamunt de la pantalla.
+
+       El desplegable (`.nav-panel`) surt per DAMUNT de la barra, no
+       a sota: és un full compacte de vidre liquid, ancorat al botó
+       de menú i estret (no un llençol a tota l'amplada), que cobreix
+       el contingut per sota. Dins hi ha totes les opcions —el segment
+       de pestanyes i la fila de botons— i la configuració s'hi obre
+       com un desplegable més, dins d'un desplegable. */
 
     nav {
-        top: max(15px, calc(env(safe-area-inset-top, 0px) + 10px));
-        width: calc(100% - 20px);
+        top: auto;
+        /* La vora inferior respecta l'àrea segura (la barra d'inici
+           de l'iPhone) i la barra queda a 12 px del marge. */
+        bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+        left: 16px;
+        right: 16px;
+        transform: none;
+        width: auto;
+        max-width: none;
         height: 56px;
         min-height: 56px;
-        padding: 8px 12px;
+        padding: 6px 8px 6px 12px;
         border-radius: 28px;
+        /* Material de vidre liquid: el cos del control, translúcid,
+           amb la vora lluminosa i el brill especular de dalt. */
+        background: var(--liquid-bg);
+        backdrop-filter: var(--liquid-filter);
+        -webkit-backdrop-filter: var(--liquid-filter);
+        border: 1px solid var(--liquid-border);
+        box-shadow:
+            var(--liquid-shadow),
+            inset 0 1px 0 var(--liquid-highlight);
+        /* Per damunt de la tira de categories (1000): el full del menú
+           neix a la barra i puja per sobre de la tira, i ha de poder
+           rebre els tocs de les seves files. */
+        z-index: 1200;
         /* La barra no creix mai: és el panell desplegable el que
            apareix i desapareix. */
         flex-wrap: nowrap;
@@ -101,42 +128,66 @@
     .nav-burger { display: flex; flex: none; }
 
     /* --- EL DESPLEGABLE -----------------------------------------
-       Una targeta que cau sota la barra del nav. Té el mateix vidre
-       i les mateixes vores que la barra, però amb un fons prou
-       opac: a sota hi ha el catàleg, i un menú translúcid no es
-       podria llegir.
+       Un full compacte de vidre liquid que surt per DAMUNT de la
+       barra del nav, com el menú d'un iPhone: no és un llençol que
+       penja a sota de la pantalla, sinó una peça de mida humana
+       que neix al botó de menú i puja.
 
-       El desplegable és compacte: totes les opcions hi caben en poques
-       files i la barra del nav no canvia de mida quan s'obre (la
-       barra és el que hi ha a dalt; el desplegable és el que surt). */
+       dues coses el defineixen:
+       · l'amplada: com a molt 320 px (a 390 de pantalla, el 82 %),
+         i mai tota l'amplada. El menú ha de llegir-se com un menu,
+         no com un full que tapa la pantalla;
+       · l'alçada: és una llista, no una pàgina. Les files fan 44 px
+         (el mínim tactil d'Apple) i totes les opcions hi caben sense
+         fer-la créixer.
+
+       El material és el mateix de la barra, però una mica més opac:
+       a sota hi ha el catàleg, i un menú massa transparent no es
+       podria llegir. */
     .nav-panel {
         display: none;
         position: absolute;
-        top: calc(100% + 8px);
-        left: 0;
+        /* El full neix a la barra i puja: el seu marge inferior és
+           el capdamunt del nav. */
+        bottom: calc(100% + 10px);
+        /* Ancorat al botó de menú, que és a la dreta de la barra. */
         right: 0;
+        left: auto;
+        width: min(320px, calc(100vw - 32px));
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
         padding: 10px;
-        background: var(--glass-menu-bg);
-        backdrop-filter: blur(14px) saturate(130%);
-        -webkit-backdrop-filter: blur(14px) saturate(130%);
-        border: 1px solid var(--glass-border-soft);
-        border-radius: 22px;
+        background: var(--liquid-bg-strong);
+        backdrop-filter: var(--liquid-filter);
+        -webkit-backdrop-filter: var(--liquid-filter);
+        border: 1px solid var(--liquid-border);
+        border-radius: var(--liquid-radius);
         box-shadow:
-            var(--glass-shadow),
-            inset 0 1px 0 var(--glass-highlight);
+            var(--liquid-shadow),
+            inset 0 1px 0 var(--liquid-highlight);
         /* Per damunt de la barra (que és `z-index: 1000`) i del
            contingut, però per sota del modal. */
         z-index: 1100;
-        /* Si amb la configuració i l'idioma oberts el desplegable
-           arriba massa baix, ha de poder-se desplaçar. */
-        max-height: calc(100vh - 90px);
+        /* Si amb la configuració i l'idioma oberts el full arriba
+           massa amunt, ha de poder-se desplaçar. */
+        max-height: calc(100vh - 110px);
         overflow-y: auto;
         overscroll-behavior: contain;
+        /* Creix des de la cantonada del botó, que és d'on ha sortit. */
+        transform-origin: bottom right;
     }
     nav.menu-open .nav-panel { display: flex; }
+
+    /* L'entrada: el full puja i s'esvaeix alhora, amb la mateixa
+       corba que la resta de l'app. Sense moviment, la plataforma. */
+    @keyframes nav-sheet-in {
+        from { opacity: 0; transform: translateY(14px) scale(0.96); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        nav.menu-open .nav-panel { animation: nav-sheet-in 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    }
 
     /* El segment de pestanyes: una fila tota, amb les pestanyes
        repartides. `relative` i no `static`: el fons blau de la
@@ -182,7 +233,9 @@
     nav.menu-open #settingsBtn { order: 5; }
     nav.menu-open .settings-menu { order: 6; }
 
-    /* Cada fila: icona, text i el que calgui a la dreta. */
+    /* Cada fila: icona, text i el que calgui a la dreta.
+       44 px d'alçada és el mínim tactil d'Apple (i de qualsevol
+       mòbil modern): el dit ha d'encertar la fila sense mirar. */
     nav.menu-open .nav-right .settings-btn,
     nav.menu-open .nav-right .theme-btn {
         display: flex;
@@ -190,11 +243,11 @@
         justify-content: flex-start;
         gap: 10px;
         width: 100%;
-        height: 38px;
+        height: 44px;
         padding: 0 12px;
         border-radius: 12px;
         font-family: inherit;
-        font-size: 13px;
+        font-size: 16px;
         font-weight: 600;
         text-align: left;
         color: var(--text-main);
@@ -217,18 +270,18 @@
        alineat entre les files. */
     nav.menu-open .nav-right .settings-btn > svg,
     nav.menu-open .nav-right .theme-btn > svg {
-        width: 17px;
-        height: 17px;
+        width: 20px;
+        height: 20px;
         flex: none;
         opacity: 0.85;
     }
 
-    /* El text de la fila. */
+    /* El text de la fila: 16 px, com les llistes d'iOS. */
     nav.menu-open .nav-row-label {
         display: block;
         flex: 1 1 auto;
         min-width: 0;
-        font-size: 13px;
+        font-size: 16px;
         font-weight: 600;
         line-height: 1;
         white-space: nowrap;
@@ -236,7 +289,8 @@
         text-overflow: ellipsis;
     }
 
-    /* La versió que té el navegador: un distintiu petit. */
+    /* La versió que té el navegador: un distintiu petit. 11 px és el
+       terra més baix de text que admet Apple. */
     nav.menu-open .nav-version {
         display: inline-block;
         flex: none;
@@ -245,7 +299,7 @@
         border-radius: 999px;
         background: var(--glass-bg-soft);
         border: 1px solid var(--glass-border-soft);
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.3px;
         color: var(--text-main);
@@ -292,23 +346,46 @@
         box-shadow: 0 3px 10px rgba(var(--glow-color-rgb), 0.35);
     }
 
-    /* Al tacte, 32px és just: els tres botons del nav creixen. */
+    /* Al tacte, 44 px és el mínim d'Apple: els tres botons del nav
+       creixen fins que el dit hi encerta sense mirar. */
     .search-trigger,
     .theme-btn,
     .settings-btn { width: 34px; height: 34px; }
+    .nav-burger { width: 44px; height: 44px; }
 
-    /* --- El contenidor ha de deixar lloc al nav ----------------
-       El `padding-top` es calcula des del mateix lloc d'on surt el
-       nav, perquè en un iPhone amb notch la primera fila baixa tant
-       com baixa la franja d'estat. El nav ja és d'una sola fila,
-       així que el marge és el d'abans (105px) i no cal augmentar-lo:
-       el menú desplegat se superposa al contingut, que és el que es
-       fa amb qualsevol menú desplegable. */
+    /* --- El contingut ha de deixar lloc al nav ----------------
+       El `padding-bottom` es calcula des del mateix lloc d'on surt el
+       nav, perquè en un iPhone amb notch la franja d'inici del
+       sistema tampoc hi arriba. El nav ja és d'una sola fila i és a
+       la part de baix: el contingut hi passa per sota i el menú
+       desplegat se superposa al contingut, que és el que es fa amb
+       qualsevol menú desplegable. */
     .container {
-        padding-top: calc(max(15px, env(safe-area-inset-top, 0px) + 10px) + 105px);
+        padding-top: calc(max(15px, env(safe-area-inset-top, 0px) + 10px) + 12px);
         padding-left: 14px;
         padding-right: 14px;
-        padding-bottom: 150px;
+        padding-bottom: 170px;
+    }
+
+    /* --- L'efecte de vora en desplaçar-se (iOS 26) -------------
+       A iOS, el contingut que passa per sota d'una barra flotant es
+       difumina (a dalt) o s'esvaeix (a sota) de manera que la barra
+       sempre es llegeix. Aquí el contingut que passa per sota de la
+       barra i de la tira de categories s'esvaeix a poc a poc: cap
+       targeta queda tallada en sec. */
+    body::before {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 150px;
+        background: linear-gradient(to top, var(--bg-base) 18%, transparent 100%);
+        opacity: 0.72;
+        pointer-events: none;
+        /* Per sota de la barra i de la tira de categories (1000), però
+           per damunt del contingut. */
+        z-index: 900;
     }
 
     /* --- La cerca, dins del menú ------------------------------
@@ -325,8 +402,8 @@
         align-items: center;
         gap: 8px;
         width: 100%;
-        height: 38px;
-        padding: 0 10px;
+        height: 44px;
+        padding: 0 12px;
         border-radius: 12px;
         background: var(--glass-bg-soft);
         border: 1px solid var(--glass-border-soft);
@@ -345,7 +422,7 @@
     nav.menu-open .search-container .nav-search-label {
         order: -1;
         flex: none;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
         opacity: 0.75;
     }
@@ -395,13 +472,32 @@
     /* El panell ha de cap en una pantalla estreta. */
     .game-menu-panel { width: min(270px, calc(100vw - 132px)); }
 
-    /* --- Barra de categories a l'amplada del mòbil ------------ */
+    /* --- Barra de categories a l'amplada del mòbil ------------
+       La tira de categories és la segona capa de control: se situa
+       just per damunt de la barra flotant, com les pestanyes
+       flotants d'iOS, i deixa entre les dues el mateix aire que
+       hi ha entre la barra i el marge de la pantalla. */
     .category-container {
-        left: 10px;
-        right: 10px;
+        left: 16px;
+        right: 16px;
         transform: none;
         max-width: none;
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+        bottom: calc(max(12px, env(safe-area-inset-bottom, 0px) + 10px) + 56px + 10px);
+    }
+
+    /* L'efecte de vora d'iOS: el contingut que es talla a la vora
+       es difumina, i així es llegeix que hi ha més categories per
+       desplaçar i no que la tira estigui trencada. */
+    .category-container::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 30px;
+        background: linear-gradient(to right, transparent, var(--bg-base));
+        pointer-events: none;
+        border-radius: 0 20px 20px 0;
     }
 
     /* --- Graella: més columnes, menys separació ---------------
