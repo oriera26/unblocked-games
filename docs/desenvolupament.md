@@ -16,10 +16,23 @@ npm install
 
 ```bash
 npm run serve     # servidor local a http://127.0.0.1:3000
-npm run check     # les 20 comprovacions automàtiques
+npm run check     # les 21 comprovacions automàtiques
 npm start         # l'app d'escriptori en mode desenvolupament
 npm run dist      # instal·lador de Windows
 npm run dist:linux # paquet de Debian/Ubuntu
+```
+
+I les que serveixen per al cicle de publicació:
+
+```bash
+npm run check:size      # què ocuparia el lloc publicat
+npm run check:app       # què aniria al paquet de l'app (amb navegador)
+npm run check:live      # obre el lloc publicat i comprova que funciona
+npm run check:workflows # com han anat els workflows del push
+npm run make:filter     # genera el filtre del paquet de l'app
+npm run make:batches    # fa els llots de portades i vídeos
+npm run notes           # el text de canvis de la propera release
+npm run measure         # mesura la càrrega inicial
 ```
 
 ### El servidor local
@@ -54,7 +67,7 @@ tools\servidor-local.bat
 
 ### Les comprovacions
 
-`npm run check` executa `tools/check-all.mjs`, que fa vint comprovacions:
+`npm run check` executa `tools/check-all.mjs`, que fa vint-i-una comprovacions:
 
 | # | Què comprova |
 | --- | --- |
@@ -78,6 +91,7 @@ tools\servidor-local.bat
 | 18 | Que el filtre del paquet de l'app (`package.json`) estigui al dia amb la llista d'exclusions |
 | 19 | Que el paquet de l'app càpiga en un instal·lador (el NSIS no passa de 2 GB), que no porti material mort i que no li falti res del que cal |
 | 20 | Que totes les peticions que el navegador fa al servidor local existeixin dins del paquet de l'app |
+| 21 | Que el workflow de release tingui la marca per saltar la release i que estigui documentada |
 
 La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
 Chromium) i fa setanta-cinc comprovacions de la maquetació a sis amplades

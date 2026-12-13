@@ -83,7 +83,7 @@ ocupa espai a l'instal·lador.
 | --- | --- | --- |
 | Els vídeos i els seus posters (`assets/videos/`) | Són previsualitzacions en hover: el lloc web ja les baixa del repositori, i l'app fa el mateix | 1.039 MB |
 | Els 42 jocs autònoms de més de 2 MB | Quan no en hi ha còpia al disc, `_remote-loader.html` els baixa del repositori (és el que fa el lloc web) | 1.042 MB |
-| Les portades de 400 px (`assets/images/*.*`) | Al lloc només es demana la de 150 px i el LQIP | 79 MB |
+| Les portades de 400 px (`assets/images/*.*`) | Al lloc només es demana la de 150 px i el LQIP; l'orbe (`orb-blurred.webp`) sí que hi va, perquè el fa servir la portada | 79 MB |
 | Les fonts originals (`.OTF`) | El lloc fa servir els WOFF2 | 3,6 MB |
 | La biblioteca sencera de Lucide | El lloc fa servir el subconjunt de 15 KB | 436 KB |
 | `favicon.png`, `icon-pla.png`, `icon.ico` | Cap el fa servir: el favicon és `icon_32x32.png` i la finestra `icon-512x512.png` | 2,1 MB |

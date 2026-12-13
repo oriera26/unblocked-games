@@ -196,7 +196,7 @@ compilació no s'activaria mai sense un PAT.
 | Runner | Ordre | Sortida |
 | --- | --- | --- |
 | `windows-latest` | `npm run dist` | `UnblockedGames-by-Ula-<versió>-win-x64.exe` (NSIS) |
-| `ubuntu-latest` | `npm run dist:linux` | `UnblockedGames-by-Ula-<versió>-linux-x64.deb` |
+| `ubuntu-latest` | `npm run dist:linux` | `UnblockedGames-by-Ula-<versió>-linux-amd64.deb` |
 
 Abans de compilar, la versió de la tag s'escriu al `package.json` del
 checkout efímer (sense cap commit de tornada), perquè els noms dels binaris
@@ -212,9 +212,14 @@ i la versió que veu l'usuari dins de l'app coincideixin amb la tag.
 ### 3. `release` — publica
 
 Crea la tag (si encara no existeix) i puja **exactament dos fitxers** a la
-*Release*, i compon la secció de canvis amb els missatges dels commits del
-push (el primer línia és el títol, la resta la descripció). GitHub afegeix
-pel seu compte el *Source code* en ZIP i tar.gz.
+*Release*, i compon la secció de canvis amb
+[`tools/release-notes.mjs`](../tools/release-notes.mjs): resumeix els
+**commits fets des de l'última versió publicada** (el títol és el títol
+del commit i la resta, la descripció), no només els de l'últim push. Així
+un llançament manual queda igual de ben documentat, i els commits que no
+havien fet release perquè eren només documentació apareixen a la propera
+release, que és on toca. GitHub afegeix pel seu compte el *Source code* en
+ZIP i tar.gz.
 
 ## El que es comprova després de publicar
 
@@ -274,7 +279,7 @@ firebase deploy --only firestore:rules --config config/firebase.json --project u
 
 ## El checklist de cada publicació
 
-1. `npm run check` → les 20 comprovacions en verd.
+1. `npm run check` → les 21 comprovacions en verd.
 2. Provar a mà el que ha canviat (al navegador i, si toca, a l'app).
 3. Pujar `version.json` amb la versió nova (`ula-vX.Y.Z`).
 4. Commit i push a `main`.
