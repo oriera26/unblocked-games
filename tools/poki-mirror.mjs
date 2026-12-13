@@ -993,7 +993,9 @@ async function neutralizeServiceWorkers(dir, saved) {
  *   publicat (allà només hi ha la de 150 px i el LQIP): la petició
  *   donava 404.
  * - La icona del lloc: sense `<link rel="icon">`, el navegador demana
- *   `/favicon.ico` a l'arrel de cada joc i reb un 404.
+ *   `/favicon.ico` a l'arrel de cada joc i reb un 404. La icona ha de
+ *   ser la de 32 px (`assets/icons/icon_32x32.png`): la `favicon.png` és
+ *   massa gran i no es publica.
  *
  * @param {string} dir
  * @returns {Promise<boolean>} s'ha canviat alguna cosa?
@@ -1017,7 +1019,8 @@ async function patchGamePage(dir) {
     if (!/rel=["']icon["']/i.test(html) && /<head[^>]*>/i.test(html)) {
         html = html.replace(
             /<head([^>]*)>/i,
-            '<head$1>\n\t<link rel="icon" href="../../icons/favicon.png">'
+            '<head$1>\n\t<link rel="icon" type="image/png" sizes="32x32" ' +
+                'href="../../icons/icon_32x32.png">'
         );
     }
 
