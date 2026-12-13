@@ -217,5 +217,11 @@
   "social.noFunds": "Krediyên te ji bo vê diyariyê têr nakin",
   "social.removeFriendConfirm": "Tu dixwazî {name} ji nav hevalên xwe rake?",
   "social.loading": "Tê barkirin…",
-  "ui.save_failed": "Guhertin nehatin tomarkirin"
+  "ui.save_failed": "Guhertin nehatin tomarkirin",
+  "nav.profile": "Hesab",
+  "nav.search": "Gere",
+  "nav.theme": "Tema biguherîne",
+  "nav.settings": "Mîheng",
+  "nav.back": "Paş",
+  "nav.sync": "Sync"
 }

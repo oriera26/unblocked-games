@@ -217,5 +217,11 @@
   "social.noFunds": "O kò ní kírẹ́dítì tó fún ẹ̀bùn yìí",
   "social.removeFriendConfirm": "Ṣé ó dájú pé o fẹ́ yọ {name} kúrò nínú àkọsílẹ̀ àwọn ọ̀rẹ́ rẹ?",
   "social.loading": "Ń gbé wọlé…",
-  "ui.save_failed": "A kò lè fi àwọn àyípadà pamọ́"
+  "ui.save_failed": "A kò lè fi àwọn àyípadà pamọ́",
+  "nav.profile": "Àkọsílẹ̀",
+  "nav.search": "Wá",
+  "nav.theme": "Yí ìpàńu padà",
+  "nav.settings": "Ìṣètò",
+  "nav.back": "Pada",
+  "nav.sync": "Sync"
 }

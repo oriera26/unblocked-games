@@ -217,5 +217,11 @@
   "social.noFunds": "Ị nweghị kredit zuru ezu maka onyinye a",
   "social.removeFriendConfirm": "Ị ji n'aka na ị chọrọ iwepụ {name} na ndepụta enyi gị?",
   "social.loading": "Na-ebu…",
-  "ui.save_failed": "Enweghị ike ichekwa mgbanwe ndị ahụ"
+  "ui.save_failed": "Enweghị ike ichekwa mgbanwe ndị ahụ",
+  "nav.profile": "Akaụntụ",
+  "nav.search": "Chọọ",
+  "nav.theme": "Gbanwee udi",
+  "nav.settings": "Ntọala",
+  "nav.back": "Laghachi",
+  "nav.sync": "Sync"
 }

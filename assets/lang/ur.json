@@ -217,5 +217,11 @@
   "social.noFunds": "اس تحفے کے لیے کافی کریڈٹس نہیں ہیں",
   "social.removeFriendConfirm": "کیا آپ {name} کو دوستوں کی فہرست سے ہٹانا چاہتے ہیں؟",
   "social.loading": "لوڈ ہو رہا ہے…",
-  "ui.save_failed": "تبدیلیاں محفوظ نہیں ہو سکیں"
+  "ui.save_failed": "تبدیلیاں محفوظ نہیں ہو سکیں",
+  "nav.profile": "اکاؤنٹ",
+  "nav.search": "تلاش",
+  "nav.theme": "تھیم تبدیل کریں",
+  "nav.settings": "ترتیبات",
+  "nav.back": "واپس",
+  "nav.sync": "Sync"
 }

@@ -46,7 +46,20 @@ CORS obert (`*`) i sense ocupar espai al lloc publicat:
 | Els 42 jocs autònoms de més de 2 MB | `raw.githubusercontent.com` | El carregador `assets/games/_remote-loader.html` el baixa i l'escriu dins del requadre |
 | Els sis jocs offline grans (220 MB) | `raw.githubusercontent.com` | El `service worker` els baixa i els desa a la memòria cau; després es juguen sense xarxa |
 | Els vídeos i els seus posters | `raw.githubusercontent.com` | Directament: el navegador ja els sap tocar (`video/webm`, `image/webp`) |
-| Les portades de 400 px | imgBB | `assets/js/image-urls.js` diu on és cada una |
+
+Les **portades no en necessiten cap d'aquestes dues coses**: viuen al lloc
+publicat, al mateix repositori, i ni tan sols depenen d'un servei extern.
+De cada portada hi ha tres versions:
+
+| Fitxer | Mida | Es publica? |
+| --- | --- | --- |
+| `assets/images/<base>.webp` | 400×400 | No: és la font, i es queda al repositori per tornar-ho a generar |
+| `assets/images/<base>-150.webp` | 150×150, 7–12 KB | Sí: és la portada que es veu a la targeta |
+| `assets/images/lqip/<base>.webp` | 16×16, ≤250 B | Sí: és el *placeholder* que es veu mentre la portada arriba |
+
+Les genera `tools/make-covers.mjs`, que per a cada portada cerca la millor
+qualitat que encara cab a 12 KB. La llista d'exclusions que les originals no
+es publiquen la genera `tools/make-remote-list.mjs`, igual que la resta.
 
 GitHub serveix els `.html` com a `text/plain` (per no executar codi d'un
 repositori aliè) i el navegador no dibuixa un document de text com si fos una
@@ -87,9 +100,20 @@ publicar-se a mitges.
 
 El lloc es construeix amb `tools/build-site.mjs`, que deixa el resultat a
 `_site/` i en calcula també la mida de l'artefacte (el tar comprimit que es
-puja). Amb l'actual lloc, el publicat fa ~689 MB i l'artefacte ~14 MB: els
-dos plafons (1.000.000.000 de bytes descomprimits i 1.073.741.824 per a
-l'artefacte) estan amb escreix.
+puja). Amb l'actual lloc, el publicat fa ~692 MB (72,6 % del límit) i
+l'artefacte ~40 MB: els dos plafons (1.000.000.000 de bytes descomprimits i
+1.073.741.824 per a l'artefacte) estan amb escreix.
+
+La mida s'ha reduït de cop en tres fronts:
+
+- **Les portades**: les de 400 px no es publiquen; al lloc hi ha les de
+  150 px (7–12 KB cada una) i els LQIP (menys de 250 B).
+- **Les fonts**: el lloc fa servir WOFF2 (un quart del que ocupaven els
+  OTF) i en preloada només les dues que es veuen a la primera pantalla.
+- **Els recursos que no cal a l'inici**: la taula de nivells (79 KB) es
+  demana només quan s'obre les estadístiques, la llista d'idiomes (100
+  botons) no es crea fins que s'obre el desplegable, i els mòduls del Social
+  (uns 130 KB) només es carreguen si hi ha sessió.
 
 ### Els domnis
 
@@ -103,7 +127,7 @@ l'artefacte) estan amb escreix.
 `version.json` és el mecanisme d'actualització del client:
 
 ```json
-{ "version": "ula-v1.27.0" }
+{ "version": "ula-v1.29.0" }
 ```
 
 En cada visita, `update.js` la llegeix i, si és més nova que la versió que
@@ -163,8 +187,13 @@ Les dues han de dir el mateix: `script-src 'self'` (només codi propi), sense
 `object`, sense `base`, sense enviaments de formularis. Les úniques escletxes
 són els dominis de Firebase i `apis.google.com`, tots explícits i
 justificats a [compte.md](compte.md), i `raw.githubusercontent.com`, perquè
-s'han de poder baixar els jocs remots i els vídeos (i `i.ibb.co` per a les
-portades).
+s'han de poder baixar els jocs remots i els vídeos.
+
+La pujada d'imatges del Social (la foto de perfil) continua anant a imgBB:
+en això la clau no viu al repositori, sinó a `config/imgbb` de Firestore, i
+l'única concessionària del CSP és `api.imgbb.com` (per pujar) i `i.ibb.co`
+(per mostrar). Les **portades del catàleg no hi tenen res a veure**: des que
+viuen al repositori, el lloc ja no depèn de cap servei extern per dibuixar-les.
 
 ### Els secrets
 
@@ -188,7 +217,7 @@ firebase deploy --only firestore:rules --config config/firebase.json --project u
 
 ## El checklist de cada publicació
 
-1. `npm run check` → les 14 comprovacions en verd.
+1. `npm run check` → les 17 comprovacions en verd.
 2. Provar a mà el que ha canviat (al navegador i, si toca, a l'app).
 3. Pujar `version.json` amb la versió nova (`ula-vX.Y.Z`).
 4. Commit i push a `main`.
@@ -196,3 +225,14 @@ firebase deploy --only firestore:rules --config config/firebase.json --project u
    instal·ladors.
 6. Comprovar la web publicada i descarregar l'instal·lador de Windows i el
    paquet de Linux per verificar-los.
+
+Si han canviat les portades, les fonts, el logotip o les icones, abans del
+pas 3 cal tornar a generar els recursos i la llista d'exclusions:
+
+```bash
+node tools/make-covers.mjs --force
+node tools/make-icons.mjs
+node tools/make-lucide.mjs
+python tools/make-fonts.py
+node tools/make-remote-list.mjs
+```

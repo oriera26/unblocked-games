@@ -217,5 +217,11 @@
   "social.noFunds": "ഈ സമ്മാനത്തിന് മതിയായ ക്രെഡിറ്റുകൾ ഇല്ല",
   "social.removeFriendConfirm": "നിങ്ങളുടെ സുഹൃത്തുക്കളിൽ നിന്ന് {name}-നെ നീക്കം ചെയ്യണോ?",
   "social.loading": "ലോഡ് ചെയ്യുന്നു…",
-  "ui.save_failed": "മാറ്റങ്ങൾ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല"
+  "ui.save_failed": "മാറ്റങ്ങൾ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല",
+  "nav.profile": "അക്കൗണ്ട്",
+  "nav.search": "തിരയുക",
+  "nav.theme": "തീം മാറ്റുക",
+  "nav.settings": "ക്രമീകരണങ്ങൾ",
+  "nav.back": "തിരികെ",
+  "nav.sync": "Sync"
 }

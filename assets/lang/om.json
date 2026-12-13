@@ -217,5 +217,11 @@
   "social.noFunds": "Kennaa kanaaf kireeditii gahaa hin qabdu",
   "social.removeFriendConfirm": "Dhuguma {name} tarreeffama hiriyoota kee keessaa haquu barbaadda?",
   "social.loading": "Fe'aa jira…",
-  "ui.save_failed": "Jijjiiramni olkaa'amuu hin dandeenye"
+  "ui.save_failed": "Jijjiiramni olkaa'amuu hin dandeenye",
+  "nav.profile": "Herrega",
+  "nav.search": "Barbaadi",
+  "nav.theme": "Unkuu jijjiiri",
+  "nav.settings": "Qindaa'ina",
+  "nav.back": "Deebi'i",
+  "nav.sync": "Sync"
 }

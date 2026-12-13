@@ -217,5 +217,11 @@
   "social.noFunds": "Bạn không đủ tín dụng cho món quà này",
   "social.removeFriendConfirm": "Bạn có chắc muốn hủy kết bạn với {name}?",
   "social.loading": "Đang tải…",
-  "ui.save_failed": "Không thể lưu các thay đổi"
+  "ui.save_failed": "Không thể lưu các thay đổi",
+  "nav.profile": "Tài khoản",
+  "nav.search": "Tìm kiếm",
+  "nav.theme": "Đổi chủ đề",
+  "nav.settings": "Cài đặt",
+  "nav.back": "Quay lại",
+  "nav.sync": "Đồng bộ"
 }

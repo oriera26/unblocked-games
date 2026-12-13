@@ -217,5 +217,11 @@
   "social.noFunds": "Kreditmu ora cukup kanggo hadiah iki",
   "social.removeFriendConfirm": "Kowe yakin arep mbusak {name} saka dhaptar kancamu?",
   "social.loading": "Ngmuat…",
-  "ui.save_failed": "Ora bisa nyimpen owah-owahan."
+  "ui.save_failed": "Ora bisa nyimpen owah-owahan.",
+  "nav.profile": "Akun",
+  "nav.search": "Golèk",
+  "nav.theme": "Ganti tema",
+  "nav.settings": "Setelan",
+  "nav.back": "Bali",
+  "nav.sync": "Sync"
 }

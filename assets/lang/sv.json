@@ -217,5 +217,11 @@
   "social.noFunds": "Inte tillräckligt med krediter för den här presenten",
   "social.removeFriendConfirm": "Är du säker på att du vill ta bort {name} från dina vänner?",
   "social.loading": "Laddar…",
-  "ui.save_failed": "Ändringarna kunde inte sparas"
+  "ui.save_failed": "Ändringarna kunde inte sparas",
+  "nav.profile": "Konto",
+  "nav.search": "Söka",
+  "nav.theme": "Byt tema",
+  "nav.settings": "Inställningar",
+  "nav.back": "Tillbaka",
+  "nav.sync": "Synkronisera"
 }

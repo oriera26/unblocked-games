@@ -217,5 +217,11 @@
   "social.noFunds": "এই উপহারের জন্য যথেষ্ট ক্রেডিট নেই",
   "social.removeFriendConfirm": "আপনি কি নিশ্চিতভাবে {name}-কে আপনার বন্ধুদের তালিকা থেকে সরাতে চান?",
   "social.loading": "লোড হচ্ছে…",
-  "ui.save_failed": "পরিবর্তনগুলি সংরক্ষণ করা যায়নি"
+  "ui.save_failed": "পরিবর্তনগুলি সংরক্ষণ করা যায়নি",
+  "nav.profile": "অ্যাকাউন্ট",
+  "nav.search": "খুঁজুন",
+  "nav.theme": "থিম পরিবর্তন করুন",
+  "nav.settings": "সেটিংস",
+  "nav.back": "ফিরে যান",
+  "nav.sync": "সিঙ্ক করুন"
 }

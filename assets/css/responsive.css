@@ -104,7 +104,11 @@
        Una targeta que cau sota la barra del nav. Té el mateix vidre
        i les mateixes vores que la barra, però amb un fons prou
        opac: a sota hi ha el catàleg, i un menú translúcid no es
-       podria llegir. */
+       podria llegir.
+
+       El desplegable és compacte: totes les opcions hi caben en poques
+       files i la barra del nav no canvia de mida quan s'obre (la
+       barra és el que hi ha a dalt; el desplegable és el que surt). */
     .nav-panel {
         display: none;
         position: absolute;
@@ -113,13 +117,13 @@
         right: 0;
         flex-direction: column;
         align-items: stretch;
-        gap: 10px;
-        padding: 12px;
+        gap: 8px;
+        padding: 10px;
         background: var(--glass-menu-bg);
         backdrop-filter: blur(14px) saturate(130%);
         -webkit-backdrop-filter: blur(14px) saturate(130%);
         border: 1px solid var(--glass-border-soft);
-        border-radius: 24px;
+        border-radius: 22px;
         box-shadow:
             var(--glass-shadow),
             inset 0 1px 0 var(--glass-highlight);
@@ -147,21 +151,146 @@
         flex: none;
         width: 100%;
         justify-content: center;
-        gap: 6px;
+        gap: 4px;
+        padding: 3px;
     }
 
-    /* La fila de botons. */
+    .nav-link { font-size: 12.5px; padding: 5px 12px; }
+    .logo-img { height: 28px; }
+
+    /* --- LES FILES DEL MENÚ -----------------------------------
+       Els botons del nav es converteixen en files: icona a
+       l'esquerra, text al costat i, quan cal, un distintiu a la
+       dreta (la versió, la flexa de la configuració).
+
+       L'ordre de les files no és el del codi, sinó el que fa
+       sent: el perfil (la cosa més personal) al capdamunt, la
+       configuració al final. A l'escriptori no hi ha files i
+       l'ordre és el del codi. */
     nav.menu-open .nav-right {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 10px;
-        padding-top: 10px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        padding-top: 8px;
         border-top: 1px solid var(--glass-border-soft);
     }
+    nav.menu-open #accountBtn { order: 1; }
+    nav.menu-open #searchContainer { order: 2; }
+    nav.menu-open #updateWrap { order: 3; }
+    nav.menu-open .theme-btn { order: 4; }
+    nav.menu-open #settingsBtn { order: 5; }
+    nav.menu-open .settings-menu { order: 6; }
 
-    .nav-link { font-size: 13px; padding: 6px 14px; }
-    .logo-img { height: 28px; }
+    /* Cada fila: icona, text i el que calgui a la dreta. */
+    nav.menu-open .nav-right .settings-btn,
+    nav.menu-open .nav-right .theme-btn {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+        color: var(--text-main);
+        opacity: 1;
+        background: transparent;
+        border-color: transparent;
+        /* Cap vidre per fila: el desenfoque de cada fila seria un
+           collage car, i el fons del desplegable ja és prou opac. */
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    nav.menu-open .nav-right .settings-btn:hover,
+    nav.menu-open .nav-right .theme-btn:hover {
+        background: var(--glass-bg-soft);
+        border-color: var(--glass-border-soft);
+        transform: none;
+    }
+
+    /* Les icones de les files: mida fixa, perquè el text quedi
+       alineat entre les files. */
+    nav.menu-open .nav-right .settings-btn > svg,
+    nav.menu-open .nav-right .theme-btn > svg {
+        width: 17px;
+        height: 17px;
+        flex: none;
+        opacity: 0.85;
+    }
+
+    /* El text de la fila. */
+    nav.menu-open .nav-row-label {
+        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* La versió que té el navegador: un distintiu petit. */
+    nav.menu-open .nav-version {
+        display: inline-block;
+        flex: none;
+        margin-left: auto;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border-soft);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        color: var(--text-main);
+        opacity: 0.75;
+    }
+
+    /* La flexa de la configuració: diu que en prémer-la el
+       desplegable es converteix en la configuració. */
+    nav.menu-open .nav-row-chevron {
+        display: block;
+        flex: none;
+        margin-left: auto;
+        width: 15px;
+        height: 15px;
+        opacity: 0.55;
+    }
+    nav.menu-open #settingsBtn.active .nav-row-chevron {
+        transform: rotate(180deg);
+        opacity: 0.8;
+    }
+
+    /* El perfil: la icona es posa en un cercle propi, i s'encén en
+       blau quan hi ha sessió. */
+    nav.menu-open .account-btn .ula-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border-soft);
+    }
+    nav.menu-open .account-btn.is-signed-in {
+        background: transparent;
+        border-color: transparent;
+        color: var(--text-main);
+        box-shadow: none;
+    }
+    nav.menu-open .account-btn.is-signed-in .ula-icon {
+        background: var(--accent);
+        border-color: rgba(255, 255, 255, 0.25);
+        color: white;
+        box-shadow: 0 3px 10px rgba(var(--glow-color-rgb), 0.35);
+    }
 
     /* Al tacte, 32px és just: els tres botons del nav creixen. */
     .search-trigger,
@@ -183,30 +312,54 @@
     }
 
     /* --- La cerca, dins del menú ------------------------------
-       Oberta, la cerca ocupa el seu propi espai al menú (una fila
-       tota) en lloc de cobrir el nav, que al mòbil només té el
-       logotip i el botó de menú. */
-    .search-container.open {
+       Al mòbil la cerca és una fila del menú, no una barra que
+       s'obre i es tanca: el camp ja hi és, expandit fins al final.
+       En tacte no hi ha hover, i el botó de la lupa no té sentit:
+       el que es fa és posar la lupa al principi de la fila i el
+       camp al costat, ocupant tot l'espai que queda. */
+    nav.menu-open .search-container {
         position: static;
         inset: auto;
         z-index: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        height: 38px;
+        padding: 0 10px;
+        border-radius: 12px;
         background: var(--glass-bg-soft);
-        padding: 0;
-        border-radius: 30px;
+        border: 1px solid var(--glass-border-soft);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
-    .search-container.open .search-bar {
-        flex: 1;
+    nav.menu-open .search-container .search-trigger {
+        order: -2;
+        width: 24px;
+        height: 24px;
+        flex: none;
+        background: transparent;
+        border-color: transparent;
+        opacity: 0.8;
+    }
+    nav.menu-open .search-container .nav-search-label {
+        order: -1;
+        flex: none;
+        font-size: 12px;
+        font-weight: 700;
+        opacity: 0.75;
+    }
+    nav.menu-open .search-container .search-bar {
+        order: 0;
+        flex: 1 1 auto;
         width: auto;
         opacity: 1;
-        padding: 8px 10px;
-        margin-right: 6px;
+        padding: 0;
+        margin: 0;
         pointer-events: all;
+        transition: none;
         /* Per sota de 16px el Safari fa zoom en enfocar el camp. */
         font-size: 16px;
-    }
-    nav.menu-open .search-container.open {
-        order: -1;
-        flex: 1 0 100%;
     }
 
     /* --- El modal es torna pantalla completa ------------------
@@ -314,6 +467,52 @@
         transform: none;
     }
 
+    /* Els textos de les opcions no es tallen: al mòbil el panell és
+       ample i hi ha lloc per a tot el text (a l'escriptori el
+       límit és perquè el menú és estret i flotant). */
+    nav.menu-open .settings-item-desc { max-width: none; }
+
+    /* --- La configuració, un desplegable dins del desplegable ---
+       En prémer «Configuració», tot el desplegable es converteix en
+       la configuració: les files del menú s'amaguen i només queda el
+       panell, amb el botó de plegar a dalt per tornar enrere. La
+       barra del nav, com sempre, no canvia de mida. */
+    nav.menu-open.config-open .nav-center { display: none; }
+    nav.menu-open.config-open .nav-right {
+        display: block;
+        padding-top: 0;
+        border-top: 0;
+    }
+    nav.menu-open.config-open .nav-right > *:not(.settings-wrap) { display: none; }
+    nav.menu-open.config-open #settingsBtn { display: none; }
+    nav.menu-open.config-open .settings-menu {
+        display: block;
+        flex: none;
+        width: 100%;
+    }
+    nav.menu-open.config-open .settings-menu-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 2px 8px;
+    }
+    nav.menu-open.config-open .settings-fold {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        flex: none;
+        margin-left: -4px;
+        padding: 0;
+        border-radius: 8px;
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border-soft);
+        color: var(--text-main);
+        cursor: pointer;
+    }
+    nav.menu-open.config-open .settings-fold svg { width: 15px; height: 15px; }
+
     /* El panell apareix i desapareix amb `display`, de manera que no
        pot fer la transició de l'escriptori. El que es veu és una
        entrada curta, que és el que diu que s'ha desplegat. */
@@ -403,17 +602,21 @@
     /* La cerca també s'obria amb l'hover, que en tacte s'enganxa
        a l'últim element tocat i obre la barra soles. Només la obre
        la classe `.open` (`:not` per no treure-li l'efecte a la
-       classe, que té la mateixa especificitat). */
-    .search-container:not(.open):not(:focus-within):hover {
+       classe, que té la mateixa especificitat).
+
+       Dins del desplegable del mòbil, en canvi, la cerca és una
+       fila oberta de sempre: això no l'ha de tocar, i per això
+       les regles porten `nav:not(.menu-open)`. */
+    nav:not(.menu-open) .search-container:not(.open):not(:focus-within):hover {
         background: transparent;
         border-color: transparent;
         padding: 0;
     }
-    .search-container:not(.open):hover .search-trigger {
+    nav:not(.menu-open) .search-container:not(.open):hover .search-trigger {
         background: var(--glass-bg-soft);
         border-color: var(--glass-border-soft);
     }
-    .search-container:not(.open):hover .search-bar {
+    nav:not(.menu-open) .search-container:not(.open):hover .search-bar {
         width: 0;
         opacity: 0;
         padding: 6px 0;

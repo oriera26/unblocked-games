@@ -11,7 +11,7 @@ siguin exactament el mateix producte.
 ┌──────────────────────────────────────────────────────────────┐
 │ index.html          La carcassa: navbar, catàleg i modal      │
 ├──────────────────────────────────────────────────────────────┤
-│ assets/js/         46 mòduls ES, sense build                │
+│ assets/js/         51 mòduls ES, sense build                │
 │   main.js          Punt d'entrada: enganxa les peces         │
 │   ui.js            Targetes, cerca, categories,Infinite scroll│
 │   player.js        Obrir un joc, aïllament, volum, error      │
@@ -76,6 +76,37 @@ responsabilitat:
 És el que fa possible que el lloc funcioni **sense connexió** i, alhora, el
 que pot posar les capçaleres d'aïllament que GitHub Pages no deixa posar.
 Ho explica [offline.md](offline.md) i [aillament.md](aillament.md).
+
+### Les imatges: portada i *placeholder*
+
+Cada targeta dibuixa **una sola imatge**: la portada de 150 px. Mentre aquesta
+no ha arribat, el que es veu és el **LQIP**, una còpia de 16×16 (menys de
+250 B) de la mateixa portada, que el navegador escala com a fons. El LQIP no
+se treu quan arriba la imatge, sinó quan la classe `loaded` de la targeta es
+posa: això ho fa `ui.js`, en l'event `load` de la imatge. Si el vídeo del
+ratolí encara no ha arribat, el LQIP hi queda al davant (el vídeo només tapa
+la portada quan ja té fotograma: `is-playing`).
+
+Les rutes es resolen a `lqip.js`, que és l'únic lloc on es sap on viu cada
+portada: `assets/images/<base>-150.webp` i `assets/images/lqip/<base>.webp`.
+Les genera `tools/make-covers.mjs` a partir de les originals de 400 px, que
+es queden al repositori com a font i **no es publiquen**.
+
+### El pes de la pàgina
+
+La primera pantalla carrega poc més d'1 MB (comprimit, com ho serveix GitHub
+Pages), i ésFruit de quatre decisions:
+
+- **Les fonts en WOFF2**, que ocupen un quart dels OTF. De les tres que hi
+  ha, només es preloaden les dues que es veuen a la primera pantalla.
+- **Lucide en subconjunt**: de les 2.126 icones de la biblioteca, la web
+  n'utilitza 80. El subconjunt (`assets/vendor/lucide-icons.min.js`) pesa
+  15 KB; la sencera (436 KB) no es publica.
+- **El Social en segon pla**: els seus mòduls (uns 130 KB) només es
+  carreguen si hi ha sessió, i en segon pla (`requestIdleCallback`).
+- **El que no cal a l'inici, no es carrega**: la taula de nivells (79 KB) es
+  demana només quan s'obren les estadístiques, i les cent opcions de la
+  llista d'idiomes no es creen fins que s'obre el desplegable.
 
 ## Els fluxos principals
 
@@ -146,13 +177,17 @@ mostra `offline.html` (que diu que el joc no funciona), no el catàleg sencer.
 auth.js           boot-screen.js     boot-watch.js       catalogue.js
 cloud.js          cloud-ui.js        config.js           detection.js
 device.js         firebase-config.js game-availability.js
-gameList.js       gameList-ugs.js     game-names.js       game-path.js
-game-volume.js    i18n.js             icons.js            imageFormats.js
-league-score.js   levels.js           load-queue.js       lqip.js
-main.js           offline.js          offline-games.js    player.js
-playtime.js       poki-status.js      quiet-mode.js       router.js
-settings.js       social.js           social-chat.js      social-db.js
-social-hub.js     social-imgbb.js     social-modals.js    social-notify.js
-social-store.js   social-ui.js        state.js            sync-core.js
-ui.js             update.js           volume.js
+game-names.js     game-path.js       game-volume.js      grid-fit.js
+i18n.js           icons.js           imageFormats.js     league-score.js
+levels.js         load-queue.js      lqip.js             main.js
+modal-controls.js nav-menu.js        offline.js          offline-games.js
+offline-sources.js player.js         playtime.js         poki-status.js
+quiet-mode.js     remote-assets.js   router.js           settings.js
+social.js         social-chat.js     social-db.js        social-hub.js
+social-imgbb.js   social-modals.js   social-notify.js    social-store.js
+social-ui.js      state.js           sync-core.js        ui.js
+update.js         volume.js
 ```
+
+(`gameList.js` i `gameList-ugs.js` són les dades del catàleg: 4.522
+entrades, i no són mòduls de lògica.)

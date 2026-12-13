@@ -217,5 +217,11 @@
   "social.noFunds": "Não tens créditos suficientes para este presente.",
   "social.removeFriendConfirm": "Tens a certeza de que queres remover {name} da tua lista de amigos?",
   "social.loading": "A carregar…",
-  "ui.save_failed": "Não foi possível guardar as alterações."
+  "ui.save_failed": "Não foi possível guardar as alterações.",
+  "nav.profile": "Conta",
+  "nav.search": "Procurar",
+  "nav.theme": "Mudar tema",
+  "nav.settings": "Definições",
+  "nav.back": "Voltar",
+  "nav.sync": "Sincronizar"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "Nicht genügend Credits für dieses Geschenk",
   "social.removeFriendConfirm": "Möchtest du {name} wirklich aus deiner Freundesliste entfernen?",
   "social.loading": "Wird geladen…",
-  "ui.save_failed": "Die Änderungen konnten nicht gespeichert werden"
+  "ui.save_failed": "Die Änderungen konnten nicht gespeichert werden",
+  "nav.profile": "Konto",
+  "nav.search": "Suchen",
+  "nav.theme": "Design wechseln",
+  "nav.settings": "Einstellungen",
+  "nav.back": "Zurück",
+  "nav.sync": "Synchronisieren"
 }

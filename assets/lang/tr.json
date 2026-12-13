@@ -217,5 +217,11 @@
   "social.noFunds": "Bu hediye için yeterli kredin yok.",
   "social.removeFriendConfirm": "{name} kişisini arkadaşların arasından çıkarmak istediğine emin misin?",
   "social.loading": "Yükleniyor…",
-  "ui.save_failed": "Değişiklikler kaydedilemedi."
+  "ui.save_failed": "Değişiklikler kaydedilemedi.",
+  "nav.profile": "Hesap",
+  "nav.search": "Ara",
+  "nav.theme": "Temayı değiştir",
+  "nav.settings": "Ayarlar",
+  "nav.back": "Geri",
+  "nav.sync": "Eşitle"
 }

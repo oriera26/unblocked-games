@@ -217,5 +217,11 @@
   "social.noFunds": "આ ભેટ માટે પૂરતી ક્રેડિટ નથી",
   "social.removeFriendConfirm": "શું તમે ખરેખર {name} ને તમારા મિત્રોમાંથી દૂર કરવા માંગો છો?",
   "social.loading": "લોડ થઈ રહ્યું છે…",
-  "ui.save_failed": "ફેરફારો સાચવી શકાયા નથી"
+  "ui.save_failed": "ફેરફારો સાચવી શકાયા નથી",
+  "nav.profile": "ખાતું",
+  "nav.search": "શોધો",
+  "nav.theme": "થીમ બદલો",
+  "nav.settings": "સેટિંગ્સ",
+  "nav.back": "પાછળ",
+  "nav.sync": "Sync"
 }

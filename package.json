@@ -14,7 +14,8 @@
     "dist:linux": "electron-builder --linux --publish never",
     "check": "node tools/check-all.mjs --no-open",
     "check:size": "node tools/check-site-size.mjs",
-    "check:remote": "node tools/make-remote-list.mjs"
+    "check:remote": "node tools/make-remote-list.mjs",
+    "measure": "node tools/measure-load.mjs"
   },
   "devDependencies": {
     "electron": "44.5.1",
@@ -45,7 +46,18 @@
           "tools/server.js",
           ".nojekyll",
           "googlea299b6218e33ce08.html",
-          "assets/**/*"
+          "assets/**/*",
+          "!assets/images/*.*",
+          "assets/images/*-150.webp",
+          "assets/images/orb-blurred.webp",
+          "!assets/fonts/*.OTF",
+          "!assets/fonts/*.otf",
+          "!assets/vendor/lucide.min.js",
+          "!assets/icons/favicon.png",
+          "!assets/icons/icon-pla.png",
+          "!assets/icons/icon.ico",
+          "!assets/icons/icon-large-dark.png",
+          "!assets/icons/icon-large-light.png"
         ]
       }
     ],

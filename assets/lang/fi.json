@@ -217,5 +217,11 @@
   "social.noFunds": "Ei tarpeeksi krediittejä tähän lahjaan",
   "social.removeFriendConfirm": "Haluatko varmasti poistaa {name} kaverilistaltasi?",
   "social.loading": "Ladataan…",
-  "ui.save_failed": "Muutoksia ei voitu tallentaa"
+  "ui.save_failed": "Muutoksia ei voitu tallentaa",
+  "nav.profile": "Tili",
+  "nav.search": "Haku",
+  "nav.theme": "Vaihda teema",
+  "nav.settings": "Asetukset",
+  "nav.back": "Takaisin",
+  "nav.sync": "Synkronoi"
 }

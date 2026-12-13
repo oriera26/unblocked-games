@@ -217,5 +217,11 @@
   "social.noFunds": "Ikke nok kreditter til denne gaven",
   "social.removeFriendConfirm": "Er du sikker på at du vil fjerne {name} fra vennelisten?",
   "social.loading": "Laster inn…",
-  "ui.save_failed": "Endringene kunne ikke lagres"
+  "ui.save_failed": "Endringene kunne ikke lagres",
+  "nav.profile": "Konto",
+  "nav.search": "Søk",
+  "nav.theme": "Bytt tema",
+  "nav.settings": "Innstillinger",
+  "nav.back": "Tilbake",
+  "nav.sync": "Synkroniser"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "Ùn avete abbastanza crediti per stu regalu.",
   "social.removeFriendConfirm": "Site sicuru chì vulete caccià {name} da a vostra lista d'amichi?",
   "social.loading": "Caricamentu…",
-  "ui.save_failed": "Ùn s'hè pussutu salvà e mudifiche."
+  "ui.save_failed": "Ùn s'hè pussutu salvà e mudifiche.",
+  "nav.profile": "Contu",
+  "nav.search": "Cercà",
+  "nav.theme": "Scambià u tema",
+  "nav.settings": "Cunfigurazione",
+  "nav.back": "Torna",
+  "nav.sync": "Sync"
 }

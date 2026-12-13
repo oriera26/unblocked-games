@@ -87,13 +87,24 @@ es mostra.
 
 Cada targeta mostra la portada (amb un **LQIP**: una versió minuscule i borrosa
 de 16×16 que s'ensenya mentre arriba la imatge bona), el títol, la categoria
-i, si el joc en té, el vídeo en bucle. El LQIP el genera `tools/make-lqip.mjs`
+i, si el joc en té, el vídeo en bucle. El LQIP el genera `tools/make-covers.mjs`
 i el service worker el serveix des d'una cache pròpia.
 
-La portada de 400 px no viu al lloc publicat (són massa grosses per al límit
-de GitHub Pages): és a imgBB, i `assets/js/image-urls.js` diu on és cada una.
-La versió de 140 px i el LQIP sí que són al lloc, perquè són lleugeres i
-s'han de veure de seguida. Ho explica
+El LQIP **no se treu fins que la portada ha carregat**: el que el treu és la
+classe `loaded` de la targeta, que posa el codi quan la imatge rep l'event
+`load`. Si el vídeo del ratolí encara no ha arribat, el que es veu és el LQIP
+(el vídeo només tapa la portada quan ja té fotograma: `is-playing`).
+
+Les portades viuen **totes al mateix repositori**, sense cap servei extern:
+
+| Fitxer | Mida | Què és |
+| --- | --- | --- |
+| `assets/images/<base>.webp` | 400×400 | La font. No es publica: al lloc hi ha la de 150 px. |
+| `assets/images/<base>-150.webp` | 150×150, 7–12 KB | La portada publicada: la que es veu a la targeta. |
+| `assets/images/lqip/<base>.webp` | 16×16, ≤250 B | El *placeholder*: el fons mentre la portada arriba. |
+
+Ho genera `tools/make-covers.mjs`, que ajusta la qualitat fitxer a fitxer
+(cerca la millor qualitat que encara cab a 12 KB) i ho explica
 [desplegament.md](desplegament.md#els-fitxers-que-no-es-publiquen).
 
 ## La graella

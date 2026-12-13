@@ -217,5 +217,11 @@
   "social.noFunds": "Bu sowgat üçin kreditiňiz ýeterlik däl",
   "social.removeFriendConfirm": "{name} atly dostuňyzy dostlar sanawyndan aýyrmak isleýärsiňizmi?",
   "social.loading": "Ýüklenýär…",
-  "ui.save_failed": "Üýtgeşmeleri saklap bolmady"
+  "ui.save_failed": "Üýtgeşmeleri saklap bolmady",
+  "nav.profile": "Hasap",
+  "nav.search": "Gözleg",
+  "nav.theme": "Temany çalyşmak",
+  "nav.settings": "Saýlamalar",
+  "nav.back": "Yza",
+  "nav.sync": "Sync"
 }

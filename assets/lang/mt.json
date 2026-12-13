@@ -217,5 +217,11 @@
   "social.noFunds": "M'għandekx biżżejjed krediti għal dan ir-rigal",
   "social.removeFriendConfirm": "Tneħħi lil {name} mill-ħbieb tiegħek?",
   "social.loading": "Qed jitgħabba…",
-  "ui.save_failed": "Il-bidliet ma setgħux jiġu salvati"
+  "ui.save_failed": "Il-bidliet ma setgħux jiġu salvati",
+  "nav.profile": "Kont",
+  "nav.search": "Fittex",
+  "nav.theme": "Biddel it-tema",
+  "nav.settings": "Impostazzjonijiet",
+  "nav.back": "Lura",
+  "nav.sync": "Sinkronizza"
 }

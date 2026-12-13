@@ -1,10 +1,14 @@
 /* nav-menu.js · el menú del nav en mòbil.
  *
  * A ≤640px el nav es redueix al logotip i al botó de tres línies. En
- * tocar-lo s'obre un desplegable amb totes les opcions: el segment de
- * pestanyes (Jocs, Estadístiques, Social) i la resta de botons (cerca,
- * actualització, configuració, tema i compte). La configuració, al seu
- * torn, s'obre com un desplegable dins del desplegable.
+ * tocar-lo s'obre un desplegable compacte amb totes les opcions: el
+ * segment de pestanyes (Jocs, Estadístiques, Social) i les files
+ * (perfil, cerca, sincronització, tema i configuració).
+ *
+ * La configuració és un desplegable dins d'un altre: en prémer
+ * «Configuració» el desplegable sencer es converteix en la
+ * configuració, i el botó de plegar (la fletxa del capdamunt) torna
+ * al menú anterior.
  *
  * El menú es tanca amb el mateix botó, amb un clic fora, amb Escape
  * i en canviar de pestanya. I en passar a una pantalla de més de
@@ -23,6 +27,14 @@ import { moveNavPill } from './router.js';
  * @returns {void}
  */
 function closeConfiguracio() {
+    /* La llista d'idiomes és un tercer nivell: si es queda oberta
+       dins d'una configuració tancada, en reobrir-la sortiria sola. */
+    const lang = document.getElementById('langSelect');
+    if (lang?.classList.contains('open')) {
+        lang.classList.remove('open');
+        document.getElementById('langTrigger')?.setAttribute('aria-expanded', 'false');
+    }
+
     const menu = document.getElementById('settingsMenu');
     const button = document.getElementById('settingsBtn');
     if (!menu?.classList.contains('open')) return;
@@ -61,6 +73,28 @@ export function initNavMenu() {
     }
 
     burger.addEventListener('click', toggle);
+
+    /* --- La configuració, un desplegable dins del desplegable ---
+       Quan el panell de configuració s'obre, el desplegable del nav
+       es converteix en la configuració (i no en el menú amb la
+       configuració a sota). Es vigila la classe del panell: així
+       funciona igual si s'obre des del botó, des d'un clic fora o
+       amb la tecla Escape, sense haver-ho de saber des d'aquí. */
+    const configMenu = document.getElementById('settingsMenu');
+    const syncConfigView = () => {
+        const open = Boolean(configMenu?.classList.contains('open'));
+        nav.classList.toggle('config-open', open);
+    };
+    if (configMenu && typeof MutationObserver === 'function') {
+        const observer = new MutationObserver(syncConfigView);
+        observer.observe(configMenu, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    /* El botó de plegar: torna al menú anterior. */
+    document.getElementById('settingsFold')?.addEventListener('click', () => {
+        closeConfiguracio();
+        document.getElementById('settingsBtn')?.focus();
+    });
 
     /* Un clic fora del nav tanca el menú. */
     document.addEventListener('click', (event) => {

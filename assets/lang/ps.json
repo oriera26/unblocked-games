@@ -217,5 +217,11 @@
   "social.noFunds": "د دې ډالۍ لپاره کافي کریډیټونه نه لرئ",
   "social.removeFriendConfirm": "ایا غواړئ {name} له خپلو ملګرو لرې کړئ؟",
   "social.loading": "بارېږي…",
-  "ui.save_failed": "بدلونونه خوندي نه شول"
+  "ui.save_failed": "بدلونونه خوندي نه شول",
+  "nav.profile": "حساب",
+  "nav.search": "لټون",
+  "nav.theme": "قلم بدل کړئ",
+  "nav.settings": "تنظیمات",
+  "nav.back": "بیرته",
+  "nav.sync": "Sync"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "Nepietiek kredītu šai dāvanai",
   "social.removeFriendConfirm": "Vai tiešām vēlies noņemt {name} no draugiem?",
   "social.loading": "Ielādē…",
-  "ui.save_failed": "Izmaiņas nevarēja saglabāt"
+  "ui.save_failed": "Izmaiņas nevarēja saglabāt",
+  "nav.profile": "Konts",
+  "nav.search": "Meklēt",
+  "nav.theme": "Mainīt tēmu",
+  "nav.settings": "Iestatījumi",
+  "nav.back": "Atpakaļ",
+  "nav.sync": "Sinhronizēt"
 }

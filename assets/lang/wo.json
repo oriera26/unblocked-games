@@ -217,5 +217,11 @@
   "social.noFunds": "Amoo kredi yu wóor ci kado bii",
   "social.removeFriendConfirm": "Bëgg nga far {name} ci limu xarit yi?",
   "social.loading": "Xaaral tuuti…",
-  "ui.save_failed": "Soppi yi dencunu"
+  "ui.save_failed": "Soppi yi dencunu",
+  "nav.profile": "Kont",
+  "nav.search": "Seet",
+  "nav.theme": "Soppal Ubbi",
+  "nav.settings": "Teem",
+  "nav.back": "Dellu",
+  "nav.sync": "Sync"
 }

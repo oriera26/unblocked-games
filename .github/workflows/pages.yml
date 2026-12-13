@@ -40,9 +40,10 @@ jobs:
 
           # Prepara `_site/` amb el llistat explícit de fitxers de l'arrel
           # i tot `assets/` menys els fitxers que no caben (els jocs
-          # grans, els vídeos i les portades que són a imgBB: es
-          # serveixen des del repositori o des d'una xarxa de
-          # distribució de continguts).
+          # grans i els vídeos: es serveixen des del repositori; i les
+          # originals de les portades, les fonts OTF i la biblioteca
+          # sencera de Lucide, que al lloc hi tenen les versions
+          # lleugeres).
           #
           # La llista és `tools/remote-files.txt` i la genera
           # `tools/make-remote-list.mjs`. L'eina comprova la mida del

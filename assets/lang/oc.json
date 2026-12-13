@@ -217,5 +217,11 @@
   "social.noFunds": "Avètz pas pro de crèdits per aqueste present.",
   "social.removeFriendConfirm": "Segur que volètz tirar {name} de la lista d'amics ?",
   "social.loading": "Cargament…",
-  "ui.save_failed": "S'es pas pogut enregistrar los cambiaments."
+  "ui.save_failed": "S'es pas pogut enregistrar los cambiaments.",
+  "nav.profile": "Compte",
+  "nav.search": "Cercar",
+  "nav.theme": "Cambiar lo tèma",
+  "nav.settings": "Paramètres",
+  "nav.back": "Tornar",
+  "nav.sync": "Sync"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "ለዚህ ስጦታ በቂ ክሬዲት የለዎትም",
   "social.removeFriendConfirm": "{name}ን ከጓደኞች ዝርዝርዎ ማስወገድ እርግጠኛ ነዎት?",
   "social.loading": "በመጫን ላይ…",
-  "ui.save_failed": "ለውጦቹ ሊቀመጡ አልቻሉም"
+  "ui.save_failed": "ለውጦቹ ሊቀመጡ አልቻሉም",
+  "nav.profile": "መለያ",
+  "nav.search": "ፈልግ",
+  "nav.theme": "ገጽታ ቀይር",
+  "nav.settings": "ቅንብሮች",
+  "nav.back": "ተመለስ",
+  "nav.sync": "Sync"
 }

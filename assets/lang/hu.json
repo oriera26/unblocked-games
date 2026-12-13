@@ -217,5 +217,11 @@
   "social.noFunds": "Nincs elég kredited ehhez az ajándékhoz.",
   "social.removeFriendConfirm": "Biztosan el szeretnéd távolítani {name} barátodat a barátlistádról?",
   "social.loading": "Betöltés…",
-  "ui.save_failed": "Nem sikerült menteni a módosításokat."
+  "ui.save_failed": "Nem sikerült menteni a módosításokat.",
+  "nav.profile": "Fiók",
+  "nav.search": "Keresés",
+  "nav.theme": "Téma váltása",
+  "nav.settings": "Beállítások",
+  "nav.back": "Vissza",
+  "nav.sync": "Szinkronizálás"
 }

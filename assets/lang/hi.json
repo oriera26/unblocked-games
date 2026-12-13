@@ -217,5 +217,11 @@
   "social.noFunds": "इस उपहार के लिए पर्याप्त क्रेडिट नहीं हैं",
   "social.removeFriendConfirm": "क्या आप वाकई {name} को अपने दोस्तों से हटाना चाहते हैं?",
   "social.loading": "लोड हो रहा है…",
-  "ui.save_failed": "बदलाव सहेजे नहीं जा सके"
+  "ui.save_failed": "बदलाव सहेजे नहीं जा सके",
+  "nav.profile": "खाता",
+  "nav.search": "खोजें",
+  "nav.theme": "थीम बदलें",
+  "nav.settings": "सेटिंग्स",
+  "nav.back": "वापस",
+  "nav.sync": "सिंक करें"
 }

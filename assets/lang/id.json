@@ -217,5 +217,11 @@
   "social.noFunds": "Kredit kamu tidak cukup untuk hadiah ini",
   "social.removeFriendConfirm": "Yakin ingin menghapus {name} dari daftar temanmu?",
   "social.loading": "Memuat…",
-  "ui.save_failed": "Perubahan tidak dapat disimpan"
+  "ui.save_failed": "Perubahan tidak dapat disimpan",
+  "nav.profile": "Akun",
+  "nav.search": "Cari",
+  "nav.theme": "Ganti tema",
+  "nav.settings": "Pengaturan",
+  "nav.back": "Kembali",
+  "nav.sync": "Sinkronkan"
 }

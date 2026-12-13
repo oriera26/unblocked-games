@@ -217,5 +217,11 @@
   "social.noFunds": "Selle kingituse jaoks pole piisavalt krediiti",
   "social.removeFriendConfirm": "Kas oled kindel, et soovid {name} oma sõbralistilt eemaldada?",
   "social.loading": "Laadimine…",
-  "ui.save_failed": "Muudatusi ei saanud salvestada"
+  "ui.save_failed": "Muudatusi ei saanud salvestada",
+  "nav.profile": "Konto",
+  "nav.search": "Otsi",
+  "nav.theme": "Vaheta teemat",
+  "nav.settings": "Seaded",
+  "nav.back": "Tagasi",
+  "nav.sync": "Sünkrooni"
 }

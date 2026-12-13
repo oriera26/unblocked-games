@@ -217,5 +217,11 @@
   "social.noFunds": "Այս նվերի համար բավարար կրեդիտներ չունեք",
   "social.removeFriendConfirm": "Հեռացնե՞լ {name}-ին ձեր ընկերների ցանկից։",
   "social.loading": "Բեռնվում է…",
-  "ui.save_failed": "Հնարավոր չեղավ պահել փոփոխությունները"
+  "ui.save_failed": "Հնարավոր չեղավ պահել փոփոխությունները",
+  "nav.profile": "Հաշիվ",
+  "nav.search": "Որոնել",
+  "nav.theme": "Փոխել թեման",
+  "nav.settings": "Կարգավորումներ",
+  "nav.back": "Հետ",
+  "nav.sync": "Sync"
 }

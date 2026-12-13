@@ -217,5 +217,11 @@
   "social.noFunds": "Hauna krediti za kutosha kwa zawadi hii",
   "social.removeFriendConfirm": "Una uhakika unataka kumwondoa {name} kwenye orodha ya marafiki zako?",
   "social.loading": "Inapakia…",
-  "ui.save_failed": "Mabadiliko hayakuweza kuhifadhiwa"
+  "ui.save_failed": "Mabadiliko hayakuweza kuhifadhiwa",
+  "nav.profile": "Akaunti",
+  "nav.search": "Tafuta",
+  "nav.theme": "Badilisha mandhari",
+  "nav.settings": "Mipangilio",
+  "nav.back": "Rudi",
+  "nav.sync": "Sawazisha"
 }

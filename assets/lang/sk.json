@@ -217,5 +217,11 @@
   "social.noFunds": "Na tento darček nemáš dosť kreditov",
   "social.removeFriendConfirm": "Odstrániť {name} zo zoznamu priateľov?",
   "social.loading": "Načítavanie…",
-  "ui.save_failed": "Zmeny sa nepodarilo uložiť"
+  "ui.save_failed": "Zmeny sa nepodarilo uložiť",
+  "nav.profile": "Účet",
+  "nav.search": "Hľadať",
+  "nav.theme": "Zmeniť tému",
+  "nav.settings": "Nastavenia",
+  "nav.back": "Späť",
+  "nav.sync": "Synchronizovať"
 }

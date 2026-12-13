@@ -217,5 +217,11 @@
   "social.noFunds": "Vous n'avez pas assez de crédits pour ce cadeau.",
   "social.removeFriendConfirm": "Voulez-vous vraiment retirer {name} de votre liste d'amis ?",
   "social.loading": "Chargement…",
-  "ui.save_failed": "Les modifications n'ont pas pu être enregistrées."
+  "ui.save_failed": "Les modifications n'ont pas pu être enregistrées.",
+  "nav.profile": "Compte",
+  "nav.search": "Rechercher",
+  "nav.theme": "Changer de thème",
+  "nav.settings": "Paramètres",
+  "nav.back": "Retour",
+  "nav.sync": "Synchroniser"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "N'ho peus ket kred a-walc'h evit ar prof-mañ.",
   "social.removeFriendConfirm": "Sur oc'h e fell deoc'h lemel {name} eus ho roll mignoned?",
   "social.loading": "O kargañ…",
-  "ui.save_failed": "N'haller ket enrollañ ar c'hemmoù."
+  "ui.save_failed": "N'haller ket enrollañ ar c'hemmoù.",
+  "nav.profile": "Kont",
+  "nav.search": "Klask",
+  "nav.theme": "Cheñch an dodenn",
+  "nav.settings": "Arventennoù",
+  "nav.back": "Distreiñ",
+  "nav.sync": "Sync"
 }

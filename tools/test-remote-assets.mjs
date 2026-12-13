@@ -5,13 +5,13 @@
  *
  * Al lloc web:
  *
- *   - les portades de 400 px són a imgBB (i el mapa `image-urls.js` diu
- *     on és cada una);
+ *   - les portades **sí que hi viuen**, però en la versió optimitzada
+ *     (150 px) i amb el seu LQIP; les originals de 400 px no es publiquen;
  *   - els vídeos i els seus posters són al repositori.
  *
- * El servidor simula el lloc publicat (no té les portades pujades ni
- * els vídeos) i el test comprova que el navegador les carrega igual des
- * de la xarxa, i que el codi tria l'adreça correcta.
+ * El servidor simula el lloc publicat (no té les originals de les
+ * portades ni els vídeos) i el test comprova que el navegador les
+ * carrega igual des de la xarxa, i que el codi tria l'adreça correcta.
  *
  * Cal el navegador Edge instal·lat (s'obre amb `channel: 'msedge'`).
  *
@@ -106,30 +106,29 @@ await page.waitForTimeout(9000);
 
 console.log('=== les portades ===');
 const portades = await page.evaluate(async () => {
-    const mapa = window.IMAGE_URLS || {};
-    const claus = Object.keys(mapa).slice(0, 5);
+    /* Les portades són totes al lloc: no hi ha cap mapa d'adreces.
+       Es proven les primeres que hi ha al DOM. */
+    const imgs = [...document.querySelectorAll('.card .cover-full')].slice(0, 5);
     const resultats = [];
-    for (const ruta of claus) {
-        const urls = window.getImageUrls(ruta);
-        /* A localhost el codi fa servir la còpia del disc (és el
-           comportament de l'app d'escriptori i del servidor local).
-           Al lloc publicat, en canvi, la portada és la del mapa. */
-        const remota = mapa[ruta];
-        const img = new Image();
-        img.src = remota;
-        await new Promise((res) => {
-            if (img.complete) return res();
-            img.addEventListener('load', res, { once: true });
-            img.addEventListener('error', res, { once: true });
-            setTimeout(res, 6000);
+    for (const img of imgs) {
+        const src = img.getAttribute('src') || '';
+        const urls = window.getImageUrls(src.replace(/-150\.webp$/, '.webp'));
+        const carregada = await new Promise((res) => {
+            const test = new Image();
+            test.src = src;
+            if (test.complete) return res(test.naturalWidth > 0);
+            test.addEventListener('load', () => res(true), { once: true });
+            test.addEventListener('error', () => res(false), { once: true });
+            setTimeout(() => res(false), 6000);
         });
         resultats.push({
-            ruta: ruta.split('/').pop(),
-            remota: remota.slice(0, 52),
-            deImgbb: remota.includes('i.ibb.co'),
+            src: src.split('/').pop(),
+            delLloc: src.startsWith('assets/images/'),
+            carregada,
             amplada: img.naturalWidth,
-            /* La versió petita i el LQIP han de seguir sent del lloc. */
-            smallDelLloc: urls.small.startsWith('assets/images/')
+            /* El LQIP ha de ser del lloc: és un CSS, no una URL
+               absoluta. */
+            lqipDelLloc: urls.lqip.startsWith('../images/lqip/'),
         });
     }
     return resultats;

@@ -217,5 +217,11 @@
   "social.noFunds": "මෙම ත්‍යාගය සඳහා ක්‍රෙඩිට් ප්‍රමාණවත් නොවේ.",
   "social.removeFriendConfirm": "ඔබට {name} මිතුරු ලැයිස්තුවෙන් ඉවත් කරන්නද?",
   "social.loading": "පූරණය වෙමින්…",
-  "ui.save_failed": "වෙනස්කම් සුරැකිය නොහැකි විය."
+  "ui.save_failed": "වෙනස්කම් සුරැකිය නොහැකි විය.",
+  "nav.profile": "ගිණුම",
+  "nav.search": "සොයන්න",
+  "nav.theme": "තේමාව වෙනස් කරන්න",
+  "nav.settings": "සැකසුම්",
+  "nav.back": "ආපසු",
+  "nav.sync": "Sync"
 }

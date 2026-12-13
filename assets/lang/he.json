@@ -217,5 +217,11 @@
   "social.noFunds": "אין מספיק קרדיטים למתנה הזו",
   "social.removeFriendConfirm": "להסיר את {name} מרשימת החברים?",
   "social.loading": "טוען…",
-  "ui.save_failed": "לא ניתן היה לשמור את השינויים"
+  "ui.save_failed": "לא ניתן היה לשמור את השינויים",
+  "nav.profile": "חשבון",
+  "nav.search": "חיפוש",
+  "nav.theme": "החלפת ערכת נושא",
+  "nav.settings": "הגדרות",
+  "nav.back": "חזרה",
+  "nav.sync": "סנכרון"
 }

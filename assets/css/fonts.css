@@ -1,10 +1,21 @@
 /* ============================================================
    fonts.css · SF Pro Display @font-face declarations
-   ============================================================ */
+
+   Les fonts van en WOFF2, no en OTF. El dibuix és exactament el
+   mateix, però el fitxer és entre tres i quatre vegades més petit:
+   el que es carregava en obrir la pàgina (regular, medium i bold)
+   passava de 946 KB a 315 KB.
+
+   Els OTF originals es queden al repositori, com a font per tornar-ho
+   a fer (`tools/make-fonts.py`), i no es publiquen al lloc.
+
+   `font-display: swap` fa que el text es mostri de seguida amb la
+   font del sistema i es canviï quan arriba la de la web, en lloc de
+   deixar el text invisible mentre es baixa. ============================================================ */
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYREGULAR.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYREGULAR.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -12,7 +23,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYMEDIUM.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYMEDIUM.woff2') format('woff2');
     font-weight: 500;
     font-style: normal;
     font-display: swap;
@@ -20,7 +31,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYBOLD.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYBOLD.woff2') format('woff2');
     font-weight: 600;
     font-style: normal;
     font-display: swap;
@@ -28,7 +39,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYLIGHTITALIC.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYLIGHTITALIC.woff2') format('woff2');
     font-weight: 300;
     font-style: italic;
     font-display: swap;
@@ -36,7 +47,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYTHINITALIC.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYTHINITALIC.woff2') format('woff2');
     font-weight: 100;
     font-style: italic;
     font-display: swap;
@@ -44,7 +55,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYULTRALIGHTITALIC.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYULTRALIGHTITALIC.woff2') format('woff2');
     font-weight: 200;
     font-style: italic;
     font-display: swap;
@@ -52,7 +63,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYSEMIBOLDITALIC.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYSEMIBOLDITALIC.woff2') format('woff2');
     font-weight: 600;
     font-style: italic;
     font-display: swap;
@@ -60,7 +71,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYHEAVYITALIC.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYHEAVYITALIC.woff2') format('woff2');
     font-weight: 800;
     font-style: italic;
     font-display: swap;
@@ -68,7 +79,7 @@
 
 @font-face {
     font-family: 'SF Pro Display';
-    src: url('../fonts/SFPRODISPLAYBLACKITALIC.OTF') format('opentype');
+    src: url('../fonts/SFPRODISPLAYBLACKITALIC.woff2') format('woff2');
     font-weight: 900;
     font-style: italic;
     font-display: swap;

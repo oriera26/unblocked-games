@@ -217,5 +217,11 @@
   "social.noFunds": "Nun tienes créditos abondos pa esti regalu.",
   "social.removeFriendConfirm": "¿Seguro que quies quitar a {name} de la to llista d'amigos?",
   "social.loading": "Cargando…",
-  "ui.save_failed": "Nun se pudieron guardar los cambeos."
+  "ui.save_failed": "Nun se pudieron guardar los cambeos.",
+  "nav.profile": "Cuenta",
+  "nav.search": "Buscar",
+  "nav.theme": "Camudar tema",
+  "nav.settings": "Configuración",
+  "nav.back": "Volver",
+  "nav.sync": "Sync"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "Nu ai suficiente credite pentru acest cadou.",
   "social.removeFriendConfirm": "Sigur vrei să elimini {name} din lista de prieteni?",
   "social.loading": "Se încarcă…",
-  "ui.save_failed": "Modificările nu au putut fi salvate."
+  "ui.save_failed": "Modificările nu au putut fi salvate.",
+  "nav.profile": "Cont",
+  "nav.search": "Caută",
+  "nav.theme": "Schimbă tema",
+  "nav.settings": "Setări",
+  "nav.back": "Înapoi",
+  "nav.sync": "Sincronizează"
 }

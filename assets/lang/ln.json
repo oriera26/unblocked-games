@@ -217,5 +217,11 @@
   "social.noFunds": "Ozali na kredi ya kokoka te mpo na lipako oyo",
   "social.removeFriendConfirm": "Olingi kolongola {name} na molongo ya baninga?",
   "social.loading": "Ezali kofungwama…",
-  "ui.save_failed": "Mibongwana ebombami te"
+  "ui.save_failed": "Mibongwana ebombami te",
+  "nav.profile": "Kompte",
+  "nav.search": "Koluka",
+  "nav.theme": "Kosala Theme",
+  "nav.settings": "Sétono",
+  "nav.back": "Kozonga",
+  "nav.sync": "Sync"
 }

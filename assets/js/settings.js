@@ -22,6 +22,11 @@ import { LANGS, currentLang, onLangChange, setLang, t } from './i18n.js';
  * Les opcions es diuen cadascuna en la seva llengua («Deutsch», no
  * «Alemany»): qui busca alemany el reconeixerà així, i qui el parla
  * potser no sap com es diu en català.
+ *
+ * Les cent opcions **no es creen fins que la llista s'obre**: en
+ * arrencar són cent botons al DOM que no es veuen, i el navegador
+ * baixa la font «medium» (109 KB) només per dibuixar-los. Amb la
+ * llista buida fins que cal, l'arrencada és més lleugera.
  */
 export function initLangSelect() {
     const root = document.getElementById('langSelect');
@@ -30,21 +35,30 @@ export function initLangSelect() {
     const current = document.getElementById('langCurrent');
     if (!root || !trigger || !menu || !current) return;
 
-    menu.replaceChildren();
+    /** Les opcions ja s'han creat? */
+    let built = false;
 
-    for (const lang of LANGS) {
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.className = 'lang-option';
-        option.dataset.code = lang.code;
-        option.setAttribute('role', 'option');
-        option.textContent = lang.native;
-        option.addEventListener('click', () => {
-            close();
-            trigger.focus();
-            void setLang(lang.code);
-        });
-        menu.appendChild(option);
+    /** Crea les cent files de la llista (una sola vegada). */
+    function build() {
+        if (built) return;
+        built = true;
+
+        const fragment = document.createDocumentFragment();
+        for (const lang of LANGS) {
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'lang-option';
+            option.dataset.code = lang.code;
+            option.setAttribute('role', 'option');
+            option.textContent = lang.native;
+            option.addEventListener('click', () => {
+                close();
+                trigger.focus();
+                void setLang(lang.code);
+            });
+            fragment.appendChild(option);
+        }
+        menu.replaceChildren(fragment);
     }
 
     const isOpen = () => root.classList.contains('open');
@@ -54,6 +68,8 @@ export function initLangSelect() {
         const code = currentLang();
         const lang = LANGS.find((l) => l.code === code);
         current.textContent = lang ? lang.native : code;
+
+        if (!built) return null;
 
         for (const option of menu.children) {
             const on = option.dataset.code === code;
@@ -65,6 +81,7 @@ export function initLangSelect() {
     }
 
     function open() {
+        build();
         root.classList.add('open');
         trigger.setAttribute('aria-expanded', 'true');
 

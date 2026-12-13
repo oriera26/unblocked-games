@@ -217,5 +217,11 @@
   "social.noFunds": "Kulang ang kredito mo para sa regalong ito",
   "social.removeFriendConfirm": "Sigurado ka bang aalisin si {name} sa iyong mga kaibigan?",
   "social.loading": "Naglo-load…",
-  "ui.save_failed": "Hindi na-save ang mga pagbabago"
+  "ui.save_failed": "Hindi na-save ang mga pagbabago",
+  "nav.profile": "Account",
+  "nav.search": "Hanapin",
+  "nav.theme": "Palitan ang tema",
+  "nav.settings": "Mga Setting",
+  "nav.back": "Bumalik",
+  "nav.sync": "I-sync"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "You no get enough credits for dis gift",
   "social.removeFriendConfirm": "You sure say you wan remove {name} from your padi dem?",
   "social.loading": "E dey load…",
-  "ui.save_failed": "We no fit save di changes"
+  "ui.save_failed": "We no fit save di changes",
+  "nav.profile": "Akaunt",
+  "nav.search": "Find",
+  "nav.theme": "Change theme",
+  "nav.settings": "Setting",
+  "nav.back": "Go back",
+  "nav.sync": "Sync"
 }

@@ -225,6 +225,6 @@ export const OFFLINE_CACHE_NAME = 'ula-offline-games';
 export const OFFLINE_URL = 'offline.html';
 export const SERVICE_WORKER_URL = 'service-worker.js';
 
-/** Logotip segons el tema actiu. */
-export const LOGO_DARK = 'assets/icons/icon-large-dark.png';
-export const LOGO_LIGHT = 'assets/icons/icon-large-light.png';
+/** Logotip segons el tema actiu (WebP: 10 KB en lloc dels 52 del PNG). */
+export const LOGO_DARK = 'assets/icons/icon-large-dark.webp';
+export const LOGO_LIGHT = 'assets/icons/icon-large-light.webp';

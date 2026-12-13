@@ -217,5 +217,11 @@
   "social.noFunds": "Tsy ampy kredita ho an'ity fanomezana ity ianao",
   "social.removeFriendConfirm": "Tena tianao hesorina amin'ny lisitry ny namana ve i {name}?",
   "social.loading": "Andraso kely…",
-  "ui.save_failed": "Tsy voatahiry ny fanovana"
+  "ui.save_failed": "Tsy voatahiry ny fanovana",
+  "nav.profile": "Kaonty",
+  "nav.search": "Mitady",
+  "nav.theme": "Manova Endrika",
+  "nav.settings": "Safidy",
+  "nav.back": "Hiverina",
+  "nav.sync": "Sync"
 }

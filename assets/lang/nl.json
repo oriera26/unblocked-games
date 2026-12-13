@@ -217,5 +217,11 @@
   "social.noFunds": "Niet genoeg kredieten voor dit cadeau",
   "social.removeFriendConfirm": "Weet je zeker dat je {name} uit je vriendenlijst wilt verwijderen?",
   "social.loading": "Laden…",
-  "ui.save_failed": "De wijzigingen konden niet worden opgeslagen"
+  "ui.save_failed": "De wijzigingen konden niet worden opgeslagen",
+  "nav.profile": "Account",
+  "nav.search": "Zoeken",
+  "nav.theme": "Thema wijzigen",
+  "nav.settings": "Instellingen",
+  "nav.back": "Terug",
+  "nav.sync": "Synchroniseren"
 }

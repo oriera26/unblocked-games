@@ -217,5 +217,11 @@
   "social.noFunds": "Недостаточно кредитов для этого подарка",
   "social.removeFriendConfirm": "Удалить {name} из списка друзей?",
   "social.loading": "Загрузка…",
-  "ui.save_failed": "Не удалось сохранить изменения"
+  "ui.save_failed": "Не удалось сохранить изменения",
+  "nav.profile": "Аккаунт",
+  "nav.search": "Поиск",
+  "nav.theme": "Сменить тему",
+  "nav.settings": "Настройки",
+  "nav.back": "Назад",
+  "nav.sync": "Синхронизировать"
 }

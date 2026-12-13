@@ -217,5 +217,11 @@
   "social.noFunds": "Nepakanka kreditų šiai dovanai",
   "social.removeFriendConfirm": "Ar tikrai nori pašalinti {name} iš draugų sąrašo?",
   "social.loading": "Įkeliama…",
-  "ui.save_failed": "Nepavyko išsaugoti pakeitimų"
+  "ui.save_failed": "Nepavyko išsaugoti pakeitimų",
+  "nav.profile": "Paskyra",
+  "nav.search": "Ieškoti",
+  "nav.theme": "Pakeisti temą",
+  "nav.settings": "Nustatymai",
+  "nav.back": "Atgal",
+  "nav.sync": "Sinchronizuoti"
 }

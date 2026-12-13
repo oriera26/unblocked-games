@@ -217,5 +217,11 @@
   "social.noFunds": "ამ საჩუქრისთვის საკმარისი კრედიტი არ გაქვთ",
   "social.removeFriendConfirm": "გსურთ {name}-ის წაშლა მეგობრებიდან?",
   "social.loading": "იტვირთება…",
-  "ui.save_failed": "ცვლილებები ვერ შეინახა"
+  "ui.save_failed": "ცვლილებები ვერ შეინახა",
+  "nav.profile": "ანგარიში",
+  "nav.search": "ძებნა",
+  "nav.theme": "თემის შეცვლა",
+  "nav.settings": "პარამეტრები",
+  "nav.back": "უკან",
+  "nav.sync": "Sync"
 }

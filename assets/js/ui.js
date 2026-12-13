@@ -18,7 +18,6 @@ import {
     REVEAL_STAGGER
 } from './config.js';
 import { filters, isFavorite, stats } from './state.js';
-import { getLevelForPoints } from './levels.js';
 import { iconMarkup } from './icons.js';
 import { localeOf, t } from './i18n.js';
 import { isOfflineGame, stateOf } from './offline-games.js';
@@ -209,12 +208,10 @@ function safeCoverImage(src) {
    ================================================================ */
 
 /**
- * Les tres mides de la mateixa portada.
+ * Les rutes de la mateixa portada.
  *
- *   - `small` (140 px): el que es veu de seguida, desfocat. La
- *     targeta ensenya què hi ha sense esperar la xarxa.
- *   - `full`: la imatge de debò, la que es posa quan ja ha
- *     arribat.
+ *   - `full`: la portada optimitzada (150 px), la que es veu a la
+ *     targeta.
  *   - `lqip`: un|text minuscule que va al fons (el CSS ho fa),
  *     perquè el requadre mai no quedi buit.
  *
@@ -228,11 +225,14 @@ function coverUrls(game) {
 }
 
 /**
- * La portada d'una targeta: dues imatges, una damunt de l'altra.
+ * La portada d'una targeta: una imatge i el LQIP al darrere.
  *
- * La petita (140 px) és la que es veu mentre carrega, desfocada
- * pel CSS. La gran es posa a sota i només es veu quan ha carregat
- * (i quan el vídeos del ratolí també ha carregat: `armCardMedia`).
+ * La portada és la versió optimitzada de 150 px, que ja és prou
+ * petita per anar sola (abans hi havia una versió de 140 px
+ * desfocada a sota i la gran a dalt: dos paquets per targeta).
+ * Fins que la imatge ha carregat, el que es veu és el LQIP —els
+ * colors de la portada, esborrats— i el CSS el treu quan la imatge
+ * ja hi és.
  *
  * @param {object} game
  * @param {{eager?: boolean, hero?: boolean}} [options]
@@ -241,7 +241,6 @@ function coverUrls(game) {
  */
 function buildCover(game, { eager = false, hero = false } = {}) {
     const urls = coverUrls(game);
-    const height = hero ? 250 : 400;
 
     if (!urls) {
         /* Sense portada local no hi ha res a ensenyar: la targeta es
@@ -253,97 +252,48 @@ function buildCover(game, { eager = false, hero = false } = {}) {
     fig.className = hero ? 'img-wrap hero-cover' : 'img-wrap';
     fig.style.setProperty('--lqip', `url('${urls.lqip}')`);
 
-    /* La petita: el que es veu de seguida. */
-    const blur = document.createElement('img');
-    blur.className = 'cover-blur';
-    blur.src = urls.small;
-    blur.width = 400;
-    blur.height = height;
-    blur.decoding = 'async';
-    blur.alt = '';
-    blur.setAttribute('aria-hidden', 'true');
-    blur.loading = eager ? 'eager' : 'lazy';
-    blur.addEventListener('error', () => blur.remove(), { once: true });
-
-    /* La gran: es queda amagada (opacitat 0) fins que ha carregat. */
+    /* La portada. Amaga't (opacitat 0) fins que ha carregat: el que
+       es veu abans és el LQIP. */
     const full = document.createElement('img');
     full.className = 'cover-full';
     full.src = urls.full;
-    full.width = 400;
-    full.height = height;
+    full.width = 150;
+    full.height = 150;
     full.decoding = 'async';
     full.alt = game.name;
     full.loading = eager ? 'eager' : 'lazy';
 
-    fig.append(blur, full);
-    return { fig, blur, full, urls };
+    fig.append(full);
+    return { fig, blur: null, full, urls };
 }
-
-/**
- * Quant s'espera el vídeo abans de deixar de bloquejar la portada.
- *
- * Si el vídeo no arriba (un 404, la xarxa peta), la portada no ha de
- * quedar blavosa per sempre: passat aquest temps, el vídeo es dona
- * per perdut i la imatge s'afina igual.
- */
-const VIDEO_WAIT_MS = 8000;
 
 /**
  * Quan es posa la imatge en alta qualitat.
  *
- * Hi ha dos avisos: la portada gran i el vídeo del ratolí. La
- * imatge només s'afina quan els dos han arribat: així, quan el
- * ratolí entra a la targeta, el vídeo ja pot sortir sense que la
- * portada faci cap salt.
+ * Només quan la portada ha carregat: ni el vídeo del ratolí ni res
+ * més han de poder retardar-la. Abans el vídeo era una condició
+ * més, i un vídeo que no arribava deixava la portada esborrada per
+ * sempre.
  *
- * @param {{fig: HTMLElement|null, full: HTMLImageElement|null,
- *          video: HTMLVideoElement|null}} media
+ * @param {{fig: HTMLElement|null, full: HTMLImageElement|null}} media
  */
-function armCardMedia({ fig, full, video }) {
+function armCardMedia({ fig, full }) {
     if (!fig || !full) return;
 
-    let imageReady = false;
-    let videoReady = !video;
+    const reveal = () => fig.classList.add('loaded');
 
-    const reveal = () => {
-        if (!imageReady || !videoReady) return;
-        fig.classList.add('loaded');
-    };
-
-    /* --- La portada gran ---------------------------------------- */
     if (full.complete && full.naturalWidth > 0) {
-        imageReady = true;
-    } else {
-        full.addEventListener('load', () => {
-            imageReady = true;
-            reveal();
-        }, { once: true });
-
-        full.addEventListener('error', () => {
-            /* La gran no ha arribat: es queda la de 140 px, desfocada.
-               Millor un requadre amb el color de la portada que no
-               pas un forat negre. */
-            full.classList.add('error');
-        }, { once: true });
+        reveal();
+        return;
     }
 
-    /* --- El vídeo del ratolí ------------------------------------ */
-    if (video) {
-        const mark = () => {
-            videoReady = true;
-            reveal();
-        };
-
-        if (video.readyState >= 1) {
-            mark();
-        } else {
-            video.addEventListener('loadedmetadata', mark, { once: true });
-            video.addEventListener('error', mark, { once: true });
-            window.setTimeout(mark, VIDEO_WAIT_MS);
-        }
-    }
-
-    reveal();
+    full.addEventListener('load', reveal, { once: true });
+    full.addEventListener('error', () => {
+        /* La portada no ha arribat: es queda el LQIP, que al menys
+           és el color de la portada. Millor un requadre amb color
+           que no pas un forat negre. */
+        full.classList.add('error');
+    }, { once: true });
 }
 
 /** Atura una portada que ja no interessa i allibera el seu bitmap. */
@@ -445,9 +395,10 @@ function buildCard(game, globalIndex = Infinity) {
         media.appendChild(video);
     }
 
-    /* La portada només s'afina quan la imatge gran i el vídeo han
-       arribat tots dos. */
-    armCardMedia({ fig: cover.fig, full: cover.full, video });
+    /* La portada s'afina quan ha carregat: el vídeo no hi té res a
+       veure (el vídeo es posa a sobre, i el que mana és que la
+       imatge estigui llista). */
+    armCardMedia({ fig: cover.fig, full: cover.full });
 
     const title = document.createElement('div');
     title.className = 'card-title';
@@ -480,7 +431,7 @@ function buildHeroCard(game, globalIndex = Infinity) {
     const art = buildCover(game, { eager: true, hero: true });
     if (art.fig) {
         cover.appendChild(art.fig);
-        armCardMedia({ fig: art.fig, full: art.full, video: null });
+        armCardMedia({ fig: art.fig, full: art.full });
     }
 
     if (game.credit) {
@@ -655,8 +606,8 @@ export function retryCovers() {
  * Torna a demanar la portada d'una targeta que havia fallat.
  *
  * Es crea una imatge nova (la vella pot haver quedat a mitges) i
- * es torna a deixar el requadre engegat: la petita desfocada
- * continua a sota, i la gran es posa quan arriba.
+ * es torna a deixar el requadre engegat: el LQIP hi torna a fer de
+ * placeholder, i la imatge es posa quan arriba.
  */
 function rebuildImage(fig, game) {
     const oldImg = fig.querySelector('.cover-full');
@@ -670,21 +621,17 @@ function rebuildImage(fig, game) {
     const newImg = document.createElement('img');
     newImg.className = 'cover-full';
     newImg.src = urls.full;
-    newImg.width = 400;
-    newImg.height = isHero ? 250 : 400;
+    newImg.width = 150;
+    newImg.height = 150;
     newImg.decoding = 'async';
     newImg.alt = game.name;
     newImg.loading = 'lazy';
     newImg.dataset.retryCount = String(retryCount + 1);
 
     oldImg?.replaceWith(newImg);
-
-    const blur = fig.querySelector('.cover-blur');
-    if (blur) blur.src = urls.small;
     fig.classList.remove('loaded');
 
-    const video = fig.closest('.card-wrapper')?.querySelector('.card-video') ?? null;
-    armCardMedia({ fig, full: newImg, video });
+    armCardMedia({ fig, full: newImg });
 }
 
 /**
@@ -728,9 +675,21 @@ export function bindGrid({ onLaunch, onFavorite }) {
             video.setAttribute('src', video.dataset.src || '');
             video.load();
         }
-        const promise = video.play();
-        if (promise && typeof promise.catch === 'function') promise.catch(() => {});
-        video.classList.add('is-playing');
+        /* La classe `is-playing` només es posa quan el vídeo ja té
+           fotograma. Fins llavors el que es veu és el LQIP (els
+           colors de la portada, esborrats): si la classe es posés
+           abans, la portada s'amagaria i quedaria un requadre buit
+           mentre el vídeo baixa. */
+        const mark = () => video.classList.add('is-playing');
+        video.addEventListener('playing', mark, { once: true });
+        try {
+            const promise = video.play();
+            if (promise && typeof promise.then === 'function') {
+                promise.then(mark).catch(() => {});
+            }
+        } catch {
+            /* El navegador no deixa reproduir: es queda la portada. */
+        }
     }
 
     function stopVideo(video) {
@@ -1062,7 +1021,17 @@ function formatDate(iso) {
     return date.toLocaleDateString(localeOf(), dateOptions);
 }
 
-export function renderStats() {
+/**
+ * Dibuixa la vista d'estadístiques.
+ *
+ * La taula de nivells (`levels.js`, 79 KB) es demana aquí, i no abans:
+ * és un miler de registres que només interessen quan s'obre aquesta
+ * pantalla, i carregar-los en arrencar faria perdre 79 KB a tothom
+ * que no hi arriba.
+ *
+ * @returns {Promise<void>}
+ */
+export async function renderStats() {
     const streak = $('stat-streak');
     const points = $('stat-points');
     const time = $('stat-time');
@@ -1073,9 +1042,16 @@ export function renderStats() {
     if (points) points.textContent = String(stats.points);
     if (time) time.textContent = formatPlaytime(stats.timeSeconds);
 
-    const level = getLevelForPoints(stats.points);
-    if (levelEl) levelEl.textContent = level.title;
-    if (progressEl) progressEl.style.width = `${level.progress}%`;
+    /* El nivell: si la taula no es pot demanar (xarxa caiguda), la
+       resta de la pantalla s'ha de dibuixar igual. */
+    try {
+        const { getLevelForPoints } = await import('./levels.js');
+        const level = getLevelForPoints(stats.points);
+        if (levelEl) levelEl.textContent = level.title;
+        if (progressEl) progressEl.style.width = `${level.progress}%`;
+    } catch {
+        /* sense nivell: la resta de la vista continua igual */
+    }
 
     const body = $('historyBody');
     if (!body) return;

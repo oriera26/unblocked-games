@@ -23,15 +23,33 @@
          l'anàlisi de tot l'HTML — la barra de navegació no apareixia
          fins que baixava sencer. Amb defer baixa en paral·lel i, com
          que els scripts diferits s'executen en ordre de document,
-         `icons.js` (mòdul del final) el troba igualment carregat. -->
-    <script defer src="assets/vendor/lucide.min.js"></script>
-    <link rel="icon" type="image/x-icon" href="assets/icons/icon.ico">
+         `icons.js` (mòdul del final) el troba igualment carregat.
+
+         El fitxer és el subconjunt d'icones que fa servir la web
+         (15 KB en lloc dels 436 de la biblioteca sencera); el genera
+         `tools/make-lucide.mjs`. -->
+    <script defer src="assets/vendor/lucide-icons.min.js"></script>
+    <!-- El favicon: el PNG de 32 px (3 KB). L'ICO de 256 px que hi ha
+         al repositori pesa 162 KB i el navegador el baixava sencer
+         només per dibuixar un quadradet de 32 px a la pestanya. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon_32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/icon_16x16.png">
 
     <!-- Preload del recurs crític: el logotip de la barra, que si no
          esperava rere l'esquelet. El mòdul principal no s'hi preloada:
          el <script> del final del cos el descobreix al mateix tick
-         (mesurat amb sonda), i un modulepreload no guanyaria mai. -->
-    <link rel="preload" as="image" href="assets/icons/icon-large-dark.png">
+         (mesurat amb sonda), i un modulepreload no guanyaria mai.
+
+         Les dues fonts que es fan servir a la pantalla (regular i
+         bold) també es preloaden: si no, el navegador no les coneix
+         fins que ha llegit `fonts.css`, i aleshores el text ja s'ha
+         pintat amb la font del sistema. Amb el preload es downloaden
+         en paral·lel amb la resta. La medium (500) no es preloada:
+         només la fan servir els menús de configuració, i el navegador
+         la baixarà quan faci falta. -->
+    <link rel="preload" as="image" href="assets/icons/icon-large-dark.webp" type="image/webp">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/SFPRODISPLAYREGULAR.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/SFPRODISPLAYBOLD.woff2">
 
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#007AFF">
@@ -75,10 +93,15 @@
             <div class="logo" id="logoLink">
                 <!-- `width`/`height` reserven l'espai del logo des de la
                      primera pintada, i `logo-loading` hi posa l'esquelet
-                     de skeleton.css mentre la imatge (52 KB) arriba.
+                     de skeleton.css mentre la imatge (10 KB) arriba.
                      `watchLogoLoad` (ui.js) el retira quan la imatge és
-                     sencera. -->
-                <img id="logoImg" class="logo-img logo-loading" src="assets/icons/icon-large-dark.png" width="631" height="163" alt="ulaGames">
+                     sencera.
+
+                     El fitxer és un WebP de 320 px d'amplada: el doble
+                     dels 34 px que es veu a la barra, que és el que
+                     cal en una pantalla de retina. El PNG original
+                     (631 px, 52 KB) es queda al repositori. -->
+                <img id="logoImg" class="logo-img logo-loading" src="assets/icons/icon-large-dark.webp" width="320" height="83" alt="ulaGames">
             </div>
             <!-- El botó de menú. Al mòbil (≤640px) el nav es redueix al
                  logotip i aquest botó: en obrir-se, apareixen sota el
@@ -107,25 +130,45 @@
                 <span class="nav-link" id="link-social" data-view="social" data-i18n="nav.social">Social</span>
             </div>
             <div class="nav-right">
+                <!-- Les files del desplegable del mòbil. A l'escriptori
+                     els botons són cercles i el text no es veu; al mòbil
+                     cada botó es converteix en una fila amb icona i
+                     etiqueta, i el camp de cerca s'obre de debò. -->
                 <div class="search-container" id="searchContainer">
                     <input type="text" class="search-bar" placeholder="Cerca un joc..." id="gameSearch" data-i18n-ph="search.placeholder">
                     <button type="button" class="search-trigger" aria-label="Cercar" aria-expanded="false" aria-controls="gameSearch" data-i18n-aria="search.aria">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     </button>
+                    <span class="nav-row-label nav-search-label" data-i18n="nav.search">Cerca</span>
                 </div>
 
                 <div class="update-wrap" id="updateWrap">
-                    <button class="settings-btn update-btn" id="updateBtn" type="button" aria-label="Actualitza el contingut" data-i18n-aria="update.aria" title="Actualitza el contingut" data-i18n-title="update.title">
+                    <button class="settings-btn update-btn" id="updateBtn" type="button" aria-label="Sincronitzar Versió" data-i18n-aria="update.aria" title="Actualitza el contingut" data-i18n-title="update.title">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                        <span class="nav-row-label" data-i18n="nav.sync">Sincronitzar Versió</span>
+                        <!-- La versió que té el navegador ara mateix. -->
+                        <span class="nav-version" id="updateVersion" aria-hidden="true"></span>
                     </button>
                 </div>
 
                 <div class="settings-wrap" id="settingsWrap">
                     <button class="settings-btn" id="settingsBtn" aria-label="Configuració" data-i18n-aria="settings.aria" aria-haspopup="true" aria-expanded="false">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span class="nav-row-label" data-i18n="nav.settings">Configuració</span>
+                        <!-- La fleixa que diu que la configuració és un
+                             desplegable dins del desplegable. -->
+                        <svg class="nav-row-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
                     <div class="settings-menu" id="settingsMenu" role="menu">
-                        <div class="settings-menu-title" data-i18n="settings.title">Configuració</div>
+                        <div class="settings-menu-title">
+                            <!-- Al mòbil, la configuració substitueix tot
+                                 el menú: aquest botó és el que torna
+                                 enrere. A l'escriptori no es veu. -->
+                            <button class="settings-fold" id="settingsFold" type="button" aria-label="Torna al menú" data-i18n-aria="nav.back">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <span data-i18n="settings.title">Configuració</span>
+                        </div>
 
                         <div class="settings-item settings-item-lang">
                             <div class="settings-item-left">
@@ -187,6 +230,7 @@
                          el contingut d'aquest element en lloc de l'element, de manera
                          que el botó no torna a perdre la referència a la icona. -->
                     <span id="themeIcon" class="ula-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+                    <span class="nav-row-label" data-i18n="nav.theme">Canvia el tema</span>
                 </button>
 
                 <!-- El compte. És l'últim botó del nav, el de més a la dreta:
@@ -197,6 +241,7 @@
                      de mòbil i de mode rendiment. -->
                 <button class="settings-btn account-btn" id="accountBtn" type="button" aria-label="Compte" data-i18n-aria="auth.aria" aria-haspopup="dialog" aria-expanded="false">
                     <span id="accountIcon" class="ula-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                    <span class="nav-row-label" data-i18n="nav.profile">El meu perfil</span>
                 </button>
                 </div><!-- /.nav-right -->
         </div><!-- /.nav-panel -->
@@ -481,9 +526,10 @@
          mòdul no arriba a baixar-se (xarxa caiguda), aquest igualment
          corre i, al cap d'uns segons, ofereix tornar-ho a provar.
 
-         El mapa de les portades va abans de lqip.js: lqip.js el consulta
-         per saber on és cada portada (a imgBB o al lloc). -->
-    <script defer src="assets/js/image-urls.js"></script>
+         Les portades són totes al mateix repositori (en la versió
+         optimitzada de 150 px), de manera que no cal cap mapa
+         d'adreces: `lqip.js` les construeix a partir del nom del
+         catàleg. -->
     <script defer src="assets/js/lqip.js"></script>
     <script defer src="assets/js/boot-watch.js"></script>
     <script type="module" src="assets/js/main.js"></script>

@@ -217,5 +217,11 @@
   "social.noFunds": "Nemaš dovoljno kredita za ovaj poklon",
   "social.removeFriendConfirm": "Ukloniti {name} s popisa prijatelja?",
   "social.loading": "Učitavanje…",
-  "ui.save_failed": "Nije bilo moguće spremiti promjene"
+  "ui.save_failed": "Nije bilo moguće spremiti promjene",
+  "nav.profile": "Račun",
+  "nav.search": "Pretraži",
+  "nav.theme": "Promijeni temu",
+  "nav.settings": "Postavke",
+  "nav.back": "Natrag",
+  "nav.sync": "Sinkroniziraj"
 }

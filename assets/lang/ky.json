@@ -217,5 +217,11 @@
   "social.noFunds": "Бул белек үчүн кредитиңиз жетишсиз",
   "social.removeFriendConfirm": "{name}ни достор тизмесинен алып салууга ишенесизби?",
   "social.loading": "Жүктөлүүдө…",
-  "ui.save_failed": "Өзгөртүүлөрдү сактоо мүмкүн болбоду"
+  "ui.save_failed": "Өзгөртүүлөрдү сактоо мүмкүн болбоду",
+  "nav.profile": "Аккаунт",
+  "nav.search": "Издөө",
+  "nav.theme": "Теманы алмаштыруу",
+  "nav.settings": "Жөндөөлөр",
+  "nav.back": "Артка",
+  "nav.sync": "Sync"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "Nuk ke kredite për këtë dhuratë.",
   "social.removeFriendConfirm": "A je i sigurt që dëshiron ta heqësh {name} nga lista e miqve?",
   "social.loading": "Duke u ngarkuar…",
-  "ui.save_failed": "Ndryshimet nuk u ruajtën."
+  "ui.save_failed": "Ndryshimet nuk u ruajtën.",
+  "nav.profile": "Llogaria",
+  "nav.search": "Kërko",
+  "nav.theme": "Ndrysho temën",
+  "nav.settings": "Cilësimet",
+  "nav.back": "Kthehu",
+  "nav.sync": "Sinkronizo"
 }

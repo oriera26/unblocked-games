@@ -217,5 +217,11 @@
   "social.noFunds": "Недостатньо кредитів для цього подарунка",
   "social.removeFriendConfirm": "Видалити {name} зі списку друзів?",
   "social.loading": "Завантаження…",
-  "ui.save_failed": "Не вдалося зберегти зміни"
+  "ui.save_failed": "Не вдалося зберегти зміни",
+  "nav.profile": "Обліковий запис",
+  "nav.search": "Пошук",
+  "nav.theme": "Змінити тему",
+  "nav.settings": "Налаштування",
+  "nav.back": "Назад",
+  "nav.sync": "Синхронізувати"
 }

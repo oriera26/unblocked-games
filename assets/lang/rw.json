@@ -217,5 +217,11 @@
   "social.noFunds": "Nta krediti zihagije kuri iyi mpano",
   "social.removeFriendConfirm": "Ugomba kuraho {name} ku rutonde rw'incuti?",
   "social.loading": "Biratunganywa…",
-  "ui.save_failed": "Impinduka ntizabashije kubikwa"
+  "ui.save_failed": "Impinduka ntizabashije kubikwa",
+  "nav.profile": "Konti",
+  "nav.search": "Shakisha",
+  "nav.theme": "Hindura Ubuturo",
+  "nav.settings": "Igenamiterere",
+  "nav.back": "Subira",
+  "nav.sync": "Sync"
 }

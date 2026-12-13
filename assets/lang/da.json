@@ -217,5 +217,11 @@
   "social.noFunds": "Ikke nok kreditter til denne gave",
   "social.removeFriendConfirm": "Er du sikker på, at du vil fjerne {name} fra dine venner?",
   "social.loading": "Indlæser…",
-  "ui.save_failed": "Ændringerne kunne ikke gemmes"
+  "ui.save_failed": "Ændringerne kunne ikke gemmes",
+  "nav.profile": "Konto",
+  "nav.search": "Søg",
+  "nav.theme": "Skift tema",
+  "nav.settings": "Indstillinger",
+  "nav.back": "Tilbage",
+  "nav.sync": "Synkroniser"
 }

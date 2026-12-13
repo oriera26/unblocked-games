@@ -217,5 +217,11 @@
   "social.noFunds": "ಈ ಉಡುಗೊರೆಗೆ ಸಾಕಷ್ಟು ಕ್ರೆಡಿಟ್ಗಳಿಲ್ಲ",
   "social.removeFriendConfirm": "ನಿಮ್ಮ ಸ್ನೇಹಿತರ ಪಟ್ಟಿಯಿಂದ {name} ಅವರನ್ನು ತೆಗೆದುಹಾಕಲು ಖಚಿತವೇ?",
   "social.loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
-  "ui.save_failed": "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ"
+  "ui.save_failed": "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ",
+  "nav.profile": "ಖಾತೆ",
+  "nav.search": "ಹುಡುಕಿ",
+  "nav.theme": "ಥೀಮ್ ಬದಲಿಸಿ",
+  "nav.settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+  "nav.back": "ಹಿಂದೆ",
+  "nav.sync": "Sync"
 }

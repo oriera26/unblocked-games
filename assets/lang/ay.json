@@ -217,5 +217,11 @@
   "social.noFunds": "Janiw kreditu utjkiti akan churañataki",
   "social.removeFriendConfirm": "Munasmati {name} masinakata apaqaña?",
   "social.loading": "Wakicht'askasinwa…",
-  "ui.save_failed": "Janiw turkt'awinak imaqatäti"
+  "ui.save_failed": "Janiw turkt'awinak imaqatäti",
+  "nav.profile": "Cuenta",
+  "nav.search": "Qhitayaña",
+  "nav.theme": "Tema jiwtayaña",
+  "nav.settings": "Churawi",
+  "nav.back": "Kutt'aña",
+  "nav.sync": "Sync"
 }

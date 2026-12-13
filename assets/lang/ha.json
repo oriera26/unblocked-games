@@ -217,5 +217,11 @@
   "social.noFunds": "Ba ka da isassun kredit don wannan kyautar",
   "social.removeFriendConfirm": "Ka tabbata kana son cire {name} daga jerin abokanka?",
   "social.loading": "Ana lodawa…",
-  "ui.save_failed": "An kasa ajiye canje-canjen"
+  "ui.save_failed": "An kasa ajiye canje-canjen",
+  "nav.profile": "Asusu",
+  "nav.search": "Nemi",
+  "nav.theme": "Canja salo",
+  "nav.settings": "Saituna",
+  "nav.back": "Baya",
+  "nav.sync": "Sync"
 }

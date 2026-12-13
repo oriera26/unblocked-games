@@ -217,5 +217,11 @@
   "social.noFunds": "Ekki nóg inneign fyrir þessa gjöf",
   "social.removeFriendConfirm": "Ertu viss um að þú viljir fjarlægja {name} af vinalistanum þínum?",
   "social.loading": "Hleður…",
-  "ui.save_failed": "Ekki tókst að vista breytingarnar"
+  "ui.save_failed": "Ekki tókst að vista breytingarnar",
+  "nav.profile": "Reikningur",
+  "nav.search": "Leita",
+  "nav.theme": "Skipta um þema",
+  "nav.settings": "Stillingar",
+  "nav.back": "Til baka",
+  "nav.sync": "Samstilla"
 }

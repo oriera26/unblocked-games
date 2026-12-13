@@ -217,5 +217,11 @@
   "social.noFunds": "积分不足，无法领取此礼物",
   "social.removeFriendConfirm": "确定要将 {name} 从好友列表中删除吗？",
   "social.loading": "加载中…",
-  "ui.save_failed": "无法保存更改"
+  "ui.save_failed": "无法保存更改",
+  "nav.profile": "账户",
+  "nav.search": "搜索",
+  "nav.theme": "更换主题",
+  "nav.settings": "设置",
+  "nav.back": "返回",
+  "nav.sync": "同步"
 }

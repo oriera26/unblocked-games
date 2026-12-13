@@ -72,6 +72,30 @@ npm run dist:linux   # paquet de Debian/Ubuntu (.deb)
 
 Les icones són les de `assets/icons/`.
 
+### El que NO entra al paquet
+
+El filtre d'`extraResources` (`package.json`, `build.extraResources[0].filter`)
+deixa fora tot allò que el lloc **no demana mai**. No es borra del
+repositori: es queda allà com a font i per a l'electron-builder, però no
+ocupa espai a l'instal·lador.
+
+| Què | Per què no hi va | Mida |
+| --- | --- | --- |
+| Les portades de 400 px (`assets/images/*.*`) | Al lloc només es demana la de 150 px i el LQIP | 79 MB |
+| Les fonts originals (`.OTF`) | El lloc fa servir els WOFF2 | 3,6 MB |
+| La biblioteca sencera de Lucide | El lloc fa servir el subconjunt de 15 KB | 436 KB |
+| `favicon.png`, `icon-pla.png`, `icon.ico` | Cap el fa servir: el favicon és `icon_32x32.png` i la finestra `icon-512x512.png` | 2,1 MB |
+| Els PNG del logotip | El lloc fa servir el WebP | 95 KB |
+
+En total, uns **85 MB que no calia** a l'instal·lador.
+
+L'ordre dels patrons importa: `electron-builder` aplica el **últim patró que
+coincideix**, i el filtre també s'aplica als directoris. Per això el patró
+`!assets/images/*.*` va després de `assets/**/*` (per excloure) i després
+tornen els dos patrons positius (per reincloure les portades de 150 px i
+l'orbe de fons), i l'orbe i el LQIP no s'han d'oblidar: sense ells el fons
+seria buit i les targetes es veurien sense imatge.
+
 ## El workflow
 
 `.github/workflows/release.yml` construeix els dos instal·ladors i els puja

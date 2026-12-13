@@ -65,10 +65,12 @@ continuar jugant sense connexió.
 ### On viu el contingut
 
 La web és estàtica i GitHub Pages posa un límit d'1 GB al que es publica.
-Per això el que no hi cab —els jocs mésgrossos, els vídeos i les portades
-grans— **no s'ha perdut**: continua al mateix repositori i se serveix des
-d'allà (o des d'una xarxa de distribució de continguts). El navegador ho
-descarrega igual, i un cop a la memòria cau, es juga sense connexió.
+Per això el que no hi cab —els jocs mésgrossos i els vídeos— **no s'ha
+perdut**: continua al mateix repositori i se serveix des d'allà. El navegador
+ho descarrega igual, i un cop a la memòria cau, es juga sense connexió.
+Les portades, en canvi, es publiquen totes: les de 400 px no hi caben, però
+al seu lloc hi ha la versió de 150 px i el seu *placeholder*, de manera que el
+catàleg es dibuixa sense dependre de cap servei extern.
 Ho explica [`docs/desplegament.md`](docs/desplegament.md#els-fitxers-que-no-es-publiquen).
 
 ## 💻 App d'escriptori
@@ -105,7 +107,7 @@ Cal tenir **Node.js** instal·lat.
 ```bash
 npm install             # instal·la Electron i les eines de compilació
 npm run serve           # servidor local a http://127.0.0.1:3000
-npm run check           # les 14 comprovacions automàtiques
+npm run check           # les 17 comprovacions automàtiques
 npm start               # obre l'app d'escriptori en mode desenvolupament
 ```
 

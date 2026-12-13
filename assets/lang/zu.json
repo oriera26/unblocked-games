@@ -217,5 +217,11 @@
   "social.noFunds": "Awunawo amakhredithi anele kulesi sipho",
   "social.removeFriendConfirm": "Uqinisekile ukuthi ufuna ukususa u-{name} kuhlu lwabangane bakho?",
   "social.loading": "Iyalayisha…",
-  "ui.save_failed": "Izinguquko azikwazanga ukulondolozwa"
+  "ui.save_failed": "Izinguquko azikwazanga ukulondolozwa",
+  "nav.profile": "I-akhawunti",
+  "nav.search": "Sesha",
+  "nav.theme": "Shintsha ithimba",
+  "nav.settings": "Izilungiselelo",
+  "nav.back": "Emuva",
+  "nav.sync": "Sync"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "Nid oes gennych ddigon o gredydau ar gyfer yr anrheg hon.",
   "social.removeFriendConfirm": "Ydych chi'n siŵr eich bod am dynnu {name} o'ch rhestr ffrindiau?",
   "social.loading": "Yn llwytho…",
-  "ui.save_failed": "Nid oedd modd cadw'r newidiadau."
+  "ui.save_failed": "Nid oedd modd cadw'r newidiadau.",
+  "nav.profile": "Cyfrif",
+  "nav.search": "Chwilio",
+  "nav.theme": "Newid thema",
+  "nav.settings": "Gosodiadau",
+  "nav.back": "Yn ôl",
+  "nav.sync": "Cysoni"
 }

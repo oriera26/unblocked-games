@@ -217,5 +217,11 @@
   "social.noFunds": "Hauna makiredhiti akakwana echipo ichi",
   "social.removeFriendConfirm": "Une chokwadi here kuti unoda kubvisa {name} pazita reshamwari dzako?",
   "social.loading": "Iri kurodha…",
-  "ui.save_failed": "Shanduko hadzina kukwanisa kuchengetwa"
+  "ui.save_failed": "Shanduko hadzina kukwanisa kuchengetwa",
+  "nav.profile": "Akaundi",
+  "nav.search": "Tsvaga",
+  "nav.theme": "Shandura Theme",
+  "nav.settings": "Zvigadziriso",
+  "nav.back": "Dzoka",
+  "nav.sync": "Sync"
 }

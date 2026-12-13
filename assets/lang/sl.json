@@ -217,5 +217,11 @@
   "social.noFunds": "Za to darilo nimate dovolj kreditov",
   "social.removeFriendConfirm": "Ali res želite odstraniti {name} s seznama prijateljev?",
   "social.loading": "Nalaganje…",
-  "ui.save_failed": "Sprememb ni bilo mogoče shraniti"
+  "ui.save_failed": "Sprememb ni bilo mogoče shraniti",
+  "nav.profile": "Račun",
+  "nav.search": "Išči",
+  "nav.theme": "Spremeni temo",
+  "nav.settings": "Nastavitve",
+  "nav.back": "Nazaj",
+  "nav.sync": "Sinhroniziraj"
 }

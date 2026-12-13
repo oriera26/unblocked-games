@@ -217,5 +217,11 @@
   "social.noFunds": "Níl go leor creidmheasanna agat don bhronntanas seo.",
   "social.removeFriendConfirm": "An bhfuil tú cinnte gur mhaith leat {name} a bhaint de do chairde?",
   "social.loading": "Á lódáil…",
-  "ui.save_failed": "Níorbh fhéidir na hathruithe a shábháil."
+  "ui.save_failed": "Níorbh fhéidir na hathruithe a shábháil.",
+  "nav.profile": "Cuntas",
+  "nav.search": "Cuardach",
+  "nav.theme": "Athraigh téama",
+  "nav.settings": "Socruithe",
+  "nav.back": "Ar ais",
+  "nav.sync": "Sioncronaigh"
 }

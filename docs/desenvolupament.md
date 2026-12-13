@@ -16,7 +16,7 @@ npm install
 
 ```bash
 npm run serve     # servidor local a http://127.0.0.1:3000
-npm run check     # les 14 comprovacions automàtiques
+npm run check     # les 17 comprovacions automàtiques
 npm start         # l'app d'escriptori en mode desenvolupament
 npm run dist      # instal·lador de Windows
 npm run dist:linux # paquet de Debian/Ubuntu
@@ -54,28 +54,30 @@ tools\servidor-local.bat
 
 ### Les comprovacions
 
-`npm run check` executa `tools/check-all.mjs`, que fa quinze comprovacions:
+`npm run check` executa `tools/check-all.mjs`, que fa disset comprovacions:
 
 | # | Què comprova |
 | --- | --- |
 | 1 | Que el catàleg tingui tots els camps i que les categories existeixin |
 | 2 | Que no hi hagi URLs duplicades |
 | 3 | Que els fitxers dels jocs existeixin al disc |
-| 4 | Que les portades dels jocs nous existeixin en les tres variants (completa, `-140` i LQIP) |
+| 4 | Que les portades dels jocs nous existeixin en les tres variants (font, `-150` i LQIP) |
 | 5 | Que tots els mòduls ES de `assets/js/` compilin |
 | 6 | Que les còpies offline dels Penalty Shooters tinguin el manifest complet |
 | 7 | Que els adaptadors locals no necessitin cap URL externa |
 | 8 | Que el servidor local serveixi el lloc i els jocs nous amb el `Content-Type` correcte |
 | 9 | Que l'ordre de mostrar deixi els jocs de Poki al final |
-| 10 | Que l'avís de mòbil només surti en telèfons i tauletes |
+| 10 | Que l'avís de mòbil només surti en telèfons i taulettes |
 | 11 | Que l'arrel del repositori contingui només el que hi ha de ser |
 | 12 | Que els botons del modal només apareguin quan es mou el ratí |
 | 13 | Que el mapa dels jocs offline remots coincideixi entre el service worker i el mòdul ES |
 | 14 | Que el precache del service worker i les exclusions del lloc publiquin existents i no deixin cap joc remot al lloc |
 | 15 | Que la maquetació estigui bé: el CSS es parseja, la graella omple l'amplada sense forats, les targetes 2x2 ocupen el doble i el nav del mòbil és un desplegable amb la configuració dins |
+| 16 | Que cada portada tingui la versió publicada (150 px, de 7 a 12 KB) i el seu LQIP (≤250 B), i que no hi hagi cap adreça externa |
+| 17 | Que els recursos lleugers estiguin bé: les fonts en WOFF2, el subconjunt d'icones, el logotip en WebP i que els originals no es publiquin |
 
 La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
-Chromium) i fa seixanta-tres comprovacions de la maquetació a sis amplades
+Chromium) i fa setanta-tres comprovacions de la maquetació a sis amplades
 de pantalla. Es pot fer sola:
 
 ```bash
@@ -84,6 +86,18 @@ node tools/test-layout.mjs
 
 Amb `--open` obre els jocs en finestres reals ( útil per mirar-los a mà);
 sense això, no obre res.
+
+### El pes de la primera pantalla
+
+```bash
+npm run measure
+```
+
+Obre el lloc en Edge, apunta totes les peticions i diu quant pesen, amb la
+compressió que fa GitHub Pages (brotli per al text, gzip per a la resta).
+Ara mateix: **174 peticions i 1.004 KB comprimits**, un **72 % menys** que
+abans de les optimitzacions (3.594 KB); i la primera targeta apareix en
+1,4 s en lloc de 2,6 s. La millora es mesura, no es presumeix.
 
 ### La mida del lloc
 
@@ -116,7 +130,7 @@ npm run check:remote
 assets/js/       Els mòduls ES del producte
 assets/games/    Els jocs (HTML) i els seus recursos
 assets/offline/  Els set jocs que es poden baixar
-assets/images/   Les portades (completa, -140 i LQIP)
+assets/images/   Les portades (font, -150 i LQIP)
 assets/videos/   Els vídeos de les targetes
 assets/lang/     Les 100 traduccions
 assets/css/      Els estils
@@ -142,13 +156,16 @@ Les regles de la casa:
 | Eina | Per a què serveix |
 | --- | --- |
 | `tools/server.js` | El servidor local (sense dependències) |
-| `tools/check-all.mjs` | Les quinze comprovacions |
+| `tools/check-all.mjs` | Les comprovacions |
 | `tools/test-layout.mjs` | La maquetació: la graella, les targetes 2x2 i el nav del mòbil |
 | `tools/check-site-size.mjs` | La mida del lloc publicat, amb les exclusions del workflow |
 | `tools/build-site.mjs` | Prepara `_site/` (el que es publica) i en comprova la mida |
 | `tools/make-remote-list.mjs` | Genera la llista dels jocs remots i les exclusions del workflow |
-| `tools/upload-imgbb.mjs` | Puja les portades a imgBB i genera el mapa `image-urls.js` |
-| `tools/make-lqip.mjs` | Genera les miniatures borroses de les portades |
+| `tools/make-covers.mjs` | Les portades publicades (150 px, 7–12 KB) i els LQIP (16 px, ≤250 B) |
+| `tools/make-lucide.mjs` | El subconjunt de Lucide que fa servir la web (15 KB en lloc de 436) |
+| `tools/make-icons.mjs` | El logotip en WebP i les icones de la PWA, a la mida justa |
+| `tools/make-fonts.py` | Les fonts en WOFF2 (necessita `fonttools` i `brotli`) |
+| `tools/measure-load.mjs` | Quant pesa la primera pantalla (amb la compressió de GitHub Pages) |
 | `tools/crop-images-1to1.mjs` | Retalla les portades a format 1:1 |
 | `tools/check-poki-games.mjs`, `tools/check-poki-strict.mjs` | Comproven que els jocs de Poki estiguin bé |
 | `tools/poki-mirror.mjs`, `tools/poki-catalog.mjs` | Mirror i catàleg de Poki |
@@ -159,7 +176,25 @@ Les regles de la casa:
 | `tools/make-batches.mjs` | Fa els llots de portades i vídeos |
 | `tools/test-remote-games.mjs` | Prova end-to-end que els jocs remots es carreguen des del repositori |
 | `tools/test-offline-games.mjs` | Prova end-to-end que els jocs offline es baixen i es juguen |
-| `tools/test-remote-assets.mjs` | Prova end-to-end que les portades (imgBB) i els vídeos (repositori) es carreguen |
+| `tools/test-remote-assets.mjs` | Prova end-to-end que les portades i els vídeos es carreguen |
+
+### Les eines que generen els recursos
+
+Hi ha quatre eines que no proven el codi sinó que **el generen**, i que
+s'han de tornar a fer quan canvia la font:
+
+```sh
+node tools/make-covers.mjs [--force]   # portades de 150 px i LQIP
+node tools/make-lucide.mjs              # subconjunt d'icones
+node tools/make-icons.mjs               # logotip en WebP i icones de la PWA
+python tools/make-fonts.py              # fonts en WOFF2 (fonttools + brotli)
+```
+
+Les originals (els PNG del logotip, els OTF de les fonts, la biblioteca
+sencera de Lucide i les portades de 400 px) es queden al repositori, com a
+font per tornar-ho a fer, i **no es publiquen**: la llista d'exclusions
+(`tools/remote-files.txt`, que genera `tools/make-remote-list.mjs`) en sap
+dir quins són.
 
 ### Els llots de portades i vídeos
 

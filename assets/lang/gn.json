@@ -217,5 +217,11 @@
   "social.noFunds": "Ndererekoi kredito ko jopói pe guarã",
   "social.removeFriendConfirm": "Reipe'asépa {name} nde angirũnguéra apytépe?",
   "social.loading": "Oñembosako'ihína…",
-  "ui.save_failed": "Ndoñongatuíri umi moambuepyre"
+  "ui.save_failed": "Ndoñongatuíri umi moambuepyre",
+  "nav.profile": "Kuenta",
+  "nav.search": "Heka",
+  "nav.theme": "Temaha moambueva",
+  "nav.settings": "Ñemboheko",
+  "nav.back": "Jevy",
+  "nav.sync": "Sync"
 }

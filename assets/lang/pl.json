@@ -217,5 +217,11 @@
   "social.noFunds": "Za mało kredytów na ten prezent",
   "social.removeFriendConfirm": "Czy na pewno chcesz usunąć {name} z listy znajomych?",
   "social.loading": "Ładowanie…",
-  "ui.save_failed": "Nie udało się zapisać zmian"
+  "ui.save_failed": "Nie udało się zapisać zmian",
+  "nav.profile": "Konto",
+  "nav.search": "Szukaj",
+  "nav.theme": "Zmień motyw",
+  "nav.settings": "Ustawienia",
+  "nav.back": "Wstecz",
+  "nav.sync": "Synchronizuj"
 }

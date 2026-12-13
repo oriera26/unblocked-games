@@ -217,5 +217,11 @@
   "social.noFunds": "Ma haysatid kredit ku filan hadiyaddan",
   "social.removeFriendConfirm": "Ma hubtaa inaad {name} ka saarto liiska saaxiibbadaada?",
   "social.loading": "Waa la soo dejinayaa…",
-  "ui.save_failed": "Isbeddellada lama kaydin karin"
+  "ui.save_failed": "Isbeddellada lama kaydin karin",
+  "nav.profile": "Akoon",
+  "nav.search": "Raadi",
+  "nav.theme": "Beddel qaabka",
+  "nav.settings": "Dejinta",
+  "nav.back": "Dib u noqo",
+  "nav.sync": "Sync"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "Bu hədiyyə üçün kifayət qədər kreditiniz yoxdur",
   "social.removeFriendConfirm": "{name} dostlar siyahınızdan çıxarılsın?",
   "social.loading": "Yüklənir…",
-  "ui.save_failed": "Dəyişikliklər yadda saxlanıla bilmədi"
+  "ui.save_failed": "Dəyişikliklər yadda saxlanıla bilmədi",
+  "nav.profile": "Hesab",
+  "nav.search": "Axtar",
+  "nav.theme": "Mövzunu dəyiş",
+  "nav.settings": "Tənzimləmələr",
+  "nav.back": "Geri",
+  "nav.sync": "Sync"
 }

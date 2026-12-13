@@ -4,7 +4,7 @@
 /electron/node_modules/
 /electron/dist/
 
-# El lloc que es prepara per publicar (`tools/build-site.mjs`): són 700
+# El lloc que es prepara per publicar (`tools/build-site.mjs`): són 692
 # MB de còpies dels fitxers del repositori. No es versionen.
 /_site/
 
@@ -33,13 +33,15 @@
 # disc, però no es versiona.
 assets/images-backup-*/
 
-# El mapa parcial de la pujada a imgBB: és el que permet reprendre la
-# pujada si es talla. El mapa que es versiona és `image-urls.js`.
+# El mapa parcial de la pujada a imgBB: ja no hi ha pujada de portades
+# (viuen al repositori), i el fitxer `image-urls.js` s'ha esborrat.
 assets/js/image-urls.part.json
 
-# Els Thumbnails en petit (assets/images/*-140.webp) sí que es versionen:
-# el lloc en necessita per pintar la portada desfocada mentre arriba la
-# gran. Són pocs megabytes (15 MB per a 3.386 portades).
+# Els Thumbnails en petit (assets/images/*-150.webp) sí que es versionen:
+# el lloc en necessita per pintar la portada. Són pocs megabytes (31 MB
+# per a 3.397 portades). Els originals de 400 px també es versionen (és
+# la font per tornar-ho a generar), però no es publiquen: ho decideix
+# la llista d'exclusions que genera `tools/make-remote-list.mjs`.
 
 # ... i les portades dels jocs de Poki també: no ixen amb el script de
 # crop, sinó que es baixen amb el joc.

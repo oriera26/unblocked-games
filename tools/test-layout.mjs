@@ -265,6 +265,7 @@ for (const { width, doble } of [
             const cover = c.querySelector('.card');
             const r = c.getBoundingClientRect();
             const cr = cover.getBoundingClientRect();
+            const title = c.querySelector('.card-title')?.getBoundingClientRect();
             return {
                 feat: c.classList.contains('featured'),
                 w: r.width,
@@ -273,6 +274,11 @@ for (const { width, doble } of [
                 /* Distància de la portada al capdamunt de la targeta:
                    si el contingut està centrat, no és zero. */
                 top: cr.top - r.top,
+                /* I el marge de sota: del final del contingut al final
+                   de la targeta. Si els dos marges són iguals, el
+                   contingut està centrat de debò (i no penjat). */
+                bottom: title ? r.bottom - title.bottom : r.bottom - cr.bottom,
+                h: r.height
             };
         });
 
@@ -302,8 +308,14 @@ for (const { width, doble } of [
             mides: grans.map((x) => `${x.cw}|${x.ch}`),
             /* El contingut de les targetes petites s'ha de centrar en
                la fila: si quedés a dalt, hi hauria un forat buit a
-               sota (la fila és el doble d'alta per culpa de la 2x2). */
-            centrades: normals.length === 0 || normals.every((x) => x.top > 20),
+               sota (la fila és el doble d'alta per culpa de la 2x2).
+               El centre vol dir que el marge de dalt i el de sota
+               són iguals. */
+            centrades: normals.length === 0 || normals.every(
+                (x) => x.top > 20 && Math.abs(x.top - x.bottom) <= 4
+            ),
+            /* Els dos marges, per poder veure què ha fallat. */
+            marges: normals.map((x) => `sup=${Math.round(x.top)} inf=${Math.round(x.bottom)}`),
             forat: Math.round(g.right - dreta),
         };
     });
@@ -317,7 +329,7 @@ for (const { width, doble } of [
         comprova(`${width}px: la portada 2x2 és quadrada`, m.quadrades,
             `mides=${m.mides.join(',')}`);
         comprova(`${width}px: les targetes petites queden centrades a la fila`,
-            m.centrades);
+            m.centrades, JSON.stringify(m.marges ?? ''));
     } else {
         /* Al mòbil no hi ha 2x2: la targeta marcada és de la mateixa
            amplada que les altres. */
@@ -416,6 +428,60 @@ console.log('\n=== el nav del mòbil ===');
     comprova('el desplegable no surt de la pantalla', panel.dinsPantalla,
         `ample=${panel.ample}px`);
 
+    /* --- Les files del desplegable ------------------------------
+       Cinc files curtes, en aquest ordre: el perfil, la cerca, la
+       sincronització (amb la versió al costat), el tema i la
+       configuració. La barra del nav no canvia de mida: el que
+       canvia és el desplegable, que cau a sota. */
+    const files = await page.evaluate(() => {
+        const mides = [];
+        for (const sel of ['#accountBtn', '#searchContainer', '#updateWrap', '.theme-btn', '#settingsBtn']) {
+            const el = document.querySelector(sel);
+            if (!el) return { error: `falta ${sel}` };
+            const r = el.getBoundingClientRect();
+            mides.push({
+                sel,
+                x: Math.round(r.x),
+                w: Math.round(r.width),
+                h: Math.round(r.height),
+                etiqueta: el.querySelector('.nav-row-label')?.textContent.trim() ?? '',
+                versio: el.querySelector('.nav-version')?.textContent.trim() ?? '',
+            });
+        }
+        const nav = document.querySelector('nav').getBoundingClientRect();
+        const panel = document.getElementById('navMenu').getBoundingClientRect();
+        const cerca = document.getElementById('gameSearch').getBoundingClientRect();
+        return {
+            mides,
+            navAlada: Math.round(nav.height),
+            panelAlada: Math.round(panel.height),
+            cercaAmple: Math.round(cerca.width),
+        };
+    });
+
+    if (files.error) {
+        comprova('el desplegable té les cinc files', false, files.error);
+    } else {
+        const esperat = ['El meu perfil', 'Cerca', 'Sincronitzar Versió', 'Canvia el tema', 'Configuració'];
+        comprova('les files del menú tenen el text correcte',
+            files.mides.every((m, i) => m.etiqueta === esperat[i]),
+            files.mides.map((m) => `${m.etiqueta}`).join(' / '));
+        comprova('les files són compactes (≤42 px) i ocupen tota l\'amplada',
+            files.mides.every((m) => m.h <= 42 && m.w >= 300),
+            files.mides.map((m) => `${m.w}x${m.h}`).join(' '));
+        comprova('les files estan alineades a l\'esquerra',
+            new Set(files.mides.map((m) => m.x)).size === 1,
+            files.mides.map((m) => m.x).join(','));
+        comprova('la versió és al costat de la fila de sincronització',
+            /^v\d/.test(files.mides[2].versio), files.mides[2].versio);
+        comprova('la barra del nav no canvia de mida en obrir el menú',
+            files.navAlada === 56, `${files.navAlada}px`);
+        comprova('el desplegable és compacte (≤340 px)', files.panelAlada <= 340,
+            `${files.panelAlada}px`);
+        comprova('el camp de cerca ja és expandit', files.cercaAmple > 100,
+            `${files.cercaAmple}px`);
+    }
+
     /* El desplegable de configuració ha de quedar dins del desplegable
        del nav: és un desplegable dins d'un altre, no un panell flotant
        que penga per fora. */
@@ -437,8 +503,48 @@ console.log('\n=== el nav del mòbil ===');
     comprova('el desplegable de configuració queda dins de la pantalla',
         config.dinsPantalla);
 
+    /* En prémer «Configuració», tot el desplegable es converteix en
+       la configuració: les files del menú s'amaguen i només queda el
+       panell, amb el botó de plegar per tornar enrere. */
+    const vistaConfig = await page.evaluate(() => {
+        const nav = document.querySelector('nav');
+        const visible = (sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return false;
+            const cs = getComputedStyle(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden';
+        };
+        return {
+            configOpen: nav.classList.contains('config-open'),
+            pestanyes: visible('.nav-center'),
+            perfil: visible('#accountBtn'),
+            tema: visible('.theme-btn'),
+            cerca: visible('#searchContainer'),
+            botóConfig: visible('#settingsBtn'),
+            panell: visible('#settingsMenu'),
+            plegar: visible('#settingsFold'),
+        };
+    });
+    comprova('en obrir la configuració, el desplegable es converteix en ella',
+        vistaConfig.configOpen && vistaConfig.panell && !vistaConfig.pestanyes
+        && !vistaConfig.perfil && !vistaConfig.tema && !vistaConfig.cerca
+        && !vistaConfig.botóConfig, JSON.stringify(vistaConfig));
+    comprova('hi ha el botó de plegar per tornar al menú', vistaConfig.plegar);
+
     /* I la llista d'idiomes, un tercer nivell, dins de la
-       configuració. */
+       configuració.
+
+       Les cent opcions **no es creen en arrencar**: en arrencar són
+       cent botons al DOM que no es veuen, i el navegador baixa la
+       font «medium» (109 KB) només per dibuixar-los. La llista es
+       construeix quan s'obre. */
+    const abans = await page.evaluate(() => ({
+        opcions: document.getElementById('langMenu').children.length,
+        trigger: document.getElementById('langCurrent').textContent
+    }));
+    comprova('la llista d’idiomes no es crea en arrencar',
+        abans.opcions === 0 && Boolean(abans.trigger), JSON.stringify(abans));
+
     await page.click('#langTrigger');
     await page.waitForTimeout(400);
     const idioma = await page.evaluate(() => {
@@ -448,10 +554,29 @@ console.log('\n=== el nav del mòbil ===');
             obert: document.getElementById('langMenu').classList.contains('open') ||
                 document.getElementById('langSelect').classList.contains('open'),
             dins: l.left >= c.left - 1 && l.right <= c.right + 1,
+            opcions: document.getElementById('langMenu').children.length,
+            marcada: document.getElementById('langMenu').querySelectorAll('.lang-option.active').length,
         };
     });
     comprova('la llista d’idiomes s’obre dins de la configuració',
         idioma.obert && idioma.dins, JSON.stringify(idioma));
+    comprova('en obrir-se, la llista crea les cent opcions i en marca una',
+        idioma.opcions === 100 && idioma.marcada === 1, JSON.stringify(idioma));
+
+    /* I el botó de plegar: en prémer-lo, es torna al menú anterior
+       (les files del menú tornen a sortir i la configuració es
+       tanca). */
+    await page.click('#settingsFold');
+    await page.waitForTimeout(400);
+    const torna = await page.evaluate(() => ({
+        configOpen: document.querySelector('nav').classList.contains('config-open'),
+        pestanyes: getComputedStyle(document.querySelector('.nav-center')).display !== 'none',
+        perfil: getComputedStyle(document.getElementById('accountBtn')).display !== 'none',
+        config: document.getElementById('settingsMenu').classList.contains('open'),
+    }));
+    comprova('el botó de plegar torna al menú anterior',
+        !torna.configOpen && torna.pestanyes && torna.perfil && !torna.config,
+        JSON.stringify(torna));
 
     /* En tancar el desplegable del nav, la configuració s'ha de
        tancar també: si no, en reobrir-la sortiria sola. */

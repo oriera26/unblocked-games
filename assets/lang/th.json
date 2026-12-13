@@ -217,5 +217,11 @@
   "social.noFunds": "เครดิตของคุณไม่พอสำหรับของขวัญชิ้นนี้",
   "social.removeFriendConfirm": "แน่ใจไหมว่าต้องการลบ {name} ออกจากรายชื่อเพื่อน?",
   "social.loading": "กำลังโหลด…",
-  "ui.save_failed": "ไม่สามารถบันทึกการเปลี่ยนแปลงได้"
+  "ui.save_failed": "ไม่สามารถบันทึกการเปลี่ยนแปลงได้",
+  "nav.profile": "บัญชี",
+  "nav.search": "ค้นหา",
+  "nav.theme": "เปลี่ยนธีม",
+  "nav.settings": "การตั้งค่า",
+  "nav.back": "กลับ",
+  "nav.sync": "ซิงค์"
 }

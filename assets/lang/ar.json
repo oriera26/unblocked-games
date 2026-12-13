@@ -217,5 +217,11 @@
   "social.noFunds": "لا يوجد رصيد كافٍ لهذه الهدية",
   "social.removeFriendConfirm": "إزالة {name} من قائمة أصدقائك؟",
   "social.loading": "جارٍ التحميل…",
-  "ui.save_failed": "تعذّر حفظ التغييرات"
+  "ui.save_failed": "تعذّر حفظ التغييرات",
+  "nav.profile": "الحساب",
+  "nav.search": "بحث",
+  "nav.theme": "تغيير السمة",
+  "nav.settings": "الإعدادات",
+  "nav.back": "رجوع",
+  "nav.sync": "مزامنة"
 }

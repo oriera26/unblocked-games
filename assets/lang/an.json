@@ -217,5 +217,11 @@
   "social.noFunds": "No tienes creditos sufients ta este regalo.",
   "social.removeFriendConfirm": "Seguro que quies quitar a {name} d'a tuya lista d'amigos?",
   "social.loading": "Cargando…",
-  "ui.save_failed": "No s'han puesto desar os cambeos."
+  "ui.save_failed": "No s'han puesto desar os cambeos.",
+  "nav.profile": "Cuenta",
+  "nav.search": "Buscar",
+  "nav.theme": "Cambiar tema",
+  "nav.settings": "Configuración",
+  "nav.back": "Tornar",
+  "nav.sync": "Sync"
 }

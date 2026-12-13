@@ -90,6 +90,40 @@ function storedVersion() {
     }
 }
 
+/**
+ * Posa la versió que té el navegador al costat del botó.
+ *
+ * Al mòbil, el botó d'actualització és una fila del menú amb el nom
+ * «Sincronitzar Versió» i la versió al costat: així es veu quina
+ * versió s'està fent servir sense haver d'obrir res.
+ *
+ * @param {string} elementId
+ * @returns {void}
+ */
+export function initVersionBadge(elementId = 'updateVersion') {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    const paint = (version) => {
+        if (!version) return;
+        /* `ula-v1.29.0` → `v1.29.0`: el prefix és del repositori i
+           al menú no hi ha res a fer. */
+        el.textContent = String(version).replace(/^ula-/, '');
+    };
+
+    /* El que es recorda és el punt de partida: si hi ha, el distintiu
+       és correcte des del primer moment. */
+    paint(storedVersion());
+
+    /* I el de la xarxa, que és el cert: al servidor pot haver-hi
+       una versió més nova que la que el navegador recorda. */
+    networkVersion()
+        .then(paint)
+        .catch(() => {
+            /* sense xarxa es queda el que es recordava */
+        });
+}
+
 function rememberVersion(version) {
     try {
         if (version) localStorage.setItem(STORED_VERSION, version);
@@ -322,4 +356,7 @@ export function initUpdate(buttonId = 'updateBtn') {
             checkForUpdate({ manual: false }).catch(() => {});
         }, AUTO_CHECK_DELAY);
     }
+
+    /* El distintiu de la versió, al costat del botó. */
+    initVersionBadge();
 }

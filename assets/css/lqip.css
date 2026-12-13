@@ -1,21 +1,25 @@
 /* ============================================================
    lqip.css · la portada en dos moments
 
-   1. El LQIP de 140 px: la mateixa imatge en petit, desfocada i
-      una mica més gran que el requadre. És el que es veu de
-      seguida: la graella no ha d'esperar la xarxa per mostrar què
-      hi ha a cada targeta.
-   2. La imatge en alta qualitat: quan la versió gran ha arribat
-      *i* el vídeo del ratolí ja està a punt. El canvi es fa amb
-      un esvaïment i el focus se li posa sol.
+    1. El LQIP: un|text de 16×16 (de com a màxim 250 B) que va al
+       fons del requadre, esborrat. És el *placeholder*: el que es
+       veu de seguida, sense esperar la xarxa, i perquè mai no
+       quedi un forat buit.
+    2. La imatge en alta qualitat: quan la versió optimitzada ha
+       arribat. El canvi es fa amb un esvaïment i el focus se li
+       posa sol.
 
-   No hi ha esquelet (cap shimmer, cap barra): el que es veu mentre
-   carrega és la imatge de debò, esborrada.
+    El placeholder (LQIP) no se treu fins que la imatge ha
+    carregat de debò: el que el treu és la classe `loaded`, que
+    posa `ui.js` quan la imatge rep l'event `load`.
 
-   La imatge no es posa mai amb `opacity: 0` dependent d'una
-   animació: si les animacions no s'executen (mode rendiment,
-   prefers-reduced-motion), el contingut ha de seguir sent visible.
-   ============================================================ */
+    No hi ha esquelet (cap shimmer, cap barra): el que es veu mentre
+    carrega és la imatge de debò, esborrada.
+
+    La imatge no es posa mai amb `opacity: 0` dependent d'una
+    animació: si les animacions no s'executen (mode rendiment,
+    prefers-reduced-motion), el contingut ha de seguir sent visible.
+    ============================================================ */
 
 .img-wrap {
     position: relative;
@@ -24,15 +28,15 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    contain-intrinsic-size: 400px 400px;
+    contain-intrinsic-size: 150px 150px;
     background: var(--glass-bg);
     transition: opacity 0.28s ease;
 }
 
 /* --- El fons: el LQIP minuscule -------------------------------
-   Hi és per al cas en què la versió de 140 px encara no ha
-   arribat (o no existeix): és una textura tan petita que, fins i
-   tot desfocada, deixa el requadre de color i no un buit. */
+   Hi és per al cas en què la portada encara no ha arribat: és una
+   textura tan petita que, fins i tot desfocada, deixa el requadre
+   de color i no un buit. */
 .img-wrap::before {
     content: "";
     position: absolute;
@@ -44,11 +48,13 @@
     transform: scale(1.1);
     z-index: 0;
     pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.28s ease;
 }
 
-/* --- Les dues imatges ----------------------------------------
-   La petita (140 px) és la que es veu de seguida, desfocada; la
-   gran és la de debò i es queda amagada fins que ha carregat. */
+/* --- La imatge ------------------------------------------------
+   La portada optimitzada (150 px) es posa a sota del LQIP i es
+   queda amagada (opacitat 0) fins que ha carregat. */
 .img-wrap img {
     position: absolute;
     inset: 0;
@@ -56,13 +62,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-}
-
-.img-wrap .cover-blur {
-    filter: blur(14px);
-    transform: scale(1.12);
-    opacity: 1;
-    transition: opacity 450ms ease;
 }
 
 .img-wrap .cover-full {
@@ -75,13 +74,13 @@
     opacity: 1;
 }
 
-.img-wrap.loaded .cover-blur {
+/* I el placeholder se'n va: només quan la imatge ha carregat. */
+.img-wrap.loaded::before {
     opacity: 0;
 }
 
-/* Si la imatge gran no arriba de cap, es queda la petita
-   desfocada: millor un requadre amb el color de la portada que
-   pas un forat negre. */
+/* Si la imatge gran no arriba de cap, es queda el LQIP: millor un
+   requadre amb el color de la portada que pas un forat negre. */
 .img-wrap .cover-full.error {
     opacity: 0;
 }
@@ -89,12 +88,11 @@
 /* --- Hero ----------------------------------------------------- */
 .img-wrap.hero-cover {
     aspect-ratio: 16 / 10;
-    contain-intrinsic-size: 400px 250px;
+    contain-intrinsic-size: 150px 100px;
 }
 
 /* --- Sense moviment -------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-    .img-wrap .cover-blur,
     .img-wrap .cover-full {
         animation: none;
         transition: none;

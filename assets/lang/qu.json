@@ -217,5 +217,11 @@
   "social.noFunds": "Manam kay qarakupaq yupayniyki kanchu",
   "social.removeFriendConfirm": "Chiqaqtachu {name}ta masikunamanta qichuyta munanki?",
   "social.loading": "Apamuchkan…",
-  "ui.save_failed": "Manam tikuykunata waqaychayta atikunchu"
+  "ui.save_failed": "Manam tikuykunata waqaychayta atikunchu",
+  "nav.profile": "Yupay",
+  "nav.search": "Maskhay",
+  "nav.theme": "Yupaqta tikuy",
+  "nav.settings": "Apanakuy",
+  "nav.back": "Kutiy",
+  "nav.sync": "Sync"
 }

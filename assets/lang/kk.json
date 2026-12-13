@@ -217,5 +217,11 @@
   "social.noFunds": "Бұл сыйлыққа кредиттеріңіз жетпейді",
   "social.removeFriendConfirm": "Шынымен {name} пайдаланушысын достар тізімінен алып тастағыңыз келе ме?",
   "social.loading": "Жүктелуде…",
-  "ui.save_failed": "Өзгерістерді сақтау мүмкін болмады"
+  "ui.save_failed": "Өзгерістерді сақтау мүмкін болмады",
+  "nav.profile": "Аккаунт",
+  "nav.search": "Іздеу",
+  "nav.theme": "Тақырыпты ауыстыру",
+  "nav.settings": "Баптаулар",
+  "nav.back": "Артқа",
+  "nav.sync": "Sync"
 }

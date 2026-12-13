@@ -217,5 +217,11 @@
   "social.noFunds": "या भेटवस्तूसाठी पुरेसे क्रेडिट नाहीत",
   "social.removeFriendConfirm": "तुम्हाला नक्की {name} ला मित्रांच्या यादीतून काढायचे आहे का?",
   "social.loading": "लोड होत आहे…",
-  "ui.save_failed": "बदल जतन करता आले नाहीत"
+  "ui.save_failed": "बदल जतन करता आले नाहीत",
+  "nav.profile": "खाते",
+  "nav.search": "शोधा",
+  "nav.theme": "थीम बदला",
+  "nav.settings": "सेटिंग्ज",
+  "nav.back": "मागे",
+  "nav.sync": "Sync"
 }

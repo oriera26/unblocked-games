@@ -217,5 +217,11 @@
   "social.noFunds": "Mulibe ma kirediti okwanira pa mphatso iyi",
   "social.removeFriendConfirm": "Mukufuna kuchotsa {name} pa mndandanda wa abwenzi?",
   "social.loading": "Ikutsegula…",
-  "ui.save_failed": "Zosinthazo sizinasungidwe"
+  "ui.save_failed": "Zosinthazo sizinasungidwe",
+  "nav.profile": "Akaunti",
+  "nav.search": "Sakani",
+  "nav.theme": "Sinthani Mtundu",
+  "nav.settings": "Zosinthira",
+  "nav.back": "Bwerera",
+  "nav.sync": "Sync"
 }

@@ -27,7 +27,7 @@ import {
     watchLogoLoad
 } from './ui.js';
 import { hydrateDataLucide } from './icons.js';
-import { initAuth } from './auth.js';
+import { initAuth, onAuthChange } from './auth.js';
 import { initCloud } from './cloud.js';
 import { initCloudUi } from './cloud-ui.js';
 import { initOffline, onOfflineChange } from './offline-games.js';
@@ -608,14 +608,30 @@ function openSocial() {
  * poder ensenyar. Per això l'escolta dels missatges s'engega de
  * seguida (en quant hi ha sessió), però la interfície del Social es
  * carrega només quan s'hi va.
+ *
+ * Els mòduls del Social (uns 130 KB) es demanen quan el navegador ja
+ * no té res pendent: si es demanessin alhora que el catàleg, es
+ * contendrien i la primera pintada trigaria més.
  */
 let socialBackground = null;
 function startSocialBackground() {
     if (socialBackground) return socialBackground;
-    socialBackground = import('./social.js')
-        .then((mod) => mod.startSocialBackground())
-        .catch(() => { socialBackground = null; });
-    return socialBackground;
+
+    const engega = () => {
+        socialBackground = import('./social.js')
+            .then((mod) => mod.startSocialBackground())
+            .catch(() => { socialBackground = null; });
+        return socialBackground;
+    };
+
+    /* `requestIdleCallback` no existeix al Safari (encara): allà es
+       fa amb un `setTimeout` curt. */
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(engega, { timeout: 3000 });
+        return null;
+    }
+    window.setTimeout(engega, 1200);
+    return null;
 }
 
 /**
@@ -732,8 +748,15 @@ async function start() {
 
     /* El xat privat escolta en segon pla: l'avís dels missatges ha de
        poder sortir mentre l'usuari juga, encara que no hagi entrat al
-       Social mai. */
-    startSocialBackground();
+       Social mai.
+
+       Però els mòduls del Social (uns 130 KB) només serveixen si hi
+       ha sessió: sense compte no hi ha cap missatge per escoltar. Per
+       això no es carreguen de entrada, sinó quan algú inicia la
+       sessió (i en segon pla, quan el navegador no té res pendent). */
+    onAuthChange((user) => {
+        if (user) startSocialBackground();
+    });
 
     // La sincronització va després del compte: escolta els mateixos
     // canvis de sessió i, si algú ja hi és, no es perd el primer avís.

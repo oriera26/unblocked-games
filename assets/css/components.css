@@ -108,7 +108,10 @@
     box-shadow: 0 4px 14px rgba(var(--glow-color-rgb), 0.30);
 }
 .settings-btn svg { transition: transform 0.3s ease; }
-.settings-btn.active svg { transform: rotate(45deg); }
+/* La roda de la configuració gira quan el menú s'obre, però la fleixa
+   de la fila (que només hi és al mòbil) no: gira cap amunt quan el
+   desplegable ja és obert. */
+.settings-btn.active > svg:not(.nav-row-chevron) { transform: rotate(45deg); }
 
 /* Els botons hereten la font de botó del navegador (~13,3 px), i la caixa
    d'1em de `.ula-icon` deixava la icona del tema i la del compte una mica
@@ -182,6 +185,25 @@
     white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; max-width: 160px;
 }
+
+/* --- LES FILES DEL MENÚ DEL MÒBIL ---------------------------
+   A l'escriptori els botons del nav són cercles i no hi cab cap
+   text. Al mòbil (≤640px) cada botó es converteix en una fila amb
+   icona i etiqueta: el text viu dins del mateix botó i aquí només
+   es hideix; el `responsive.css` el fa tornar a sortir. */
+.nav-row-label { display: none; }
+
+/* La versió que té el navegador: un distintiu petit al costat de la
+   fila de sincronització. */
+.nav-version { display: none; }
+
+/* La flexa de la fila de configuració: diu que en prémer-la el
+   desplegable es converteix en la configuració. */
+.nav-row-chevron { display: none; }
+
+/* El botó de plegar: al mòbil, la configuració substitueix tot el
+   menú i aquest botó és el que torna enrere. */
+.settings-fold { display: none; }
 
 /* --- DESPLEGABLE D'IDIOMA --- */
 /* Un desplegable fet a casa, dins del desplegable de configuració.
@@ -461,8 +483,21 @@ html[dir="rtl"] .lang-menu {
     opacity: 1;
 }
 
+/* Mentre el vídeo no té fotograma, el que es veu és el LQIP: els
+   colors de la portada, esborrats. La portada es substitutes per
+   ell (i no pel vídeo, que encara no té res a ensenyar) perquè el
+   requadre no quedi mai buit. */
+.card-wrapper:has(.card-video):hover .img-wrap .cover-full {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.card-wrapper:has(.card-video):hover .img-wrap::before {
+    opacity: 1;
+}
+
 /* La portada s'amaga sota el vídeo: si no, es transparenta una mica i
-   el vídeo sembla doble. */
+   el vídeo sembla doble. Només quan el vídeo és en marxa de debò
+   (`is-playing` es posa quan ja té fotograma). */
 .card-wrapper:has(.card-video.is-playing) .img-wrap {
     opacity: 0;
     transition: opacity 0.28s ease;

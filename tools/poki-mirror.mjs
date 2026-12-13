@@ -16,9 +16,10 @@
  *   4. Converteix el vídeo de la miniatura en un WebM (per reproduir-lo en
  *      bucle) i en un WebP animat (per si el WebM no arxa), i els deixa a
  *      `assets/videos/poki/<slug>.webm` i `.webp`.
- *   5. Baixa la portada del joc i en fa les tres mides que usa el catàleg:
- *      `assets/images/poki-<slug>.webp`, `-140.webp` i
- *      `assets/images/lqip/poki-<slug>.webp`.
+ *   5. Baixa la portada del joc i en fa les mides que usa el catàleg:
+ *      `assets/images/poki-<slug>.webp` (la font, que no es publica),
+ *      `assets/images/poki-<slug>-150.webp` (la que es veu a la targeta)
+ *      i `assets/images/lqip/poki-<slug>.webp` (el *placeholder*).
  *   6. Escriu `assets/games/poki-<slug>/poki.json` amb les dades del joc.
  *
  * No comprova que el joc funcioni: només el baixa.
@@ -507,7 +508,7 @@ async function downloadCover(image, slug) {
     /* Si ja hi és la portada (i les seves mides), no es torna a baixar. */
     const base = join(ARGS.images, `poki-${slug}`);
     const coverPath = resolve(ROOT, `${base}.webp`);
-    if (existsSync(coverPath) && existsSync(resolve(ROOT, `${base}-140.webp`))) {
+    if (existsSync(coverPath) && existsSync(resolve(ROOT, `${base}-150.webp`))) {
         return `assets/images/poki-${slug}.webp`;
     }
 
@@ -534,11 +535,16 @@ async function downloadCover(image, slug) {
 
     try {
         const img = sharp(tmp);
+        /* La font: 400 px. No es publica: al lloc hi va la de 150. */
         await img.clone().resize(400, 400, { fit: 'cover', position: 'centre' }).webp({ quality: 82 })
             .toFile(resolve(ROOT, `${coverBase}.webp`));
-        await img.clone().resize(140, 140, { fit: 'cover', position: 'centre' }).webp({ quality: 78 })
-            .toFile(resolve(ROOT, `${coverBase}-140.webp`));
-        await img.clone().resize(400, 400, { fit: 'cover', position: 'centre' }).blur(6).webp({ quality: 30 })
+        /* La versió publicada: 150 px (vegeu `tools/make-covers.mjs`,
+           que és la que ajusta la qualitat a la franja de mida). */
+        await img.clone().resize(150, 150, { fit: 'cover', position: 'centre' }).webp({ quality: 90 })
+            .toFile(resolve(ROOT, `${coverBase}-150.webp`));
+        /* El placeholder: 16×16, de com a màxim 250 B. */
+        await img.clone().resize(16, 16, { fit: 'cover', position: 'centre' }).blur(0.8)
+            .webp({ quality: 40, alphaQuality: 0 })
             .toFile(resolve(ROOT, ARGS.images, 'lqip', `poki-${slug}.webp`));
     } catch {
         return null;

@@ -217,5 +217,11 @@
   "social.noFunds": "ເຄຣດິດຂອງທ່ານບໍ່ພຽງພໍສຳລັບຂອງຂວັນນີ້",
   "social.removeFriendConfirm": "ທ່ານແນ່ໃຈບໍ່ວ່າຈະລຶບ {name} ອອກຈາກລາຍຊື່ໝູ່?",
   "social.loading": "ກຳລັງໂຫຼດ…",
-  "ui.save_failed": "ບໍ່ສາມາດບັນທຶກການປ່ຽນແປງໄດ້"
+  "ui.save_failed": "ບໍ່ສາມາດບັນທຶກການປ່ຽນແປງໄດ້",
+  "nav.profile": "ບັນຊີ",
+  "nav.search": "ຊອກຫາ",
+  "nav.theme": "ປ່ຽນຫົວຂໍ້",
+  "nav.settings": "ການຕັ້ງຄ່າ",
+  "nav.back": "ກັບຄືນ",
+  "nav.sync": "Sync"
 }

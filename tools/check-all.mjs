@@ -23,6 +23,8 @@
  *  14. Que la maquetació estigui bé: el CSS es parseja, la graella
  *      omple l'amplada sense forats, les targetes 2x2 ocupen el doble
  *      i el nav del mòbil es redueix al logotip i al botó de menú.
+ *  15. Que les portades siguen totes locals (cap adreça externa), amb
+ *      la versió de 150 px i el LQIP dins de la franja de mida.
  *
  * Ús: node tools/check-all.mjs [--no-open]
  */
@@ -126,14 +128,14 @@ await check('3. Catàleg: els fitxers dels jocs existeixen', () => {
         (missing.length ? ` (${missing.length} absents des de abans)` : '');
 });
 
-await check('4. Portades dels jocs nous (full, -140 i lqip)', () => {
+await check('4. Portades dels jocs nous (font, -150 i lqip)', () => {
     const missing = [];
     for (const game of GAMES.filter((g) => /penaltyshooters/.test(g.url))) {
         if (!game.image) continue;
         const base = game.image.replace(/^assets\/images\//, '').replace(/\.[^.]+$/, '');
         for (const rel of [
             `assets/images/${base}.webp`,
-            `assets/images/${base}-140.webp`,
+            `assets/images/${base}-150.webp`,
             `assets/images/lqip/${base}.webp`
         ]) {
             const full = resolve(ROOT, rel);
@@ -220,8 +222,14 @@ await check('8. Servidor local: el lloc i els jocs nous es serveixen bé', async
         ['/assets/games/penaltyshooters3/index.html', 'text/html'],
         ['/assets/games/penaltyshooters2/box2d.wasm', 'application/wasm'],
         ['/assets/games/penaltyshooters3/proto_kocka.glb', 'model/gltf-binary'],
+        /* Les portades: la font, la versió publicada (150 px) i el
+           LQIP. Les tres han de servir-se: la font és la que hi ha
+           al repositori i les altres dues les que fa servir el lloc. */
         ['/assets/images/penaltyshooters1.webp', 'image/webp'],
-        ['/assets/images/penaltyshooters2-140.webp', 'image/webp']
+        ['/assets/images/penaltyshooters1-150.webp', 'image/webp'],
+        ['/assets/images/lqip/penaltyshooters1.webp', 'image/webp'],
+        ['/assets/images/penaltyshooters3-150.webp', 'image/webp'],
+        ['/assets/images/lqip/penaltyshooters3.webp', 'image/webp']
     ];
     for (const [route, type] of expected) {
         const res = await get(url + route);
@@ -371,11 +379,18 @@ await check('12. Botons del modal: només apareixen amb moviment del ratí', asy
     const temporitzadors = [];
     const setTimeoutReal = globalThis.setTimeout;
     const clearTimeoutReal = globalThis.clearTimeout;
+    /* També els intervals: `modal-controls.js` en posa un per revisar
+       el requadre del joc, i si es queda viu després de la prova
+       crida `document` quan ja no hi és. */
+    const setIntervalReal = globalThis.setInterval;
+    const clearIntervalReal = globalThis.clearInterval;
     globalThis.setTimeout = (fn, ms) => {
         temporitzadors.push({ fn, ms });
         return temporitzadors.length;
     };
     globalThis.clearTimeout = () => {};
+    globalThis.setInterval = () => -1;
+    globalThis.clearInterval = () => {};
     globalThis.window = { matchMedia: () => ({ matches: true }) };
     globalThis.document = documentSimulat;
     globalThis.MutationObserver = MutationObserverSimulat;
@@ -435,6 +450,8 @@ await check('12. Botons del modal: només apareixen amb moviment del ratí', asy
     } finally {
         globalThis.setTimeout = setTimeoutReal;
         globalThis.clearTimeout = clearTimeoutReal;
+        globalThis.setInterval = setIntervalReal;
+        globalThis.clearInterval = clearIntervalReal;
         delete globalThis.window;
         delete globalThis.document;
         delete globalThis.MutationObserver;
@@ -544,6 +561,156 @@ await check('15. Maquetació: la graella, les targetes 2x2 i el nav del mòbil',
     assert(codi === 0, `${fallides.length} comprovació(ns) fallen: ${fallides.join(' | ')}`);
     const totals = sortida.split(/\r?\n/).filter((l) => l.startsWith('✅')).length;
     return `${totals} comprovacions correctes`;
+});
+
+await check('16. Les portades: versions locals i mides dins de la franja', async () => {
+    const problemes = [];
+
+    /* Cap adreça externa: les portades són totes al repositori.
+       (L'única excepció és el CSP, que permet imgBB per a la foto de
+       perfil del Social: allò hi continua pujant imatges.) */
+    for (const fitxer of ['assets/js/lqip.js', 'assets/js/ui.js']) {
+        const text = await fs.readFile(resolve(ROOT, fitxer), 'utf8');
+        if (/imgbb|ibb\.co/i.test(text)) problemes.push(`${fitxer} encara parla d'imgBB`);
+    }
+    const html = await fs.readFile(resolve(ROOT, 'index.html'), 'utf8');
+    if (/image-urls\.js|IMAGE_URLS/.test(html)) {
+        problemes.push("index.html encara carrega el mapa d'adreces de les portades");
+    }
+    if (existsSync(resolve(ROOT, 'assets/js/image-urls.js'))) {
+        problemes.push("encara hi ha el mapa d'adreces de les portades");
+    }
+
+    /* Cada portada del catàleg ha de tenir la versió publicada
+       (150 px, de 7 a 12 KB) i el seu placeholder (LQIP, de com a
+       màxim 250 B).
+
+       Els jocs sense portada (el paquet UGS, 1.240 entrades) no en
+       tenen i no en necessiten. I les poques entrades que apunten a
+       un fitxer que no és al disc (casos que ja hi eren abans) no
+       es poden generar: es compten a part. */
+    const bases = new Set(
+        GAMES
+            .filter((g) => typeof g.image === 'string')
+            .map((g) => g.image.replace(/^assets\/images\//, '').replace(/\.[^.]+$/, ''))
+            .filter((base) => base)
+    );
+
+    let portada = 0;
+    let lqip = 0;
+    let gran = 0;
+    let lqipGran = 0;
+    let senseFont = 0;
+    for (const base of bases) {
+        const p = resolve(ROOT, `assets/images/${base}-150.webp`);
+        const l = resolve(ROOT, `assets/images/lqip/${base}.webp`);
+
+        /* La font no hi és: no es pot generar res. */
+        const teFont = readdirSync(resolve(ROOT, 'assets/images'))
+            .some((n) => n.replace(/\.[^.]+$/, '') === base && !n.endsWith('-150.webp'));
+        if (!teFont) {
+            senseFont++;
+            continue;
+        }
+
+        if (!existsSync(p) || statSync(p).size === 0) {
+            problemes.push(`falta la portada ${base}-150.webp`);
+            continue;
+        }
+        if (!existsSync(l) || statSync(l).size === 0) {
+            problemes.push(`falta el lqip ${base}.webp`);
+            continue;
+        }
+        portada++;
+        lqip++;
+        if (statSync(p).size > 12 * 1024) gran++;
+        if (statSync(l).size > 250) lqipGran++;
+    }
+    if (gran) problemes.push(`${gran} portades passen de 12 KB`);
+    if (lqipGran) problemes.push(`${lqipGran} lqip passen de 250 B`);
+
+    assert(problemes.length === 0, problemes.slice(0, 8).join('; '));
+    return `${portada} portades de 150 px i ${lqip} lqip, cap adreça externa` +
+        (senseFont ? ` (${senseFont} sense font al disc, com abans)` : '');
+});
+
+/* ================================================================
+   Els recursos de la web
+   ================================================================ */
+
+await check('17. Els recursos lleugers: fonts, icones i subconjunt de Lucide', async () => {
+    const problemes = [];
+
+    /* Les fonts: el lloc fa servir WOFF2, i els OTF (que no es
+       publiquen) es queden al repositori com a font. */
+    const css = await fs.readFile(resolve(ROOT, 'assets/css/fonts.css'), 'utf8');
+    const referencies = [...css.matchAll(/url\(['"]?\.\.\/fonts\/([^'")]+)/g)].map((m) => m[1]);
+    if (!referencies.length) problemes.push('fonts.css no apunta a cap font');
+    for (const nom of referencies) {
+        if (!nom.endsWith('.woff2')) {
+            problemes.push(`fonts.css apunta a ${nom} (hauria de ser woff2)`);
+            continue;
+        }
+        const p = resolve(ROOT, 'assets/fonts', nom);
+        if (!existsSync(p) || statSync(p).size === 0) {
+            problemes.push(`falta la font ${nom}`);
+            continue;
+        }
+        /* Un WOFF2 ha de ser molt més petit que l'OTF del mateix nom. */
+        const otf = resolve(ROOT, 'assets/fonts', nom.replace(/\.woff2$/, '.OTF'));
+        if (existsSync(otf) && statSync(p).size >= statSync(otf).size * 0.6) {
+            problemes.push(`${nom} no és prou més petita que el seu OTF`);
+        }
+    }
+
+    /* Les icones: el lloc carrega el subconjunt, no la biblioteca. */
+    const html = await fs.readFile(resolve(ROOT, 'index.html'), 'utf8');
+    if (!html.includes('lucide-icons.min.js')) {
+        problemes.push("index.html no carrega el subconjunt d'icones");
+    }
+    if (html.includes('lucide.min.js"')) {
+        problemes.push('index.html encara carrega la biblioteca sencera de Lucide');
+    }
+    const subconjunt = resolve(ROOT, 'assets/vendor/lucide-icons.min.js');
+    const sencera = resolve(ROOT, 'assets/vendor/lucide.min.js');
+    if (!existsSync(subconjunt) || statSync(subconjunt).size === 0) {
+        problemes.push('falta el subconjunt d\'icones');
+    } else if (existsSync(sencera) && statSync(subconjunt).size >= statSync(sencera).size * 0.2) {
+        problemes.push('el subconjunt d\'icones no és prou més petit');
+    }
+
+    /* El logotip: WebP, i el fitxer hi és. */
+    if (!html.includes('icon-large-dark.webp')) {
+        problemes.push('index.html no fa servir el logotip en WebP');
+    }
+    for (const nom of ['icon-large-dark.webp', 'icon-large-light.webp']) {
+        if (!existsSync(resolve(ROOT, 'assets/icons', nom))) {
+            problemes.push(`falta el logotip ${nom}`);
+        }
+    }
+
+    /* Les exclusions del lloc: els originals no s'han de publicar. */
+    const exclusions = (await fs.readFile(resolve(ROOT, 'tools/remote-files.txt'), 'utf8'))
+        .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    for (const rel of [
+        'assets/vendor/lucide.min.js',
+        'assets/icons/icon-large-dark.png',
+        'assets/icons/icon-large-light.png',
+        'assets/icons/favicon.png',
+        'assets/icons/icon-pla.png'
+    ]) {
+        if (!exclusions.includes(rel)) problemes.push(`${rel} es publica i no cal`);
+    }
+    const otfs = (await fs.readdir(resolve(ROOT, 'assets/fonts')))
+        .filter((n) => /\.otf$/i.test(n));
+    for (const nom of otfs) {
+        if (!exclusions.includes(`assets/fonts/${nom}`)) {
+            problemes.push(`assets/fonts/${nom} (l'OTF) es publica i no cal`);
+        }
+    }
+
+    assert(problemes.length === 0, problemes.slice(0, 8).join('; '));
+    return `${referencies.length} fonts en WOFF2, subconjunt d'icones i logotip en WebP`;
 });
 
 console.log(`\n${checks.length - failures}/${checks.length} comprovacions correctes.`);

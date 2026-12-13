@@ -217,5 +217,11 @@
   "social.noFunds": "Bu sovg'a uchun kreditlaringiz yetarli emas",
   "social.removeFriendConfirm": "Rostdan ham {name}ni do'stlar ro'yxatidan olib tashlaysizmi?",
   "social.loading": "Yuklanmoqda…",
-  "ui.save_failed": "O'zgarishlarni saqlab bo'lmadi"
+  "ui.save_failed": "O'zgarishlarni saqlab bo'lmadi",
+  "nav.profile": "Hisob",
+  "nav.search": "Qidirish",
+  "nav.theme": "Mavzuni o'zgartirish",
+  "nav.settings": "Sozlamalar",
+  "nav.back": "Orqaga",
+  "nav.sync": "Sync"
 }

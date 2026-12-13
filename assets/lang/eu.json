@@ -217,5 +217,11 @@
   "social.noFunds": "Ez duzu kreditu nahikorik opari honetarako.",
   "social.removeFriendConfirm": "Ziur zaude {name} zure lagunen zerrendatik kendu nahi duzula?",
   "social.loading": "Kargatzen…",
-  "ui.save_failed": "Ezin izan dira aldaketak gorde."
+  "ui.save_failed": "Ezin izan dira aldaketak gorde.",
+  "nav.profile": "Kontua",
+  "nav.search": "Bilatu",
+  "nav.theme": "Gaia aldatu",
+  "nav.settings": "Ezarpenak",
+  "nav.back": "Atzera",
+  "nav.sync": "Sinkronizatu"
 }

@@ -217,5 +217,11 @@
   "social.noFunds": "اعتبار کافی برای این هدیه ندارید",
   "social.removeFriendConfirm": "{name} از فهرست دوستانتان حذف شود؟",
   "social.loading": "در حال بارگذاری…",
-  "ui.save_failed": "تغییرات ذخیره نشد"
+  "ui.save_failed": "تغییرات ذخیره نشد",
+  "nav.profile": "حساب",
+  "nav.search": "جستجو",
+  "nav.theme": "تغییر پوسته",
+  "nav.settings": "تنظیمات",
+  "nav.back": "بازگشت",
+  "nav.sync": "همگام‌سازی"
 }

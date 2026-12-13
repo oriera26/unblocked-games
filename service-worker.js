@@ -2,7 +2,9 @@
    SERVICE WORKER · ulaGames
    ============================================================ */
 
-const LQIP_CACHE = 'lqip-v1';
+/* Els placeholders (LQIP) van amb la seva pròpia cau: són minúsculs
+   i no canvien, però la versió canvia quan es regenereen. */
+const LQIP_CACHE = 'lqip-v2';
 const OFFLINE_CACHE = 'ula-offline-games';
 
 /* Sostres de les caches. `cache.put()` no té límit i, sense podar-les,
@@ -126,7 +128,6 @@ const PRECACHE_URLS = [
     './assets/js/gameList-ugs.js',
     './assets/js/game-names.js',
     './assets/js/lqip.js',
-    './assets/js/image-urls.js',
     './assets/js/remote-assets.js',
     './assets/js/offline-sources.js',
     './assets/js/main.js',
@@ -135,12 +136,12 @@ const PRECACHE_URLS = [
     './assets/js/game-volume.js',
     './assets/js/offline.js',
     './assets/js/boot-watch.js',
-    './assets/vendor/lucide.min.js',
+    './assets/vendor/lucide-icons.min.js',
     './assets/images/orb-blurred.webp',
     './assets/icons/icon-256x256.png',
     './assets/icons/icon-512x512.png',
-    './assets/icons/icon-large-dark.png',
-    './assets/icons/icon-large-light.png'
+    './assets/icons/icon-large-dark.webp',
+    './assets/icons/icon-large-light.webp'
 ];
 
 /** Versió que s'usa si version.json no es pot llegir. */

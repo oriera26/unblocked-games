@@ -217,5 +217,11 @@
   "social.noFunds": "Барои ин тӯҳфа кредитҳоятон кофӣ нест",
   "social.removeFriendConfirm": "Мутмаин ҳастед, ки {name}-ро аз рӯйхати дӯстон хориҷ кунед?",
   "social.loading": "Бор мешавад…",
-  "ui.save_failed": "Тағйиротҳоро нигоҳ доштан муяссар нашуд"
+  "ui.save_failed": "Тағйиротҳоро нигоҳ доштан муяссар нашуд",
+  "nav.profile": "Ҳисоб",
+  "nav.search": "Ҷустуҷӯ",
+  "nav.theme": "Мавзуро иваз кардан",
+  "nav.settings": "Танзимот",
+  "nav.back": "Бозгашт",
+  "nav.sync": "Sync"
 }

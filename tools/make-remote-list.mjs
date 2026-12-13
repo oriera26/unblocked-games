@@ -19,6 +19,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const MB = 1048576;
 
@@ -179,15 +183,36 @@ fs.writeFileSync('assets/js/remote-assets.js', out);
    aquests fitxers: són massa grossos per al lloc i es serveixen des
    del repositori. */
 
-/* Les portades que estan a imgBB tampoc hi van al lloc: el mapa
-   `image-urls.js` diu on són. */
-const portades = [];
-try {
-    const m = fs.readFileSync('assets/js/image-urls.js', 'utf8')
-        .match(/window\.IMAGE_URLS\s*=\s*(\{[\s\S]*?\});/);
-    if (m) portades.push(...Object.keys(JSON.parse(m[1])));
-} catch {
-    /* encara no hi ha mapa: no s'exclou res */
+/* Les portades originals tampoc hi van al lloc: al lloc hi ha la
+   versió optimitzada de 150 px, que és la que es veu a la targeta. Les
+   originals es queden al repositori, com a font per tornar a generar la
+   versió publicada (`tools/make-covers.mjs`).
+
+   Es calcula des de la carpeta: tots els fitxers d'`assets/images/` que
+   tenen una versió publicada (`<base>-150.webp`). Els que no en tenen
+   (l'orbe, el favicon) no es toquen, perquè s'usen directament. */
+const portades = portadaOriginals();
+
+/**
+ * Les portades originals: les que tenen versió publicada.
+ *
+ * @returns {string[]} rutas relatives a l'arrel del repositori
+ */
+function portadaOriginals() {
+    const out = [];
+    const dir = path.join(ROOT, 'assets', 'images');
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const name = entry.name;
+        /* La versió publicada: aquesta sí que va al lloc. */
+        if (name.endsWith('-150.webp')) continue;
+        const base = name.replace(/\.[^.]+$/, '');
+        /* Si no hi ha versió publicada, el fitxer s'ha de publicar
+           tal qual: en depèn algú (l'orbe, el favicon). */
+        if (!fs.existsSync(path.join(dir, `${base}-150.webp`))) continue;
+        out.push(`assets/images/${name}`);
+    }
+    return out;
 }
 
 /* Els jocs offline que no es publiquen: es baixen del mateix
@@ -203,6 +228,73 @@ try {
     /* encara no hi ha mapa: no s'exclou res */
 }
 
+/**
+ * Els fitxers que es queden al repositori, però no es publiquen.
+ *
+ * Són les fonts originals (els WOFF2 que fa servir la web són molt
+ * més petits), la biblioteca sencera de Lucide (la web només en
+ * necessita un subconjunt), els PNG grans del logotip (el WebP fa el
+ * mateix paper) i les icones que no usa ningú del lloc.
+ *
+ * @returns {string[]} rutas relatives a l'arrel del repositori
+ */
+function noPublicats() {
+    const out = [];
+
+    /* Les fonts: al lloc hi van els WOFF2. */
+    const dirFonts = path.join(ROOT, 'assets', 'fonts');
+    if (fs.existsSync(dirFonts)) {
+        for (const name of fs.readdirSync(dirFonts)) {
+            if (!/\.(otf|ttf)$/i.test(name)) continue;
+            out.push(`assets/fonts/${name}`);
+        }
+    }
+
+    /* Les icones que el lloc no fa servir. */
+    for (const name of [
+        'favicon.png',        // 894 KB: no la usa res del lloc
+        'icon-pla.png',       // 1,1 MB: material de l'app d'escriptori
+        'icon.ico',           // 162 KB: només per a l'instal·lador
+        'icon-large-dark.png',
+        'icon-large-light.png'
+    ]) {
+        if (fs.existsSync(path.join(ROOT, 'assets', 'icons', name))) {
+            out.push(`assets/icons/${name}`);
+        }
+    }
+
+    /* La biblioteca sencera de Lucide: la web fa servir només el
+       subconjunt (`lucide-icons.min.js`). */
+    if (fs.existsSync(path.join(ROOT, 'assets', 'vendor', 'lucide.min.js'))) {
+        out.push('assets/vendor/lucide.min.js');
+    }
+
+    /* Els residus d'eines antigues (`clFIFA10.tmp.webp`): no són
+       portades de cap joc, no es refereix des de res i no tenen cap
+       versió publicada. Es queden al repositori (no es toquen) però
+       no ocupen espai al lloc publicat. */
+    const dirImages = path.join(ROOT, 'assets', 'images');
+    if (fs.existsSync(dirImages)) {
+        for (const name of fs.readdirSync(dirImages)) {
+            if (!name.includes('.tmp')) continue;
+            if (!/\.(webp|png|jpe?g|gif|ico|bmp)$/i.test(name)) continue;
+            out.push(`assets/images/${name}`);
+        }
+        const dirLqip = path.join(dirImages, 'lqip');
+        if (fs.existsSync(dirLqip)) {
+            for (const name of fs.readdirSync(dirLqip)) {
+                if (!name.includes('.tmp')) continue;
+                if (!/\.(webp|png|jpe?g|gif|ico|bmp)$/i.test(name)) continue;
+                out.push(`assets/images/lqip/${name}`);
+            }
+        }
+    }
+
+    return out;
+}
+
+const noPublicatsLlista = noPublicats();
+
 /* Els patrons són rutes relatives a l'arrel del repositori: una per
    línia. Les carpetes porten la barra final, i volen dir que tot el
    que hi ha a dins queda fora. */
@@ -214,11 +306,17 @@ const exclusions = [
     ...remote.map((f) => f.replace(/\\/g, '/')),
     '# Els jocs offline que no es publiquen (es baixen del repositori).',
     ...offlineRemots.map((f) => f.replace(/\\/g, '/')),
-    '# Les portades que son a imgBB.',
-    ...portades.map((f) => f.replace(/\\/g, '/'))
+    '# Les portades originals: al lloc hi ha la versio optimitzada de 150 px.',
+    ...portades.map((f) => f.replace(/\\/g, '/')),
+    '# Les fonts originals: al lloc hi ha els WOFF2, quatre vegades més petits.',
+    ...noPublicatsLlista.map((f) => f.replace(/\\/g, '/'))
 ];
 fs.writeFileSync('tools/remote-files.txt', exclusions.join('\n') + '\n');
 
 const total = remote.reduce((a, f) => a + sizeOf.get(f), 0);
 console.log(`remote-assets.js: ${remote.length} jocs remots, ${(total / MB).toFixed(1)} MB`);
-console.log(`tools/remote-files.txt: ${exclusions.length - 5} exclusions (${portades.length} portades, ${offlineRemots.length} jocs offline)`);
+console.log(
+    `tools/remote-files.txt: ${exclusions.length - 6} exclusions ` +
+    `(${portades.length} portades, ${offlineRemots.length} jocs offline, ` +
+    `${noPublicatsLlista.length} fonts i icones)`
+);

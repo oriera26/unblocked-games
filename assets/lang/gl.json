@@ -217,5 +217,11 @@
   "social.noFunds": "Non tes créditos suficientes para este regalo.",
   "social.removeFriendConfirm": "Seguro que queres quitar a {name} da túa lista de amigos?",
   "social.loading": "Cargando…",
-  "ui.save_failed": "Non se puideron gardar os cambios."
+  "ui.save_failed": "Non se puideron gardar os cambios.",
+  "nav.profile": "Conta",
+  "nav.search": "Buscar",
+  "nav.theme": "Cambiar tema",
+  "nav.settings": "Configuración",
+  "nav.back": "Volver",
+  "nav.sync": "Sincronizar"
 }

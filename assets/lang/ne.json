@@ -217,5 +217,11 @@
   "social.noFunds": "यो उपहारका लागि पर्याप्त क्रेडिट छैन",
   "social.removeFriendConfirm": "तपाईं पक्का {name} लाई साथी सूचीबाट हटाउन चाहनुहुन्छ?",
   "social.loading": "लोड हुँदैछ…",
-  "ui.save_failed": "परिवर्तनहरू सुरक्षित गर्न सकिएन"
+  "ui.save_failed": "परिवर्तनहरू सुरक्षित गर्न सकिएन",
+  "nav.profile": "खाता",
+  "nav.search": "खोज्नुहोस्",
+  "nav.theme": "थिम परिवर्तन गर्नुहोस्",
+  "nav.settings": "सेटिङहरू",
+  "nav.back": "फर्किनुहोस्",
+  "nav.sync": "Sync"
 }

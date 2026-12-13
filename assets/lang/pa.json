@@ -217,5 +217,11 @@
   "social.noFunds": "ਇਸ ਤੋਹਫ਼ੇ ਲਈ ਕਾਫ਼ੀ ਕ੍ਰੈਡਿਟ ਨਹੀਂ ਹਨ",
   "social.removeFriendConfirm": "ਕੀ ਤੁਸੀਂ ਪੱਕਾ {name} ਨੂੰ ਆਪਣੇ ਦੋਸਤਾਂ ਵਿੱਚੋਂ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
   "social.loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
-  "ui.save_failed": "ਤਬਦੀਲੀਆਂ ਸੰਭਾਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ"
+  "ui.save_failed": "ਤਬਦੀਲੀਆਂ ਸੰਭਾਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ",
+  "nav.profile": "ਖਾਤਾ",
+  "nav.search": "ਲੱਭੋ",
+  "nav.theme": "ਥੀਮ ਬਦਲੋ",
+  "nav.settings": "ਸੈਟਿੰਗਾਂ",
+  "nav.back": "ਵਾਪਸ",
+  "nav.sync": "Sync"
 }
