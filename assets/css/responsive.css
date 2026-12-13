@@ -485,20 +485,15 @@
         bottom: calc(max(12px, env(safe-area-inset-bottom, 0px) + 10px) + 56px + 10px);
     }
 
-    /* L'efecte de vora d'iOS: el contingut que es talla a la vora
-       es difumina, i així es llegeix que hi ha més categories per
-       desplaçar i no que la tira estigui trencada. */
-    .category-container::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: 30px;
-        background: linear-gradient(to right, transparent, var(--bg-base));
-        pointer-events: none;
-        border-radius: 0 20px 20px 0;
-    }
+    /* L'efecte de vora d'iOS — el contingut que es talla a la vora es
+       difumina, i així es llegeix que hi ha més categories per
+       desplaçar i no que la tira estigui trencada — no es fa amb un
+       degradat opac per damunt (esborrava el contorn arrodonit de la
+       càpsula i, al final del desplaçament, es dibuixava tot i
+       amagant res), sinó amb una màscara sobre el contingut, que el
+       deixa esvaeixer a poc a poc. La mida de la vora la posa el codi
+       segons si hi ha alguna cosa més a desplaçar: vegeu
+       `syncCategoryEdges` (assets/js/ui.js). */
 
     /* --- Graella: més columnes, menys separació ---------------
        `115px` és el punt on un mòbil de 360px fa dues files i un

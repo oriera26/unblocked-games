@@ -97,6 +97,74 @@ export function renderCategories(onSelect) {
     }
 
     watchPills();
+    watchCategoryScroll();
+}
+
+/* ================================================================
+   La vora difuminada de la tira de categories
+   ================================================================ */
+
+/**
+ * Marca quins extrems de la tira amaguen alguna cosa.
+ *
+ * La vora difuminada (l'efecte de vora d'iOS) ha de dir la veritat:
+ * si es dibuixa sempre a la dreta, al final del desplaçament amaga
+ * res i, a més, la categoria que hi ha al costat sembla trencada.
+ * I si no es dibuixa mai a l'esquerra, el contingut que es talla
+ * allà es talla en sec.
+ *
+ * Ho resolen dues classes al contenidor: `has-more-left` i
+ * `has-more-right`. El CSS les converteix en la mida de la vora.
+ */
+function syncCategoryEdges() {
+    const wrapper = $('pillWrapper');
+    const container = $('categoryContainer');
+    if (!wrapper || !container) return;
+
+    const max = Math.max(0, wrapper.scrollWidth - wrapper.clientWidth);
+    const left = wrapper.scrollLeft;
+
+    /* Un píxel de marge: sense ell, una píldora que queda a mig
+       píxel faria marxar la vora massa aviat. */
+    container.classList.toggle('has-more-left', left > 1);
+    container.classList.toggle('has-more-right', left < max - 1);
+}
+
+/**
+ * Vigila el desplaçament de la tira i la torna a dibuixar.
+ *
+ * El `scroll` es pot disparar moltes vegades per fotograma, així que
+ * el càlcul es posa en un `requestAnimationFrame`: així la vora
+ * canvia un cop per fotograma i no per esdeveniment.
+ *
+ * El `resize` hi ha és perquè la tira canvia d'amplada quan canvia
+ * la finestra, i aleshores el que queda per desplaçar és un altre.
+ */
+let categoryScrollBound = false;
+
+function watchCategoryScroll() {
+    const wrapper = $('pillWrapper');
+    if (!wrapper) return;
+
+    if (!categoryScrollBound) {
+        categoryScrollBound = true;
+
+        let pending = false;
+        const update = () => {
+            pending = false;
+            syncCategoryEdges();
+        };
+
+        wrapper.addEventListener('scroll', () => {
+            if (pending) return;
+            pending = true;
+            requestAnimationFrame(update);
+        }, { passive: true });
+
+        window.addEventListener('resize', update, { passive: true });
+    }
+
+    syncCategoryEdges();
 }
 
 /** Marca com a activa la píldora de la categoria filtrada. */
@@ -145,7 +213,13 @@ let pillObserver = null;
 
 function watchPills() {
     if (pillObserver || typeof ResizeObserver !== 'function') return;
-    pillObserver = new ResizeObserver(() => requestAnimationFrame(moveActivePill));
+    /* La mida de la barra decideix quant queda per desplaçar, així
+       que en canviar (tipografia carregada, canvi d'idioma, finestra
+       estreta) les vores s'han de recalcular. */
+    pillObserver = new ResizeObserver(() => requestAnimationFrame(() => {
+        moveActivePill();
+        syncCategoryEdges();
+    }));
     observePills();
 }
 

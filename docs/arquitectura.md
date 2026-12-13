@@ -54,7 +54,7 @@ adaptació del disseny d'escriptori:
 | Objectius de toc de 44 pt | Les files del menú i el botó de menú fan 44 px |
 | Llista, no pàgina | Les files són llistes amb icona, text de 16 px i accessori a la dreta (la versió, la fletxa de la configuració) |
 | Material de vidre | `--liquid-*` (main.css): cos translúcid, desfoque fort, vora lluminosa i brill especular. El vidre és de la **capa de navegació**, no del contingut |
-| Vora en desplaçar-se | El contingut es difumina sota la barra, i la tira de categories es difumina a la vora dreta (hi ha més categories per desplaçar) |
+| Vora en desplaçar-se | El contingut es difumina sota la barra, i la tira de categories es difumina als extrems que amaguen contingut: a la dreta només si encara queda per desplaçar, a l'esquerra només si ja se n'ha desplaçat. La difuminació es fa amb una **màscara**, no amb un color opac, perquè la vora arrodonida de la càpsula de vidre quedi sencera (`syncCategoryEdges`, `assets/js/ui.js`) |
 
 L'escriptori no canvia: la barra continua a dalt, centrada, amb el logotip,
 les tres pestanyes i els botons a la dreta.

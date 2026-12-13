@@ -720,6 +720,85 @@ console.log('\n=== el mode rendiment al mòbil ===');
     await page.close();
 }
 
+/* ================================================================
+   6. La vora difuminada de la tira de categories
+   ================================================================ */
+
+console.log('\n=== la vora de la tira de categories ===');
+{
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+    await page.waitForTimeout(800);
+
+    /* L'estat de la vora: quines classes té el contenidor i quina és
+       la mida de la difuminació a cada extrem. */
+    const vora = () => page.evaluate(() => {
+        const c = document.getElementById('categoryContainer');
+        const w = document.getElementById('pillWrapper');
+        const cs = getComputedStyle(w);
+        return {
+            classes: c.className,
+            scrollLeft: Math.round(w.scrollLeft),
+            max: Math.round(w.scrollWidth - w.clientWidth),
+            fadeLeft: parseFloat(cs.getPropertyValue('--fade-left')) || 0,
+            fadeRight: parseFloat(cs.getPropertyValue('--fade-right')) || 0,
+        };
+    });
+
+    /* La càpsula de vidre ha de conservar el seu contorn: si la vora
+       fos un degradat opac per damunt, l'esborraria. */
+    const capsula = await page.evaluate(() => {
+        const c = getComputedStyle(document.getElementById('categoryContainer'));
+        const w = getComputedStyle(document.getElementById('pillWrapper'));
+        return {
+            radi: c.borderTopLeftRadius,
+            vora: c.borderTopWidth,
+            fons: c.backgroundImage,
+            mascara: w.maskImage,
+            /* El degradat opac per damunt ja no hi ha de ser. */
+            overlay: getComputedStyle(document.getElementById('categoryContainer'), '::after').backgroundImage,
+        };
+    });
+    comprova('la càpsula de la tira conserva el contorn arrodonit',
+        capsula.radi === '20px' && capsula.vora === '1px',
+        `radi=${capsula.radi} vora=${capsula.vora}`);
+    comprova('la vora difuminada no tapa la càpsula amb un degradat opac',
+        capsula.overlay === 'none', `overlay=${capsula.overlay}`);
+    comprova('el contingut es difumina amb una màscara, no amb pintura',
+        capsula.mascara.includes('linear-gradient'), `mascara=${capsula.mascara.slice(0, 40)}`);
+
+    /* Al començament: hi ha més a la dreta, i res a l'esquerra. */
+    const inici = await vora();
+    comprova('al començament la vora només és a la dreta',
+        inici.max > 0 && inici.fadeRight > 0 && inici.fadeLeft === 0,
+        JSON.stringify(inici));
+
+    /* Al mig: hi ha contingut als dos costats. */
+    await page.evaluate(() => {
+        const w = document.getElementById('pillWrapper');
+        w.scrollLeft = Math.round((w.scrollWidth - w.clientWidth) / 2);
+    });
+    await page.waitForTimeout(400);
+    const mig = await vora();
+    comprova('al mig hi ha vora als dos extrems',
+        mig.fadeLeft > 0 && mig.fadeRight > 0, JSON.stringify(mig));
+
+    /* Al final: no hi ha res més a la dreta, així que la vora dreta ha
+       de desapareixer (i la darrera categoria es veu sencera). */
+    await page.evaluate(() => {
+        const w = document.getElementById('pillWrapper');
+        w.scrollLeft = w.scrollWidth;
+    });
+    await page.waitForTimeout(400);
+    const final = await vora();
+    comprova('al final del desplaçament la vora dreta desapareix',
+        final.fadeRight === 0 && final.fadeLeft > 0, JSON.stringify(final));
+
+    await page.close();
+}
+
 await browser.close();
 server.close();
 

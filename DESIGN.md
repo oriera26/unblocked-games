@@ -229,6 +229,17 @@ contingut es difumina amb un degradat (`body::before`, 150 px, opacitat
 0.72). Quan una llista es talla pel costat (les categories), la vora es
 difumina. La vora mai talla en sec.
 
+La vora que amaga contingut **només hi és quan hi ha contingut per
+amagar**: a la dreta de la tira de categories, només si encara queda
+per desplaçar; a l'esquerra, només si ja se n'ha desplaçat. Una vora
+que no amaga res no es dibuixa (si es dibuixés, la última categoria
+semblaria truncada sense motiu).
+
+I es difumina amb una **màscara**, no amb un color opac per damunt: el
+text desapareix a poc a poc i, sobretot, la vora arrodonit de la càpsula
+de vidre queda **sencera**. Amb pintura a sobre, el contorn s'esborrava i
+la càpsula semblava trencada.
+
 **The Opaque Fallback Rule.** Quan no hi ha desfoque (mode rendiment, o
 navegador que no el suporta), el material no pot quedar translúcid: un cos
 semi-transparent sense desfoque deixa veure el contingut de fons a través del

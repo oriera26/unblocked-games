@@ -187,23 +187,61 @@ nav.search-on .nav-center {
     z-index: 1000;
     width: auto;
     max-width: 95vw;
-}
-
-.category-pill-wrapper {
-    position: relative;
+    /* La càpsula de vidre viu en el CONTENIDOR i no en el wrapper.
+       El wrapper és el que es despla, i el contingut que es talla a
+       la vora s'ha de poder difumar (màscara) sense que la vora de la
+       càpsula es difumini amb ell: amb un degradat opac per damunt,
+       el contorn arrodonit desapareixia i la càpsula semblava
+       trencada. Amb la màscara, el text es transparencia a poc a poc
+       i la càpsula queda sencera. */
     background: linear-gradient(160deg, var(--glass-bg-strong), var(--glass-bg));
     backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
     padding: 4px;
-    border-radius: 20px;
     border: 1px solid var(--glass-border-soft);
-    display: flex;
-    gap: 2px;
+    border-radius: 20px;
     box-shadow:
         var(--glass-shadow),
         inset 0 1px 0 var(--glass-highlight);
+}
+
+.category-pill-wrapper {
+    position: relative;
+    display: flex;
+    gap: 2px;
     overflow-x: auto;
     scrollbar-width: none;
+    /* La vora difuminada dels extrems. Les dues mides les posa el
+       codi segons si hi ha alguna cosa més a desplaçar: una vora que
+       no amaga res no ha de dibuixar-se (vegeu `syncCategoryEdges`).
+       Amb `--fade-*: 0px` el degradat no ocupaamplada i la tira es
+       veu sencera. */
+    --fade-left: 0px;
+    --fade-right: 0px;
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--fade-left),
+        #000 calc(100% - var(--fade-right)),
+        transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--fade-left),
+        #000 calc(100% - var(--fade-right)),
+        transparent 100%
+    );
+}
+
+/* Les vores difuminades només hi són quan amaguen alguna cosa: a la
+   dreta, si encara queda contingut per desplaçar; a l'esquerra, si
+   ja se n'ha desplaçat. Les classes les posa `syncCategoryEdges`. */
+.category-container.has-more-left .category-pill-wrapper {
+    --fade-left: 22px;
+}
+.category-container.has-more-right .category-pill-wrapper {
+    --fade-right: 22px;
 }
 
 /* Ara és un <button>, no un <div>. Sense aquest reinici el navegador
