@@ -19,6 +19,8 @@
     "check:live": "node tools/check-live-site.mjs",
     "check:workflows": "node tools/check-workflows.mjs",
     "make:filter": "node tools/make-app-filter.mjs",
+    "make:batches": "node tools/make-batches.mjs",
+    "notes": "node tools/release-notes.mjs",
     "measure": "node tools/measure-load.mjs"
   },
   "devDependencies": {

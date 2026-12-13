@@ -232,6 +232,10 @@ Cada llot:
 - conserva les rutes originals dins l'archive (`assets/images/...`,
   `assets/videos/...`), de manera que es pot desembolcar a l'arrel del
   projecte sense tocar res;
+- porta, a més de la portada original, **la versió de 150 px i el LQIP**
+  (`assets/images/<base>-150.webp` i `assets/images/lqip/<base>.webp`):
+  són les imatges que serveix el catàleg, i el `manifest.json` les
+  referencia als camps `imageFiles` i `lqip`;
 - inclou un `manifest.json` amb la llista de jocs i la mida en bytes de cada
   fitxer inclòs.
 

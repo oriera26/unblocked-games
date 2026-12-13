@@ -16,6 +16,11 @@
 #
 # Si algú puja una tag a mà, aquest mateix workflow la recull i n'fa la
 # release sense calcular cap número nou.
+#
+# Un commit que només toca la documentació o les eines es pot marcar amb
+# «[skip release]» al missatge: aleshores no es crea cap versió nova ni
+# cap instal·lador (cada release són 1,2 GB). La pàgina es continua
+# publicant igual.
 name: Release
 
 on:
@@ -38,13 +43,40 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.calc.outputs.version }}
+      skip: ${{ steps.check.outputs.skip }}
     steps:
+      # Un commit que només toca la documentació o les eines no ha de
+      # crear una release nova: cada release són 1,2 GB d'instal·ladors
+      # que s'han de pujar, descarregar i emmagatzemar. Per això es pot
+      # marcar el missatge del commit amb «[skip release]».
+      #
+      # Aquesta comprovació va abans del `checkout` a propòsit: el
+      # repositori pesava 3 GB i no cal baixar-lo si no s'ha de fer res.
+      - name: Mira si el commit demana no fer release
+        id: check
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          # Els claudets de «[skip release]» són caràcters especials en
+          # els patrons de glob, però en bash el text entre comilles
+          # dins d'un patró es compara literalment. Per això el
+          # marcador es cerca així i no amb una expressió regular.
+          if [[ "${HEAD_MESSAGE:-}" == *"[skip release]"* ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Commit marcat amb [skip release]: no es crea cap versió nova."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
         with:
           fetch-depth: 0
 
       - name: Calcula la versió
         id: calc
+        if: steps.check.outputs.skip != 'true'
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -107,6 +139,7 @@ jobs:
 
   build:
     needs: versio
+    if: needs.versio.outputs.skip != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -198,6 +231,7 @@ jobs:
 
   release:
     needs: [versio, build]
+    if: needs.versio.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -267,30 +301,23 @@ jobs:
 
           echo "::notice::Els dos binaris són bons"
 
-      # La secció de canvis ve dels teus missatges de commit: es recullen
-      # tots els del push (del més vell al més nou), amb l'assumpte com a
-      # títol i la descripció a sota. Si el push no en porta cap (és una
-      # tag pujada a mà), es posa un avís en lloc de deixar-ho buit.
+      # La secció de canvis ve dels commits fets des de l'última
+      # versió publicada: és el mateix text si la release la fa un push
+      # o un llançament manual, i en el cas del push també hi ha els
+      # commits que no havien fet cap release (perquè eren només
+      # documentació). Si no hi ha cap commit nou, es posa un avís en
+      # lloc de deixar-ho buit.
       - name: Compon la secció de canvis
         id: canvis
         env:
-          COMMITS: ${{ toJSON(github.event.commits) }}
+          VERSION: ${{ needs.versio.outputs.version }}
         run: |
-          node -e '
-            const commits = JSON.parse(process.env.COMMITS ?? "null") ?? [];
-            const text = commits.length
-              ? commits
-                  .map((c) => {
-                    const linies = String(c.message).split("\n");
-                    const descripcio = linies.slice(1).join("\n").trim();
-                    return "### " + linies[0] + "\n\n" + (descripcio || "(sense descripció)");
-                  })
-                  .join("\n\n")
-              : "(Publicació de tag: aquest esdeveniment no porta commits associats.)";
-            console.log("text<<EOF_CANVIS");
-            console.log(text);
-            console.log("EOF_CANVIS");
-          ' >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          {
+            echo "text<<EOF_CANVIS_ULA"
+            node tools/release-notes.mjs "$VERSION"
+            echo "EOF_CANVIS_ULA"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: softprops/action-gh-release@v2
         with:

@@ -755,5 +755,28 @@ await check('20. El paquet de l.app: les peticions del navegador hi caben', asyn
     return `${p.local} peticions al servidor local, totes al paquet`;
 });
 
+await check('21. El workflow de release: la marca [skip release] hi és', () => {
+    const yml = readFileSync(resolve(ROOT, '.github/workflows/release.yml'), 'utf8');
+
+    /* La marca ha de poder saltar-ho tot: el pas que la mira, la
+       sortida `skip` i les condicions dels dos jobs que hi depenen. */
+    assert(yml.includes('[skip release]'), 'el workflow no parla de la marca');
+    assert(
+        /skip:\s*\$\{\{\s*steps\.check\.outputs\.skip\s*\}\}/.test(yml),
+        'el job «versio» no exposa la sortida skip'
+    );
+    assert(
+        (yml.match(/needs\.versio\.outputs\.skip != 'true'/g) || []).length === 2,
+        'els jobs «build» i «release» no tenen la condició de la marca'
+    );
+
+    /* I la documentació ho ha d'explicar, que és la part que llegeix
+       qui fa els commits. */
+    const doc = readFileSync(resolve(ROOT, 'docs/desplegament.md'), 'utf8');
+    assert(doc.includes('[skip release]'), 'la documentació no explica la marca');
+
+    return 'marca, sortida i condicions als tres jobs';
+});
+
 console.log(`\n${checks.length - failures}/${checks.length} comprovacions correctes.`);
 process.exit(failures ? 1 : 0);

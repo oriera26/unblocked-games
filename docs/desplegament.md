@@ -154,6 +154,21 @@ de manera que la versió nova substitueix netament la vella.
 El workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml)
 s'encarrega de tot el procés, en tres feines:
 
+### 0. Quan **no** cal fer release
+
+Cada release publica 1,2 GB d'instal·ladors (616 MB el `.exe` + 609 MB el
+`.deb`). Un commit que només toca la documentació o les eines no ha de
+gastar un número de versió ni pujar 1,2 GB. Per això, si el missatge del
+commit conté la marca `[skip release]`, el workflow no fa res: ni tan sols
+baixa el repositori (3 GB), perquè la comprovació va abans del `checkout`.
+
+La marca és **explícita**: sense ella, cada push a `main` fa release, com
+sempre. AIXÍ s'havia de fer per als commits que només canvien el text.
+
+```bash
+git commit -m "Actualitza la documentació [skip release]"
+```
+
 ### 1. `versio` — calcula la versió
 
 - Si el push ja té una tag `vX.Y.Z`, la reutilitza (no es gasten números).
@@ -268,6 +283,10 @@ firebase deploy --only firestore:rules --config config/firebase.json --project u
 npm run check:workflows -- --watch   # espera que acabin
 npm run check:live                   # obre el lloc publicat
 ```
+
+Si el commit **només** toca la documentació o les eines, no cal release:
+s'hi posa la marca `[skip release]` al missatge i el pas 5 no fa res.
+Aleshores el pas 6 només ha de mirar que Pages hagi publicat bé.
 
 Si han canviat les portades, les fonts, el logotip o les icones, abans del
 pas 3 cal tornar a generar els recursos i la llista d'exclusions:

@@ -183,6 +183,43 @@ function archivePath(relPath) {
     return { abs, rel: rel.split(path.sep).join('/') };
 }
 
+/**
+ * Les imatges que el lloc fa servir de la portada d'un joc: la versió
+ * de 150 px (`<base>-150.webp`) i el seu *placeholder* (LQIP).
+ *
+ * El catàleg apunta a la portada original de 400 px, que ja no es
+ * publica: la font de la portada de 150 px i del LQIP és el mateix
+ * nom sense l'extensió.
+ *
+ * @param {string} imagePath ruta de la portada original
+ * @returns {{rel: string, abs: string, size: number, lqip: boolean}[]}
+ */
+function portadaPublicada(imagePath) {
+    if (!imagePath) return [];
+    if (!/^assets\/images\/[^/]+\.(?:webp|png|jpe?g)$/i.test(imagePath)) return [];
+
+    const base = imagePath.replace(/\.[^.]+$/, '');
+    const out = [];
+
+    const portada = {
+        rel: `${base}-150.webp`,
+        abs: path.resolve(ROOT, 'assets', 'images', `${path.basename(base)}-150.webp`)
+    };
+    if (exists(portada.abs)) {
+        out.push({ ...portada, size: fileSize(portada.abs) ?? 0, lqip: false });
+    }
+
+    const lqip = {
+        rel: `assets/images/lqip/${path.basename(base)}.webp`,
+        abs: path.resolve(ROOT, 'assets', 'images', 'lqip', `${path.basename(base)}.webp`)
+    };
+    if (exists(lqip.abs)) {
+        out.push({ ...lqip, size: fileSize(lqip.abs) ?? 0, lqip: true });
+    }
+
+    return out;
+}
+
 function exists(file) {
     return fs.existsSync(file);
 }
@@ -263,6 +300,14 @@ async function main() {
                 url: game.url,
                 image: typeof game.image === 'string' ? game.image : '',
                 imageSize: null,
+                /* Les rutes que hi ha dins de l'archive. El lloc ja no
+                   fa servir la portada original de 400 px: en fa servir
+                   la de 150 px i el seu *placeholder* (LQIP). Els llots
+                   doncs es porten aquestes dues, que són les que
+                   serveix el catàleg, i no l'original. */
+                imageFiles: [],
+                lqip: '',
+                lqipSize: null,
                 video: typeof game.video === 'string' ? game.video : '',
                 videoSize: null,
             };
@@ -294,6 +339,28 @@ async function main() {
                     mtime: Math.floor(stat.mtimeMs / 1000),
                 });
                 files.push({ path: archiveRel, size });
+            }
+
+            /* La portada que serveix el lloc: la de 150 px i el LQIP. */
+            const portada = portadaPublicada(manifestGame.image);
+            if (portada) {
+                for (const p of portada) {
+                    if (seen.has(p.rel)) continue;
+                    seen.add(p.rel);
+                    const stat = fs.statSync(p.abs);
+                    entries.push({
+                        path: p.rel,
+                        abs: p.abs,
+                        size: p.size,
+                        mtime: Math.floor(stat.mtimeMs / 1000),
+                    });
+                    files.push({ path: p.rel, size: p.size });
+                    manifestGame.imageFiles.push(p.rel);
+                    if (p.lqip) {
+                        manifestGame.lqip = p.rel;
+                        manifestGame.lqipSize = p.size;
+                    }
+                }
             }
 
             if (manifestGame.imageSize === null) gamesWithoutImage++;
