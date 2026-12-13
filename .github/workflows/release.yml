@@ -58,11 +58,16 @@ jobs:
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          # Els claudets de «[skip release]» són caràcters especials en
-          # els patrons de glob, però en bash el text entre comilles
-          # dins d'un patró es compara literalment. Per això el
-          # marcador es cerca així i no amb una expressió regular.
-          if [[ "${HEAD_MESSAGE:-}" == *"[skip release]"* ]]; then
+          # La marca ha de ser una línia sencera, res més: `[skip
+          # release]` a la seva propia línia. Així un commit que parla
+          # de la marca dins el text (per explicar-la, per exemple) no
+          # es confon amb un commit que la demana de debò.
+          #
+          # `grep -x` mira la línia sencera i `-F` el text literal, de
+          # manera que els claudets no es prenen com un patró. Sense
+          # `-q` el `grep` consumeix tot l'entrada, que evita el SIGPIPE
+          # que donaria problemes amb `pipefail`.
+          if printf '%s\n' "${HEAD_MESSAGE:-}" | grep -qxF '[skip release]'; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Commit marcat amb [skip release]: no es crea cap versió nova."
           else

@@ -165,8 +165,12 @@ baixa el repositori (3 GB), perquè la comprovació va abans del `checkout`.
 La marca és **explícita**: sense ella, cada push a `main` fa release, com
 sempre. AIXÍ s'havia de fer per als commits que només canvien el text.
 
+La marca ha de ser **una línia sencera** del missatge del commit. Si
+apareix enmarcada dins una frase, no compta: així un commit que explica
+la marca no es confon amb un commit que la demana de debò.
+
 ```bash
-git commit -m "Actualitza la documentació [skip release]"
+git commit -m "Actualitza la documentació" -m "[skip release]"
 ```
 
 ### 1. `versio` — calcula la versió

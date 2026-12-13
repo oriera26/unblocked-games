@@ -761,6 +761,13 @@ await check('21. El workflow de release: la marca [skip release] hi és', () => 
     /* La marca ha de poder saltar-ho tot: el pas que la mira, la
        sortida `skip` i les condicions dels dos jobs que hi depenen. */
     assert(yml.includes('[skip release]'), 'el workflow no parla de la marca');
+    /* La marca ha de ser una línia sencera: `grep -x` ho fa així, i
+       evita que un commit que la menciona dins un text es salti la
+       release sense voler. */
+    assert(
+        /grep -qxF '\[skip release\]'/.test(yml),
+        'la marca no es mira com una línia sencera'
+    );
     assert(
         /skip:\s*\$\{\{\s*steps\.check\.outputs\.skip\s*\}\}/.test(yml),
         'el job «versio» no exposa la sortida skip'
@@ -775,7 +782,7 @@ await check('21. El workflow de release: la marca [skip release] hi és', () => 
     const doc = readFileSync(resolve(ROOT, 'docs/desplegament.md'), 'utf8');
     assert(doc.includes('[skip release]'), 'la documentació no explica la marca');
 
-    return 'marca, sortida i condicions als tres jobs';
+    return 'marca (línia sencera), sortida i condicions als tres jobs';
 });
 
 console.log(`\n${checks.length - failures}/${checks.length} comprovacions correctes.`);
