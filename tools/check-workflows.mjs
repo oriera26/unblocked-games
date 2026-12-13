@@ -74,7 +74,24 @@ async function api(ruta) {
 
 /* --- La consulta ------------------------------------------------------- */
 
-const head = sha || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+/**
+ * El SHA del commit que es vol mirar.
+ *
+ * L'API de GitHub només accepta el SHA complet, així que si es passa
+ * un abreviat (que és el que es fa normalment, copiant-lo de la
+ * sortida de `git log`) s'ha d'estendre abans de consultar.
+ */
+function resolveSha(entrada) {
+    const valor = entrada || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    if (valor.length === 40) return valor;
+    try {
+        return execFileSync('git', ['rev-parse', valor], { encoding: 'utf8' }).trim();
+    } catch {
+        return valor;
+    }
+}
+
+const head = resolveSha(sha);
 
 /**
  * L'estat dels workflows d'un commit.
