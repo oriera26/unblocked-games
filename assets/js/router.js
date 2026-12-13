@@ -30,6 +30,14 @@ function markNav(id) {
     for (const link of document.querySelectorAll('.nav-link')) {
         link.classList.toggle('active', link.dataset.view === id);
     }
+    /* La barra de pestanyes del mòbil té els seus propis botons: han
+       de saber també quina vista és l'activa. */
+    for (const tab of document.querySelectorAll('.tab-item[data-view]')) {
+        const active = tab.dataset.view === id;
+        tab.classList.toggle('is-active', active);
+        if (active) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+    }
     moveNavPill();
 }
 
@@ -61,7 +69,10 @@ export function moveNavPill() {
 
 function showCategoriesBar(visible) {
     const bar = document.getElementById('categoryContainer');
-    if (bar) bar.style.display = visible ? 'block' : 'none';
+    /* Una classe i no un `style` en línia: al mòbil la tira de
+       categories no es veu (els filtres viuen dins del full lateral)
+       i un `display: block` en línia guanyaria el CSS del mòbil. */
+    bar?.classList.toggle('is-off', !visible);
 }
 
 /**
@@ -184,6 +195,15 @@ export function startRouter({ onArrive } = {}) {
             // estadístiques qualsevol altra cosa és retrocedir.
             const forward = current === 'arcade';
             go(link.dataset.view, { direction: forward ? 'forward' : 'back', onArrive });
+        });
+    }
+
+    /* La barra de pestanyes del mòbil: el mateix routing, però amb
+       els seus botons (amb icona i amb la foto de perfil). */
+    for (const tab of document.querySelectorAll('.tab-item[data-view]')) {
+        tab.addEventListener('click', () => {
+            const forward = current === 'arcade';
+            go(tab.dataset.view, { direction: forward ? 'forward' : 'back', onArrive });
         });
     }
 

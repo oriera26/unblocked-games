@@ -223,5 +223,7 @@
   "nav.theme": "Bytt tema",
   "nav.settings": "Innstillinger",
   "nav.back": "Tilbake",
-  "nav.sync": "Synkroniser"
+  "nav.sync": "Synkroniser",
+  "nav.filters": "Kategorier",
+  "nav.profileShort": "Profil"
 }

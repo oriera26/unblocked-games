@@ -223,5 +223,7 @@
   "nav.theme": "Mainīt tēmu",
   "nav.settings": "Iestatījumi",
   "nav.back": "Atpakaļ",
-  "nav.sync": "Sinhronizēt"
+  "nav.sync": "Sinhronizēt",
+  "nav.filters": "Kategorijas",
+  "nav.profileShort": "Profils"
 }

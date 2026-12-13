@@ -85,7 +85,7 @@ tools\servidor-local.bat
 | 12 | Que els botons del modal només apareguin quan es mou el ratí |
 | 13 | Que el mapa dels jocs offline remots coincideixi entre el service worker i el mòdul ES |
 | 14 | Que el precache del service worker i les exclusions del lloc publiquin existents i no deixin cap joc remot al lloc |
-| 15 | Que la maquetació estigui bé: el CSS es parseja, la graella omple l'amplada sense forats, les targetes 2x2 ocupen el doble i el nav del mòbil és un desplegable amb la configuració dins |
+| 15 | Que la maquetació estigui bé: el CSS es parseja, la graella omple l'amplada sense forats, les targetes 2x2 ocupen el doble i el mòbil té capçal a dalt, píl·la de pestanyes al fons i full lateral de filtres amb la configuració dins |
 | 16 | Que cada portada tingui la versió publicada (150 px, de 7 a 12 KB) i el seu LQIP (≤250 B), i que no hi hagi cap adreça externa |
 | 17 | Que els recursos lleugers estiguin bé: les fonts en WOFF2, el subconjunt d'icones, el logotip en WebP i que els originals no es publiquin |
 | 18 | Que el filtre del paquet de l'app (`package.json`) estigui al dia amb la llista d'exclusions |
@@ -94,8 +94,9 @@ tools\servidor-local.bat
 | 21 | Que el workflow de release tingui la marca per saltar la release i que estigui documentada |
 
 La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
-Chromium) i fa setanta-cinc comprovacions de la maquetació a sis amplades
-de pantalla. Es pot fer sola:
+Chromium) i fa cent set comprovacions de la maquetació a sis amplades de
+pantalla, entre elles les del capçal mòbil, la píl·la de pestanyes, el full
+lateral de filtres i el mode rendiment. Es pot fer sola:
 
 ```bash
 node tools/test-layout.mjs

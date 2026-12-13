@@ -223,5 +223,7 @@
   "nav.theme": "تغییر پوسته",
   "nav.settings": "تنظیمات",
   "nav.back": "بازگشت",
-  "nav.sync": "همگام‌سازی"
+  "nav.sync": "همگام‌سازی",
+  "nav.filters": "دسته‌بندی‌ها",
+  "nav.profileShort": "نمایه"
 }

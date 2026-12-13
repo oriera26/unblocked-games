@@ -3,6 +3,8 @@
   "nav.stats": "Statistics",
   "nav.social": "Social",
   "nav.menu": "Menu",
+  "nav.filters": "Categories",
+  "nav.profileShort": "Profile",
   "nav.profile": "My profile",
   "nav.search": "Search",
   "nav.sync": "Sync version",

@@ -223,5 +223,7 @@
   "nav.theme": "تغيير السمة",
   "nav.settings": "الإعدادات",
   "nav.back": "رجوع",
-  "nav.sync": "مزامنة"
+  "nav.sync": "مزامنة",
+  "nav.filters": "الفئات",
+  "nav.profileShort": "الملف الشخصي"
 }

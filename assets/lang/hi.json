@@ -223,5 +223,7 @@
   "nav.theme": "थीम बदलें",
   "nav.settings": "सेटिंग्स",
   "nav.back": "वापस",
-  "nav.sync": "सिंक करें"
+  "nav.sync": "सिंक करें",
+  "nav.filters": "श्रेणियाँ",
+  "nav.profileShort": "प्रोफ़ाइल"
 }

@@ -223,5 +223,7 @@
   "nav.theme": "Đổi chủ đề",
   "nav.settings": "Cài đặt",
   "nav.back": "Quay lại",
-  "nav.sync": "Đồng bộ"
+  "nav.sync": "Đồng bộ",
+  "nav.filters": "Danh mục",
+  "nav.profileShort": "Hồ sơ"
 }

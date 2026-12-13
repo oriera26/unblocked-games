@@ -1,6 +1,6 @@
 ---
 name: UnblockedGames by Ula
-description: Catàleg de jocs unblocked al navegador, amb interfície de vidre liquid a mòbil i barra clàssica a l'escriptori.
+description: Catàleg de jocs unblocked al navegador, amb capçal i barra de pestanyes de vidre liquid a mòbil i barra clàssica a l'escriptori.
 colors:
   accent: "#007AFF"
   accent-dark: "#0A84FF"
@@ -73,12 +73,17 @@ components:
     backgroundColor: "{colors.glass-light}"
     textColor: "{colors.text-light}"
     rounded: "{rounded.liquid}"
-    width: "320px"
+    width: "340px"
   menu-sheet-dark:
     backgroundColor: "{colors.glass-dark}"
     textColor: "{colors.text-dark}"
     rounded: "{rounded.liquid}"
-    width: "320px"
+    width: "340px"
+  tab-bar:
+    backgroundColor: "{colors.glass-light}"
+    textColor: "{colors.text-light}"
+    rounded: "26px"
+    height: "62px"
   game-card:
     backgroundColor: "{colors.glass-light}"
     textColor: "{colors.text-light}"
@@ -98,7 +103,8 @@ metàfora és la **finestra**: el joc hi viu a dins, i tot el que hi ha al volta
 no l'habitació. Això fixa una regla que governa tot el sistema: **el
 contingut és sòlid i el vidre és dels controls**. Les targetes, els títols i el
 text es pinten sobre el fons; el vidre només el duen les superfícies que
-floten per damunt (la barra, la tira de categories, el full del menú), i per
+floten per damunt (el capçal, la píl·la de pestanyes, la tira de categories i
+el full lateral), i per
 això el vidre a iOS 26 no és un efecte decoratiu estèstic: és el material de
 la *capa de navegació*.
 
@@ -109,11 +115,13 @@ d adapts l'altre:
   translúcida penjada a dalt, centrada, amb el logotip, les pestanyes i els
   botons en fila. El vidre és fi i net (7 px de desfoque, 115 % de
   saturació), perquè al darrere hi ha una sola capa de contingut.
-- **El mòbil** és una finestra que es porta a la mà: la barra és una píl·la
-  **flotant a la part de baix** (la zona del polze), amb un botó de menú
-  circular a la dreta, i el menú és un **full compacte de 320 px que neix a la
-  barra i puja** per damunt. Aquí el vidre és fort (24 px, 180 %), perquè hi
-  ha contingut passant per sota i el control ha de continuar llegible.
+- **El mòbil** és una finestra que es porta a la mà: el **capçal** és una
+  barra de vidre liquid **a dalt** (logotip a l'esquerra, botó de menú a la
+  dreta), la **navegació principal** és una píl·la flotant **a la part de
+  baix** (Jocs, Estadístiques, Social i Perfil), i els **filtres** viuen en
+  un **full lateral de la dreta** de 340 px, a una capa molt alta. Aquí el
+  vidre és fort (24 px, 180 %), perquè hi ha contingut passant per sota i el
+  control ha de continuar llegible.
 
 **Key Characteristics:**
 
@@ -191,12 +199,13 @@ producte sembli natiu al telèfon i net a l'escriptori.
   `max-width: 900px`, alçada 56 px. El logotip a l'esquerra, el segment de
   pestanyes centrat en absolut, els botons a la dreta. La tira de categories
   és una píl·la flotant al centre inferior.
-- **Mòbil (≤640 px):** la barra és una píl·la flotant **al fons** —16 px de
-  marge lateral, 12 px de marge inferior, àrea segura respectada— amb el
-  logotip a l'esquerra i el botó de menú de 44 px a la dreta. La tira de
-  categories se situa **just per damunt** de la barra (10 px de separació) i
-  es desplaça horitzontalment. El contingut té `padding-bottom: 170px`, de
-  manera que cap targeta queda sota la barra.
+- **Mòbil (≤640 px):** capçal fixe a **dalt** (16 px laterals, 56 px
+  d'alçada, `env(safe-area-inset-top)` respectada) amb el logotip i el botó
+  de menú de 44 px; **píl·la de pestanyes flotant al fons** (62 px, 12 px de
+  marge inferior, àrea segura respectada) amb les quatre pestanyes; i **cap
+  tira de categories flotant**: els filtres són la llista del full lateral.
+  El contingut té `padding-top` per sota el capçal i `padding-bottom` per
+  sobre la píl·la, de manera que cap targeta queda sota cap control.
 - **Densitat:** el catàleg és una graella de quadrats d'aspecte 1:1. Al
   mòbil, les targetes ocupen tota l'amplada útil amb 14 px de marge lateral.
 - **Ritme d'espai:** 6 / 10 / 14 / 20 / 32 px. Entre el contingut i la
@@ -225,9 +234,14 @@ no pintar-la dues vegades). Els controls són els únics que tenen ombra
 permanent.
 
 **The Edge Fade Rule.** Quan un element surt per sota d'un control, el
-contingut es difumina amb un degradat (`body::before`, 150 px, opacitat
-0.72). Quan una llista es talla pel costat (les categories), la vora es
-difumina. La vora mai talla en sec.
+contingent es difumina amb un degradat (`body::before`). A dalt i a sota el
+fading **no és igual, i no ha de ser-ho**: sota el capçal (112 px, 55 %) el
+contingut es dissol a poc a poc i el vidre deixa veure què hi ha al
+darrere —és el que fa que el capçal sigui vidre i no una caixa—; sota la
+píl·la del peu (170 px, 92 %) el contingut s'esvaeix del tot, perquè allà el
+control ha de llegir-se per damunt de qualsevol cosa. Quan una llista es
+talla pel costat (les categories), la vora es difumina. La vora mai talla en
+sec.
 
 La vora que amaga contingut **només hi és quan hi ha contingut per
 amagar**: a la dreta de la tira de categories, només si encara queda
@@ -263,9 +277,18 @@ conserva el color, la vora i la forma, i només deixa de ser transparent.
 ## Components
 
 **Barra de navegació.** Una píl·la de 56 px. A l'escriptori, translúcida i
-centrada a dalt; a mòbil, de vidre liquid i flotant al fons. En tocat,
-l'alçada no canvia mai: el que apareix i desapareix és el full del menú, no
-la barra.
+centrada a dalt; a mòbil, de vidre liquid i **fixa a dalt**, amb el logotip
+a l'esquerra i el botó de menú a la dreta. En tocat, l'alçada no canvia
+mai: el que apareix i desapareix és el full lateral, no el capçal.
+
+**Barra de pestanyes (mòbil).** Una píl·la de vidre liquid de 62 px,
+flotant a la part de baix (16 px laterals, 12 px de marge inferior, àrea
+segura respectada), amb les quatre pestanyes principals: Jocs, Estadístiques,
+Social i Perfil. Cada pestanya és un botó de 44 px amb icona de 20 px i
+etiqueta de 10 px; l'activa es marca en blau, amb un fons blau al 12 % i la
+vora especular. La pestanya del perfil mostra l'avatar (la foto, la inicial
+o la icona de persona). És la navegació principal del mòbil: el segment blau
+de la barra d'escriptori no hi és.
 
 **Segment de pestanyes.** Una píl·la de vidre fi (4 px de farciment,
 radis 40 px) amb un fons blau que llisca cap a la pestanya triada amb
@@ -274,14 +297,24 @@ radis 40 px) amb un fons blau que llisca cap a la pestanya triada amb
 **Botó de menú (mòbil).** Cercle de 44 px, vora de vidre, tres línies de
 16×2 px. Obert, es posa blau i les línies es recullen en creu (`X`).
 
-**Full del menú (mòbil).** Full de vidre liquid de 320 px com a molt,
-ancorat a la dreta i **per damunt** de la barra (`bottom: calc(100% + 10px)`),
-amb `z-index: 1200` (per damunt de la tira de categories). Les files fan
-44 px, amb icona de 20 px a l'esquerra, text de 16 px i l'accessori a la
-dreta (la versió, la fletxa de la configuració).
+**Full lateral (mòbil).** Full de vidre liquid de 340 px com a molt
+(88 vw), **ancorat a la vora dreta** de la pantalla, que neix sota el capçal
+i baixa fins al peu, amb `z-index: 1250` (a una capa molt alta, per damunt
+del contingut i de la píl·la de pestanyes). Un vel ennoga el contingut i
+tanca el full. Les files fan 44 px, amb icona de 20 px a l'esquerra, text de
+16 px i l'accessori a la dreta (la versió, la fletxa de la configuració).
+El tancar és **el botó de menú del capçal**, que es converteix en creu: un
+sol control per tancar, mai dos (dues creus alhora confonen).
+
+**Fila de filtre.** 44 px, com les files d'iOS: icona en un requadre arrodonit
+de 28 px a l'esquerra, el nom al costat i la fletxa a la dreta. La fila
+activa es veu **en blau i en negreta**, i la seva icona es posa en blau
+semblant. Triar un filtre filtra el catàleg i tanca el full.
 
 **Fila de configuració.** 44 px, icona de 18 px, etiqueta de 13 px i
-descripció de 11 px al 55 % d'opacitat. Al mòbil, la configuració substitueix
+descripció de 11 px al 62 % d'opacitat. Les files que són **accions** (restablir
+el progrés, netejar la memòria cau) porten una fletxa a la dreta: sense ella
+la fila sembla un avís i no un botó. Al mòbil, la configuració substitueix
 les files del menú dins del mateix full, amb un botó de retorn (`<`) a la
 capçalera.
 
@@ -291,14 +324,17 @@ vídeo en bucle només en passar el ratí (i mai abans que el ratí hi arribi).
 
 **Categories.** Píl·la de vidre fi, desplaçable horitzontalment, amb pastilles
 de 11 px en versaleta-capçalera i el fons de la categoria activa desplaçat
-amb la mateixa corba que el segment de pestanyes.
+amb la mateixa corba que el segment de pestanyes. A l'**escriptori**; al
+mòbil els filtres són les files `[Icona] Nom >` del full lateral.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** posar el control on el dit hi arriba: al mòbil, la barreixa de
-  navegació viu al fons, no a dalt.
+- **Do** posar el control on el dit hi arriba: al mòbil, la navegació
+  principal (Jocs, Estadístiques, Social, Perfil) viu a la píl·la del fons.
+- **Do** deixar el capçal a dalt, per sota de l'àrea segura: la bateria, les
+  dades i l'hora hi viuen, i res s'ha de ficar-hi a sota.
 - **Do** respectar els 44 px de toc a mòbil: files de menú i botó de menú.
 - **Do** fer que el contingut que passa per sota d'un control es difumini,
   mai es talli en sec.
@@ -319,10 +355,14 @@ amb la mateixa corba que el segment de pestanyes.
 
 - **Don't** posar `backdrop-filter` al contingut (targetes, targetes de
   joc, títols): el vidre pertany a la capa de control.
-- **Don't** obrir el menú a sota de la barra a mòbil: un full que penja
-  sota és una cortina, no un menú; ha de pujar des del botó que l'obre.
-- **Don't** deixar el desplegable de menú a tota l'amplada del mòbil: com a
-  molt 320 px, ancorat a la dreta.
+- **Don't** obrir el menú com una cortina que baixa des de la capçalera: és
+  un **full lateral de la dreta**, que neix sota el capçal.
+- **Don't** deixar el full a tota l'amplada del mòbil: com a molt 340 px,
+  ancorat a la vora dreta.
+- **Don't** mantenir la tira de categories flotant al mòbil: allà els
+  filtres són la llista del full lateral, i la píl·la del fons és la
+  navegació.
+- **Don't** posar dues creus per tancar el mateix full: un sol control.
 - **Don't** fer files de menú de menys de 44 px, ni text de menys de 16 px.
 - **Don't** allargar la barra quan s'obre el menú: 56 px sempre, i el que
   canvia és el full.

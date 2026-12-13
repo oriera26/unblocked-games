@@ -223,5 +223,7 @@
   "nav.theme": "تھیم تبدیل کریں",
   "nav.settings": "ترتیبات",
   "nav.back": "واپس",
-  "nav.sync": "Sync"
+  "nav.sync": "Sync",
+  "nav.filters": "زمرے",
+  "nav.profileShort": "پروفائل"
 }

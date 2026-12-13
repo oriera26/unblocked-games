@@ -58,43 +58,70 @@
 
 @media (max-width: 640px) {
 
-    /* --- NAV: logotip i botó de menú ---------------------------
-       A menys de 640px, la píldora centrada dels enllaços es
-       menja el logo per un costat i els botons per l'altre: cap
-       dels tres cap a la mateixa fila. En lloc de fer-ho en dues
-       files (que deixava el nav alt i prim), el nav es redueix al
-       logotip i al botó de menú, i la resta viu dins del
-       desplegable que s'obre en tocar les tres línies.
+    /* --- NAV: logotip i botó de menú, A DALT -------------------
+       A menys de 640px el nav es redueix al logotip i al botó de
+       menú, i viu a la PART DE DALT de la pantalla: a dalt és on hi
+       ha la bateria, les dades i l'hora, i la barra ha de quedar per
+       sota d'això (àrea segura) perquè res quedi amagat sota els
+       indicadors del sistema.
 
-       LA BARRA ÉS A LA PART DE BAIX. A iOS 26 els controls de la
-       capa de navegació surten per damunt del contingut i viuen a la
-       zona del polze: la barra flotant del fons és el «tab bar», i
-       és on hi ha el botó de menú. Tota la resta hi arriba amb un
-       dit, sense grimpar pel capdamunt de la pantalla.
+       La barra segueix sent el «capçal»: el logotip a l'esquerra i
+       el botó de tres línies a la dreta. La resta de la navegació
+       viu a la píl·la flotant del fons (`.tab-bar`) i els filtres,
+       dins del full lateral de la dreta (`.nav-panel`).
 
-       El desplegable (`.nav-panel`) surt per DAMUNT de la barra, no
-       a sota: és un full compacte de vidre liquid, ancorat al botó
-       de menú i estret (no un llençol a tota l'amplada), que cobreix
-       el contingut per sota. Dins hi ha totes les opcions —el segment
-       de pestanyes i la fila de botons— i la configuració s'hi obre
-       com un desplegable més, dins d'un desplegable. */
+       LA BARRA ÉS FIXA I A DALT, i el contingut hi passa per sota:
+       quan es despla, la barra continua a la vista i el contingut
+       s'esvaeix sota d'ella. */
 
+    /* El nav, al mòbil, és només un MARC DE POSICIÓ: el que es veu
+       és la barra (`.nav-left`) a dalt i, quan s'obre, el full lateral
+       (`.nav-panel`) a la dreta.
+
+       El marc és transparent i NO intercepta els tocs (`pointer-events:
+       none`): si ho fes, no es podria tocar el contingut de sota. I no
+       porta `backdrop-filter`: un element amb desfoque es converteix
+       en el contenidor dels seus fills `position: fixed`, i el full
+       lateral ha de poder arribar al peu de la pantalla. */
     nav {
-        top: auto;
-        /* La vora inferior respecta l'àrea segura (la barra d'inici
-           de l'iPhone) i la barra queda a 12 px del marge. */
-        bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px));
-        left: 16px;
-        right: 16px;
+        position: fixed;
+        inset: 0;
         transform: none;
         width: auto;
         max-width: none;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        box-shadow: none;
+        /* Per damunt del contingut (1), del vel del full (1150) i de
+           la barra de pestanyes (1100). */
+        z-index: 1200;
+        display: block;
+        pointer-events: none;
+    }
+
+    /* La barra de dalt: el logotip a l'esquerra i el botó de menú a
+       la dreta. És del mateix material de vidre liquid que la resta
+       de la capa de navegació, i la seva alçada (56 px) i el seu
+       marge respecten l'àrea segura del sistema: la bateria, les
+       dades i l'hora de l'iPhone queden per damunt, mai sota la
+       barra. */
+    .nav-left {
+        position: absolute;
+        top: max(10px, calc(env(safe-area-inset-top, 0px) + 8px));
+        left: 16px;
+        right: 16px;
         height: 56px;
-        min-height: 56px;
         padding: 6px 8px 6px 12px;
+        gap: 10px;
+        min-width: 0;
+        justify-content: space-between;
         border-radius: 28px;
-        /* Material de vidre liquid: el cos del control, translúcid,
-           amb la vora lluminosa i el brill especular de dalt. */
         background: var(--liquid-bg);
         backdrop-filter: var(--liquid-filter);
         -webkit-backdrop-filter: var(--liquid-filter);
@@ -102,44 +129,159 @@
         box-shadow:
             var(--liquid-shadow),
             inset 0 1px 0 var(--liquid-highlight);
-        /* Per damunt de la tira de categories (1000): el full del menú
-           neix a la barra i puja per sobre de la tira, i ha de poder
-           rebre els tocs de les seves files. */
-        z-index: 1200;
-        /* La barra no creix mai: és el panell desplegable el que
-           apareix i desapareix. */
-        flex-wrap: nowrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-    }
-
-    .nav-left {
-        order: 0;
-        gap: 10px;
-        min-width: 0;
-        /* Ocupa tota l'amplada del nav perquè el botó de menú quedi a
-           la dreta del logotip (i no al costat): el `space-between` del
-           nav no serveix de res, perquè quan el menú és tancat el
-           logotip és l'únic element visible. */
-        width: 100%;
-        justify-content: space-between;
+        /* Per damunt del vel del full lateral. */
+        z-index: 2;
+        pointer-events: auto;
     }
     .nav-burger { display: flex; flex: none; }
 
-    /* --- EL DESPLEGABLE -----------------------------------------
-       Un full compacte de vidre liquid que surt per DAMUNT de la
-       barra del nav, com el menú d'un iPhone: no és un llençol que
-       penja a sota de la pantalla, sinó una peça de mida humana
-       que neix al botó de menú i puja.
+    /* --- LA BARRA DE PESTANYES (el «tab bar» del fons) -----------
+       Quatre pestanyes en una píl·la de vidre liquid flotant a la
+       part de baix, a la zona del polze: Jocs, Estadístiques, Social i
+       Perfil. Cada una amb la seva icona (el perfil, amb la foto o la
+       inicial), i l'activa en blau.
+
+       A l'escriptori aquesta barra no es veu: allà el segment de
+       pestanyes viu dins de la barra de dalt. */
+    .tab-bar {
+        position: fixed;
+        /* La barra de pestanyes és un <nav>, i el nav de l'escriptori
+           és una píl·la centrada: cal desfer-ne la posició i l'amplada
+           perquè la del mòbil s'ajusti als laterals de la pantalla. */
+        top: auto;
+        left: 16px;
+        right: 16px;
+        transform: none;
+        width: auto;
+        max-width: none;
+        /* La vora inferior respecta l'àrea segura (la barra d'inici
+           de l'iPhone) i la píl·la queda a 12 px del marge. */
+        bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+        z-index: 1100;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 4px;
+        height: 62px;
+        padding: 6px;
+        /* El mateix material de vidre liquid que la barra de dalt. */
+        background: var(--liquid-bg);
+        backdrop-filter: var(--liquid-filter);
+        -webkit-backdrop-filter: var(--liquid-filter);
+        border: 1px solid var(--liquid-border);
+        border-radius: 26px;
+        box-shadow:
+            var(--liquid-shadow),
+            inset 0 1px 0 var(--liquid-highlight);
+        /* El nav del mòbil és un marc que no intercepta els tocs
+           (perquè el contingut de sota es pugui tocar); la píl·la,
+           en canvi, és un control de debò: ha de rebre els tocs. */
+        pointer-events: auto;
+    }
+
+    .tab-item {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        /* 44 px: el mínim tactil d'Apple. */
+        min-height: 44px;
+        padding: 4px 2px;
+        border: none;
+        border-radius: 20px;
+        background: transparent;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1;
+        text-align: center;
+        cursor: pointer;
+        opacity: 0.72;
+        -webkit-appearance: none;
+        appearance: none;
+        transition: background 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+    }
+    .tab-item:active { transform: scale(0.96); }
+    .tab-item svg { flex: none; }
+
+    /* L'activa: blau, com el segment blau de la barra d'escriptori. */
+    .tab-item.is-active {
+        color: var(--accent);
+        opacity: 1;
+        background: rgba(var(--glow-color-rgb), 0.12);
+        box-shadow: inset 0 0 0 1px rgba(var(--glow-color-rgb), 0.22);
+    }
+
+    /* L'etiqueta pot ser llarga («Estadístiques»): ha de caber sense
+       trencar la línia. */
+    .tab-label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* L'avatar del perfil: un cercle amb la foto, la inicial o la
+       icona de persona. */
+    .tab-avatar {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        flex: none;
+        border-radius: 50%;
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border-soft);
+        font-size: 11px;
+        font-weight: 700;
+        overflow: hidden;
+    }
+    .tab-avatar svg { width: 14px; height: 14px; }
+    .tab-avatar.ula-initial {
+        background: var(--accent);
+        border-color: rgba(255, 255, 255, 0.25);
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(var(--glow-color-rgb), 0.35);
+    }
+
+    /* --- EL VEL DEL FULL LATERAL -------------------------------
+       El vel ennoga el contingut i tanca el menú en tocar-lo. És un
+       germà del nav, i queda per sota de la barra de dalt (que es
+       queda neta) i per damunt de la barra de pestanyes. */
+    .sheet-backdrop {
+        /* A l'escriptori el vel no existeix (`display: none` al fitxer
+           base): aquí el torna a ensenyar. */
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1150;
+        background: rgba(0, 0, 0, 0.28);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.26s ease;
+    }
+    nav.menu-open ~ .sheet-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* --- EL FULL LATERAL DE LA DRETA ---------------------------
+       El menú del mòbil és un full LATERAL, com el d'iOS: neix sota
+       la capçalera de dalt, ocupa la vora dreta de la pantalla i
+       baixa fins al peu. No és un llençol a tota l'amplada ni un
+       desplegable que penja del botó.
 
        dues coses el defineixen:
-       · l'amplada: com a molt 320 px (a 390 de pantalla, el 82 %),
-         i mai tota l'amplada. El menú ha de llegir-se com un menu,
-         no com un full que tapa la pantalla;
+       · l'amplada: com a molt 340 px (a 390 de pantalla, el 87 %), i
+         mai tota l'amplada. El menú ha de llegir-se com un menú, no
+         com un full que tapa la pantalla;
        · l'alçada: és una llista, no una pàgina. Les files fan 44 px
-         (el mínim tactil d'Apple) i totes les opcions hi caben sense
-         fer-la créixer.
+         (el mínim tactil d'Apple) i, si no hi caben totes, el full
+         es despla.
 
        El material és el mateix de la barra, però una mica més opac:
        a sota hi ha el catàleg, i un menú massa transparent no es
@@ -147,77 +289,151 @@
     .nav-panel {
         display: none;
         position: absolute;
-        /* El full neix a la barra i puja: el seu marge inferior és
-           el capdamunt del nav. */
-        bottom: calc(100% + 10px);
-        /* Ancorat al botó de menú, que és a la dreta de la barra. */
+        /* El full neix sota la barra (que és a dalt) i baixa fins al
+           peu de la pantalla: és un full LATERAL de la dreta, com el
+           d'iOS, no una pàgina ni un llençol a tota l'amplada. */
+        top: calc(max(10px, env(safe-area-inset-top, 0px) + 8px) + 56px + 8px);
         right: 0;
+        bottom: 0;
         left: auto;
-        width: min(320px, calc(100vw - 32px));
+        width: min(340px, 88vw);
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
-        padding: 10px;
+        padding: 12px 10px calc(14px + env(safe-area-inset-bottom, 0px));
         background: var(--liquid-bg-strong);
         backdrop-filter: var(--liquid-filter);
         -webkit-backdrop-filter: var(--liquid-filter);
         border: 1px solid var(--liquid-border);
-        border-radius: var(--liquid-radius);
+        /* El costat dret és el que toca la vora de la pantalla: allà
+           no hi ha cap vora. */
+        border-right: none;
+        border-radius: var(--liquid-radius) 0 0 var(--liquid-radius);
         box-shadow:
             var(--liquid-shadow),
             inset 0 1px 0 var(--liquid-highlight);
-        /* Per damunt de la barra (que és `z-index: 1000`) i del
-           contingut, però per sota del modal. */
-        z-index: 1100;
-        /* Si amb la configuració i l'idioma oberts el full arriba
-           massa amunt, ha de poder-se desplaçar. */
-        max-height: calc(100vh - 110px);
+        /* A una capa molt alta: per damunt del contingut, de la
+           barra de pestanyes i del vel. */
+        z-index: 1250;
+        /* Si amb la configuració i l'idioma oberts el contingut no hi
+           cap, ha de poder-se desplaçar. */
         overflow-y: auto;
         overscroll-behavior: contain;
-        /* Creix des de la cantonada del botó, que és d'on ha sortit. */
-        transform-origin: bottom right;
+        transform-origin: right center;
+        /* El full és una superfície: ha de poder rebre els tocs. */
+        pointer-events: auto;
     }
     nav.menu-open .nav-panel { display: flex; }
 
-    /* L'entrada: el full puja i s'esvaeix alhora, amb la mateixa
-       corba que la resta de l'app. Sense moviment, la plataforma. */
+    /* L'entrada: el full llisca des de la dreta, com el full lateral
+       d'iOS. Sense moviment, la plataforma. */
     @keyframes nav-sheet-in {
-        from { opacity: 0; transform: translateY(14px) scale(0.96); }
-        to   { opacity: 1; transform: translateY(0) scale(1); }
+        from { opacity: 0; transform: translateX(20px); }
+        to   { opacity: 1; transform: translateX(0); }
     }
     @media (prefers-reduced-motion: no-preference) {
-        nav.menu-open .nav-panel { animation: nav-sheet-in 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+        nav.menu-open .nav-panel { animation: nav-sheet-in 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     }
 
-    /* El segment de pestanyes: una fila tota, amb les pestanyes
-       repartides. `relative` i no `static`: el fons blau de la
-       pestanya activa és `position: absolute` i ha de penjar de la
-       píldora, no del desplegable (altrament el segment quedaria
-       desplaçat). */
-    nav.menu-open .nav-center {
-        display: flex;
-        position: relative;
-        left: auto;
-        transform: none;
-        flex: none;
-        width: 100%;
-        justify-content: center;
-        gap: 4px;
-        padding: 3px;
-    }
+    /* El segment de pestanyes NO es veu al mòbil: les pestanyes
+       viuen a la píl·la flotant del fons (`.tab-bar`), que és on hi
+       arriba el dit sense grimpar pel capdamunt de la pantalla. */
+    nav.menu-open .nav-center { display: none; }
 
     .nav-link { font-size: 12.5px; padding: 5px 12px; }
     .logo-img { height: 28px; }
 
-    /* --- LES FILES DEL MENÚ -----------------------------------
-       Els botons del nav es converteixen en files: icona a
-       l'esquerra, text al costat i, quan cal, un distintiu a la
-       dreta (la versió, la flexa de la configuració).
+    /* --- LA CAPÇALERA DEL FULL LATERAL -------------------------
+       El títol («Categories»), centrat. No hi ha cap botó de tancar
+       propi: el botó de menú del capçal ja es converteix en creu
+       quan el full s'obre, i dues creus a la mateixa pantalla
+       confonen. Un sol control, un sol significat. */
+    nav.menu-open .sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 2px 4px 10px;
+    }
+    .sheet-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+        color: var(--text-main);
+    }
 
-       L'ordre de les files no és el del codi, sinó el que fa
-       sent: el perfil (la cosa més personal) al capdamunt, la
-       configuració al final. A l'escriptori no hi ha files i
-       l'ordre és el del codi. */
+    /* --- ELS FILTRES: una llista de veritat ---------------------
+       Les categories, com a iOS: icona a l'esquerra, el nom al costat
+       i la fletxa a la dreta. L'activa es veu en blau i en negreta,
+       que és el que diu al ull «ara estàs filtrant per això». */
+    nav.menu-open .filter-list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+    }
+    .filter-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        /* 44 px: el mínim tactil d'Apple. */
+        min-height: 44px;
+        width: 100%;
+        padding: 0 12px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+        transition: background 0.18s ease, color 0.18s ease;
+    }
+    .filter-row:active { background: var(--glass-bg-soft); }
+
+    .filter-row-icon {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        flex: none;
+        border-radius: 9px;
+        background: var(--glass-bg-soft);
+        border: 1px solid var(--glass-border-soft);
+        color: var(--text-main);
+        opacity: 0.85;
+    }
+    .filter-row-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .filter-row-chevron {
+        flex: none;
+        width: 15px;
+        height: 15px;
+        opacity: 0.35;
+    }
+
+    /* L'activa: blau i negreta, com demana el disseny. */
+    .filter-row.active {
+        color: var(--accent);
+        font-weight: 700;
+    }
+    .filter-row.active .filter-row-icon {
+        color: #fff;
+        background: var(--accent);
+        border-color: rgba(255, 255, 255, 0.25);
+        opacity: 1;
+        box-shadow: 0 3px 10px rgba(var(--glow-color-rgb), 0.35);
+    }
+    .filter-row.active .filter-row-chevron { opacity: 0.6; }
     nav.menu-open .nav-right {
         display: flex;
         flex-direction: column;
@@ -226,7 +442,9 @@
         padding-top: 8px;
         border-top: 1px solid var(--glass-border-soft);
     }
-    nav.menu-open #accountBtn { order: 1; }
+    /* El perfil NO és una fila del full: al mòbil és una pestanya
+       de la píl·la del fons (`.tab-bar`), amb la foto de perfil. */
+    nav.menu-open #accountBtn { display: none; }
     nav.menu-open #searchContainer { order: 2; }
     nav.menu-open #updateWrap { order: 3; }
     nav.menu-open .theme-btn { order: 4; }
@@ -353,38 +571,44 @@
     .settings-btn { width: 34px; height: 34px; }
     .nav-burger { width: 44px; height: 44px; }
 
-    /* --- El contingut ha de deixar lloc al nav ----------------
-       El `padding-bottom` es calcula des del mateix lloc d'on surt el
-       nav, perquè en un iPhone amb notch la franja d'inici del
-       sistema tampoc hi arriba. El nav ja és d'una sola fila i és a
-       la part de baix: el contingut hi passa per sota i el menú
-       desplegat se superposa al contingut, que és el que es fa amb
-       qualsevol menú desplegable. */
+    /* --- El contingut ocupa tota la pantalla ------------------
+       La graella és el que mana: ocupa tots els píxels que pot, i
+       deixa el marge just perquè no quedi sota la barra de dalt (que
+       és on hi ha la bateria, les dades i l'hora) ni sota la píl·la
+       de pestanyes del fons. Els dos marges es calculen des del
+       mateix lloc d'on surten els elements, i així l'àrea segura del
+       sistema (l'iPhone amb notch) tambe hi queda respectada. */
     .container {
-        padding-top: calc(max(15px, env(safe-area-inset-top, 0px) + 10px) + 12px);
+        padding-top: calc(max(10px, env(safe-area-inset-top, 0px) + 8px) + 56px + 14px);
         padding-left: 14px;
         padding-right: 14px;
-        padding-bottom: 170px;
+        padding-bottom: calc(max(12px, env(safe-area-inset-bottom, 0px) + 10px) + 62px + 14px);
     }
 
     /* --- L'efecte de vora en desplaçar-se (iOS 26) -------------
        A iOS, el contingut que passa per sota d'una barra flotant es
        difumina (a dalt) o s'esvaeix (a sota) de manera que la barra
        sempre es llegeix. Aquí el contingut que passa per sota de la
-       barra i de la tira de categories s'esvaeix a poc a poc: cap
-       targeta queda tallada en sec. */
+       barra de dalt i de la píl·la de pestanyes s'esvaeix a poc a
+       poc: cap targeta queda tallada en sec, i la barra de dalt es
+       llegeix sempre per damunt dels jocs que ja has passat. */
     body::before {
         content: "";
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 150px;
-        background: linear-gradient(to top, var(--bg-base) 18%, transparent 100%);
-        opacity: 0.72;
+        inset: 0;
+        /* A dalt i a sota el fading no és igual, i no ha de ser-ho.
+           Sota el capçal, el contingut es dissol a poc a poc i el vidre
+           deixa veure què hi ha al darrere: això és el que fa que el
+           capçal sigui vidre i no una caixa. Sota la píl·la del peu, en
+           canvi, el contingut s'esvaeix del tot: allà el control ha de
+           llegir-se per damunt de qualse cosa. */
+        background:
+            linear-gradient(to bottom, rgba(var(--fade-rgb), 0.55) 0%, rgba(var(--fade-rgb), 0) 100%) top / 100% 112px no-repeat,
+            linear-gradient(to top, rgba(var(--fade-rgb), 0.92) 0%, rgba(var(--fade-rgb), 0) 100%) bottom / 100% 170px no-repeat;
+        opacity: 1;
         pointer-events: none;
-        /* Per sota de la barra i de la tira de categories (1000), però
-           per damunt del contingut. */
+        /* Per sota de la barra de pestanyes (1100) i de la de dalt
+           (1200), però per damunt del contingut. */
         z-index: 900;
     }
 
@@ -402,13 +626,18 @@
         align-items: center;
         gap: 8px;
         width: 100%;
-        height: 44px;
-        padding: 0 12px;
+        height: auto;
+        min-height: 44px;
+        padding: 10px 12px;
         border-radius: 12px;
         background: var(--glass-bg-soft);
         border: 1px solid var(--glass-border-soft);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
+        /* Un separador entre la llista de filtres i la cerca: sense
+           ell, les dues seccions del full semblen una de sola. */
+        margin-top: 12px;
+        box-shadow: 0 -1px 0 var(--glass-border-soft), 0 -8px 12px -8px rgba(0, 0, 0, 0.45);
     }
     nav.menu-open .search-container .search-trigger {
         order: -2;
@@ -472,18 +701,11 @@
     /* El panell ha de cap en una pantalla estreta. */
     .game-menu-panel { width: min(270px, calc(100vw - 132px)); }
 
-    /* --- Barra de categories a l'amplada del mòbil ------------
-       La tira de categories és la segona capa de control: se situa
-       just per damunt de la barra flotant, com les pestanyes
-       flotants d'iOS, i deixa entre les dues el mateix aire que
-       hi ha entre la barra i el marge de la pantalla. */
-    .category-container {
-        left: 16px;
-        right: 16px;
-        transform: none;
-        max-width: none;
-        bottom: calc(max(12px, env(safe-area-inset-bottom, 0px) + 10px) + 56px + 10px);
-    }
+    /* --- La tira de categories, a l'escriptori ------------------
+       Al mòbil NO hi ha tira flotant de categories: els filtres viuen
+       dins del full lateral de la dreta, en forma de llista. La tira
+       continua sent la del caixetí, a sota de la barra. */
+    .category-container { display: none; }
 
     /* L'efecte de vora d'iOS — el contingut que es talla a la vora es
        difumina, i així es llegeix que hi ha més categories per
@@ -568,7 +790,9 @@
        la configuració: les files del menú s'amaguen i només queda el
        panell, amb el botó de plegar a dalt per tornar enrere. La
        barra del nav, com sempre, no canvia de mida. */
-    nav.menu-open.config-open .nav-center { display: none; }
+    nav.menu-open.config-open .nav-center,
+    nav.menu-open.config-open .filter-list,
+    nav.menu-open.config-open .sheet-head { display: none; }
     nav.menu-open.config-open .nav-right {
         display: block;
         padding-top: 0;

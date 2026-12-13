@@ -46,6 +46,9 @@ favorits que la resta del catàleg.
   i *Subway Surfers Havana*): es guarden en una memòria cau dedicada i es poden
   esborrar quan vulguis.
 - **Cerca instantània** i filtres de categoria amb una interfície àgil i animada.
+- **Interfície mòbil pròpia** (directrius d'Apple, iOS 26 / Liquid Glass): capçal de
+  vidre a dalt, barra de pestanyes flotant al peu i filtres en un full lateral
+  a la dreta.
 - **Volum per joc**: cada joc recorda el seu propi nivell de so.
 - **100 idiomes** amb canvi d'idioma en calent.
 - **El teu perfil**: ratxa actual, puntuació, nivell, temps jugat i historial

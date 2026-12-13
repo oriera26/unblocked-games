@@ -223,5 +223,7 @@
   "nav.theme": "Temayı değiştir",
   "nav.settings": "Ayarlar",
   "nav.back": "Geri",
-  "nav.sync": "Eşitle"
+  "nav.sync": "Eşitle",
+  "nav.filters": "Kategoriler",
+  "nav.profileShort": "Profil"
 }

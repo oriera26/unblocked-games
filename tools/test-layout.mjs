@@ -344,15 +344,16 @@ for (const { width, doble } of [
 }
 
 /* ================================================================
-   4. El nav del mòbil
+   4. El mòbil: capçal, píl·la de pestanyes i full lateral
    ================================================================ */
 
-console.log('\n=== el nav del mòbil ===');
+console.log('\n=== el mòbil: capçal, píl·la de pestanyes i full lateral ===');
 {
     const page = await context.newPage();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+    await page.waitForTimeout(400);
 
     const visible = (sel) => page.evaluate((s) => {
         const el = document.querySelector(s);
@@ -361,296 +362,298 @@ console.log('\n=== el nav del mòbil ===');
         return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
     }, sel);
 
-    const geo = await page.evaluate(() => {
-        const r = (s) => document.querySelector(s).getBoundingClientRect();
-        const nav = r('nav');
-        const logo = r('#logoLink');
-        const burger = r('#navBurger');
-        return {
-            navDret: Math.round(nav.right),
-            logoDret: Math.round(logo.right),
-            burgerEsq: Math.round(burger.left),
-            mateixaFila: Math.abs(logo.top - burger.top) < 14,
-        };
-    });
-
-    comprova('el botó de menú es veu', await visible('#navBurger'));
-    comprova('amb el menú tancat no hi ha pestanyes ni botons',
-        !(await visible('.nav-center')) && !(await visible('.nav-right')));
-    comprova('el logotip és a l’esquerra i el botó a la dreta',
-        geo.logoDret < geo.burgerEsq && geo.burgerEsq > geo.navDret - 60 && geo.mateixaFila,
-        JSON.stringify(geo));
-
-    await page.click('#navBurger');
-    await page.waitForTimeout(500);
-
-    comprova('el menú obert mostra el segment de pestanyes', await visible('.nav-center'));
-    comprova('el menú obert mostra els botons', await visible('.nav-right'));
-    const pestanyes = await page.evaluate(() =>
-        [...document.querySelectorAll('.nav-link')].map((l) => l.textContent.trim()));
-    comprova('hi ha les tres pestanyes', pestanyes.length === 3, pestanyes.join(' / '));
-
-    /* El segment blau ha de coincidir amb la pestanya activa. El
-       segment llisca amb una transició de 0,45 s, així que cal
-       esperar que s'aturi abans de comparar les mides. */
-    const segment = await page.waitForFunction(() => {
-        const bg = document.getElementById('activeTab').getBoundingClientRect();
-        const link = document.querySelector('.nav-link.active').getBoundingClientRect();
-        return Math.abs(bg.left - link.left) < 2 && Math.abs(bg.width - link.width) < 2;
-    }, null, { timeout: 5000 }).then(() => true).catch(async () => {
-        const d = await page.evaluate(() => {
-            const bg = document.getElementById('activeTab');
-            const active = document.querySelector('.nav-link.active');
-            const b = bg.getBoundingClientRect();
-            const a = active.getBoundingClientRect();
-            return `bg=${Math.round(b.left)}x${Math.round(b.width)} link=${Math.round(a.left)}x${Math.round(a.width)} ` +
-                `style=${bg.style.left}/${bg.style.width} offset=${active.offsetLeft}/${active.offsetWidth} ` +
-                `pare=${active.offsetParent?.className}`;
-        });
-        return d;
-    });
-    comprova('el segment blau és sota la pestanya activa', segment === true, segment === true ? '' : segment);
-
-    /* El desplegable ha de ser un full compacte que surt per DAMUNT
-       de la barra del nav (que és una píl·la flotant a la part de
-       baix), i no un llençol a tota l'amplada penjat a sota. */
-    const panel = await page.evaluate(() => {
-        const p = document.getElementById('navMenu').getBoundingClientRect();
-        const n = document.querySelector('nav').getBoundingClientRect();
-        return {
-            perSobre: p.bottom <= n.top + 2,
-            fullBottom: Math.round(p.bottom),
-            navTop: Math.round(n.top),
-            dinsPantalla: p.left >= 0 && p.right <= window.innerWidth && p.bottom <= window.innerHeight,
-            ample: Math.round(p.width),
-            ampleNav: Math.round(n.width),
-            navAlada: Math.round(n.height),
-            navBottom: Math.round(n.bottom),
-            pantalla: window.innerHeight,
-            ancoratDreta: Math.abs(p.right - n.right) < 40
-        };
-    });
-    comprova('el desplegable surt per damunt de la barra del nav', panel.perSobre,
-        `fullBottom=${panel.fullBottom} navTop=${panel.navTop}`);
-    comprova('el desplegable no surt de la pantalla', panel.dinsPantalla,
-        `ample=${panel.ample}px`);
-    comprova('el desplegable no ocupa tota l\'amplada (≤320 px)', panel.ample <= 320,
-        `ample=${panel.ample}px, barra=${panel.ampleNav}px`);
-    comprova('el desplegable està ancorat a la dreta, com el botó de menú', panel.ancoratDreta,
-        `amplada=${panel.ample}px`);
-    comprova('la barra del nav és una píl·la flotant a la part de baix',
-        panel.navBottom >= panel.pantalla - 30,
-        `navBottom=${panel.navBottom} pantalla=${panel.pantalla}`);
-
-    /* --- Les files del desplegable ------------------------------
-       Cinc files curtes, en aquest ordre: el perfil, la cerca, la
-       sincronització (amb la versió al costat), el tema i la
-       configuració. La barra del nav no canvia de mida: el que
-       canvia és el full, que puja per damunt de la barra. */
-    const files = await page.evaluate(() => {
-        const mides = [];
-        for (const sel of ['#accountBtn', '#searchContainer', '#updateWrap', '.theme-btn', '#settingsBtn']) {
-            const el = document.querySelector(sel);
-            if (!el) return { error: `falta ${sel}` };
-            const r = el.getBoundingClientRect();
-            mides.push({
-                sel,
-                x: Math.round(r.x),
-                w: Math.round(r.width),
-                h: Math.round(r.height),
-                etiqueta: el.querySelector('.nav-row-label')?.textContent.trim() ?? '',
-                versio: el.querySelector('.nav-version')?.textContent.trim() ?? '',
-            });
-        }
-        const nav = document.querySelector('nav').getBoundingClientRect();
-        const panel = document.getElementById('navMenu').getBoundingClientRect();
-        const cerca = document.getElementById('gameSearch').getBoundingClientRect();
-        return {
-            mides,
-            navAlada: Math.round(nav.height),
-            panelAlada: Math.round(panel.height),
-            cercaAmple: Math.round(cerca.width),
-        };
-    });
-
-    if (files.error) {
-        comprova('el desplegable té les cinc files', false, files.error);
-    } else {
-        const esperat = ['El meu perfil', 'Cerca', 'Sincronitzar Versió', 'Canvia el tema', 'Configuració'];
-        comprova('les files del menú tenen el text correcte',
-            files.mides.every((m, i) => m.etiqueta === esperat[i]),
-            files.mides.map((m) => `${m.etiqueta}`).join(' / '));
-        comprova('les files són compactes (44 px, el mínim tactil) i ocupen l\'amplada del full',
-            files.mides.every((m) => m.h >= 44 && m.h <= 46 && m.w >= 260),
-            files.mides.map((m) => `${m.w}x${m.h}`).join(' '));
-        comprova('les files estan alineades a l\'esquerra',
-            new Set(files.mides.map((m) => m.x)).size === 1,
-            files.mides.map((m) => m.x).join(','));
-        comprova('la versió és al costat de la fila de sincronització',
-            /^v\d/.test(files.mides[2].versio), files.mides[2].versio);
-        comprova('la barra del nav no canvia de mida en obrir el menú',
-            files.navAlada === 56, `${files.navAlada}px`);
-        comprova('el desplegable és compacte (≤340 px)', files.panelAlada <= 340,
-            `${files.panelAlada}px`);
-        comprova('el camp de cerca ja és expandit', files.cercaAmple > 100,
-            `${files.cercaAmple}px`);
-    }
-
-    /* El desplegable de configuració ha de quedar dins del desplegable
-       del nav: és un desplegable dins d'un altre, no un panell flotant
-       que penga per fora. */
-    await page.click('#settingsBtn');
-    await page.waitForTimeout(500);
-    const config = await page.evaluate(() => {
-        const m = document.getElementById('settingsMenu');
-        const r = m.getBoundingClientRect();
-        const p = document.getElementById('navMenu').getBoundingClientRect();
-        return {
-            obert: m.classList.contains('open'),
-            dinsDelPanel: r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1,
-            dinsPantalla: r.left >= 0 && r.right <= window.innerWidth,
-        };
-    });
-    comprova('el desplegable de configuració s’obre', config.obert);
-    comprova('el desplegable de configuració és dins del desplegable del nav',
-        config.dinsDelPanel, JSON.stringify(config));
-    comprova('el desplegable de configuració queda dins de la pantalla',
-        config.dinsPantalla);
-
-    /* En prémer «Configuració», tot el desplegable es converteix en
-       la configuració: les files del menú s'amaguen i només queda el
-       panell, amb el botó de plegar per tornar enrere. */
-    const vistaConfig = await page.evaluate(() => {
+    /* --- EL CAPÇAL (a dalt) ------------------------------------
+       El capçal és el logotip i el botó de menú, i viu a la part
+       de dalt, per sota de l'àrea segura del sistema. */
+    const capcal = await page.evaluate(() => {
+        const barra = document.querySelector('.nav-left').getBoundingClientRect();
+        const logo = document.querySelector('#logoLink').getBoundingClientRect();
+        const burger = document.querySelector('#navBurger').getBoundingClientRect();
         const nav = document.querySelector('nav');
-        const visible = (sel) => {
-            const el = document.querySelector(sel);
-            if (!el) return false;
-            const cs = getComputedStyle(el);
-            return cs.display !== 'none' && cs.visibility !== 'hidden';
-        };
+        const cs = getComputedStyle(nav);
+        const cbarra = getComputedStyle(document.querySelector('.nav-left'));
         return {
-            configOpen: nav.classList.contains('config-open'),
-            pestanyes: visible('.nav-center'),
-            perfil: visible('#accountBtn'),
-            tema: visible('.theme-btn'),
-            cerca: visible('#searchContainer'),
-            botóConfig: visible('#settingsBtn'),
-            panell: visible('#settingsMenu'),
-            plegar: visible('#settingsFold'),
+            top: Math.round(barra.top),
+            alada: Math.round(barra.height),
+            logoEsq: Math.round(logo.left),
+            burgerEsq: Math.round(burger.left),
+            burgerDret: Math.round(burger.right),
+            mateixaFila: Math.abs(logo.top - burger.top) < 14,
+            pantalla: window.innerWidth,
+            /* El marc del nav és un marc: no pot tapar els tocs. */
+            marcToques: cs.pointerEvents,
+            barraToques: cbarra.pointerEvents,
+            /* I no pot tenir desfoque: el desfoque crea un context
+               d'apilament i el full lateral no arribaria al peu. */
+            marcFiltre: cs.backdropFilter,
         };
     });
-    comprova('en obrir la configuració, el desplegable es converteix en ella',
-        vistaConfig.configOpen && vistaConfig.panell && !vistaConfig.pestanyes
-        && !vistaConfig.perfil && !vistaConfig.tema && !vistaConfig.cerca
-        && !vistaConfig.botóConfig, JSON.stringify(vistaConfig));
-    comprova('hi ha el botó de plegar per tornar al menú', vistaConfig.plegar);
 
-    /* I la llista d'idiomes, un tercer nivell, dins de la
-       configuració.
+    comprova('el capçal és a dalt', capcal.top <= 60, `top=${capcal.top}px`);
+    comprova('el capçal és una barra de 56 px', capcal.alada === 56, `${capcal.alada}px`);
+    comprova('el logotip és a l\'esquerra i el botó de menú a la dreta',
+        capcal.logoEsq < capcal.burgerEsq && capcal.burgerDret >= capcal.pantalla - 32
+        && capcal.mateixaFila, JSON.stringify(capcal));
+    comprova('el marc del nav no intercepta els tocs del contingut',
+        capcal.marcToques === 'none' && capcal.barraToques === 'auto',
+        `marc=${capcal.marcToques} barra=${capcal.barraToques}`);
+    comprova('el marc del nav no té desfoque (el full lateral ha d\'arribar al peu)',
+        capcal.marcFiltre === 'none', `filtre=${capcal.marcFiltre}`);
 
-       Les cent opcions **no es creen en arrencar**: en arrencar són
-       cent botons al DOM que no es veuen, i el navegador baixa la
-       font «medium» (109 KB) només per dibuixar-los. La llista es
-       construeix quan s'obre. */
-    const abans = await page.evaluate(() => ({
-        opcions: document.getElementById('langMenu').children.length,
-        trigger: document.getElementById('langCurrent').textContent
-    }));
-    comprova('la llista d’idiomes no es crea en arrencar',
-        abans.opcions === 0 && Boolean(abans.trigger), JSON.stringify(abans));
-
-    await page.click('#langTrigger');
-    await page.waitForTimeout(400);
-    const idioma = await page.evaluate(() => {
-        const l = document.getElementById('langMenu').getBoundingClientRect();
-        const c = document.getElementById('settingsMenu').getBoundingClientRect();
+    /* --- LA PÍL·LA DE PESTANYES (a baix) ----------------------
+       Quatre pestanyes en una píl·la flotant, a la zona del
+       polze, amb la mateixa alçada i el mateix material a tots
+       dos caps de la pantalla. */
+    const pila = await page.evaluate(() => {
+        const bar = document.getElementById('tabBar');
+        const r = bar.getBoundingClientRect();
+        const items = [...bar.querySelectorAll('.tab-item')].map((b) => {
+            const br = b.getBoundingClientRect();
+            return {
+                vista: b.dataset.view ?? 'perfil',
+                etiqueta: b.querySelector('.tab-label')?.textContent.trim() ?? '',
+                actiu: b.classList.contains('is-active'),
+                w: Math.round(br.width),
+                h: Math.round(br.height),
+            };
+        });
         return {
-            obert: document.getElementById('langMenu').classList.contains('open') ||
-                document.getElementById('langSelect').classList.contains('open'),
-            dins: l.left >= c.left - 1 && l.right <= c.right + 1,
-            opcions: document.getElementById('langMenu').children.length,
-            marcada: document.getElementById('langMenu').querySelectorAll('.lang-option.active').length,
+            top: Math.round(r.top),
+            bottom: Math.round(r.bottom),
+            ample: Math.round(r.width),
+            pantalla: window.innerHeight,
+            pantallaAmpla: window.innerWidth,
+            z: Number(getComputedStyle(bar).zIndex),
+            items,
         };
     });
-    comprova('la llista d’idiomes s’obre dins de la configuració',
-        idioma.obert && idioma.dins, JSON.stringify(idioma));
-    comprova('en obrir-se, la llista crea les cent opcions i en marca una',
-        idioma.opcions === 100 && idioma.marcada === 1, JSON.stringify(idioma));
 
-    /* I el botó de plegar: en prémer-lo, es torna al menú anterior
-       (les files del menú tornen a sortir i la configuració es
-       tanca). */
-    await page.click('#settingsFold');
-    await page.waitForTimeout(400);
-    const torna = await page.evaluate(() => ({
-        configOpen: document.querySelector('nav').classList.contains('config-open'),
-        pestanyes: getComputedStyle(document.querySelector('.nav-center')).display !== 'none',
-        perfil: getComputedStyle(document.getElementById('accountBtn')).display !== 'none',
-        config: document.getElementById('settingsMenu').classList.contains('open'),
-    }));
-    comprova('el botó de plegar torna al menú anterior',
-        !torna.configOpen && torna.pestanyes && torna.perfil && !torna.config,
-        JSON.stringify(torna));
+    comprova('la píl·la de pestanyes és al peu de la pantalla',
+        pila.bottom >= pila.pantalla - 30, `bottom=${pila.bottom} pantalla=${pila.pantalla}`);
+    comprova('la píl·la té les quatre pestanyes',
+        pila.items.length === 4, pila.items.map((i) => i.etiqueta).join(' / '));
+    comprova('les pestanyes són Jocs, Estadístiques, Social i Perfil',
+        pila.items.map((i) => i.vista).join('|') === 'arcade|stats|social|perfil'
+        && pila.items.every((i) => i.etiqueta.length > 0),
+        pila.items.map((i) => `${i.vista}:${i.etiqueta}`).join(' / '));
+    comprova('cada pestanya té el mínim tactil de 44 px',
+        pila.items.every((i) => i.h >= 44), pila.items.map((i) => `${i.w}x${i.h}`).join(' '));
+    comprova('hi ha una pestanya activa', pila.items.filter((i) => i.actiu).length === 1);
+    comprova('la píl·la no tapa tota l\'amplada (hi ha marge als laterals)',
+        pila.ample <= pila.pantallaAmpla - 24, `ample=${pila.ample}px`);
+    comprova('la píl·la és per damunt del contingut (z ≥ 1000)',
+        pila.z >= 1000, `z=${pila.z}`);
 
-    /* En tancar el desplegable del nav, la configuració s'ha de
-       tancar també: si no, en reobrir-la sortiria sola. */
+    /* --- El contingut no ha de quedar sota cap cap -------------- */
+    const contingut = await page.evaluate(() => {
+        const cont = document.getElementById('scrollContainer');
+        const cs = getComputedStyle(cont);
+        const barra = document.querySelector('.nav-left').getBoundingClientRect();
+        const pila = document.getElementById('tabBar').getBoundingClientRect();
+        const cards = [...document.querySelectorAll('#gameGrid > .card-wrapper')];
+        const primera = cards[0]?.getBoundingClientRect();
+
+        /* Es baixa tot el fons: l'última targeta ha de quedar per damunt
+           de la píl·la, no sota. */
+        cont.scrollTop = cont.scrollHeight;
+        const darrera = cards[cards.length - 1]?.getBoundingClientRect();
+
+        return {
+            paddingTop: Math.round(parseFloat(cs.paddingTop)),
+            paddingBottom: Math.round(parseFloat(cs.paddingBottom)),
+            primeraTop: primera ? Math.round(primera.top) : 0,
+            barraBottom: Math.round(barra.bottom),
+            darreraBottom: darrera ? Math.round(darrera.bottom) : 0,
+            pilaTop: Math.round(pila.top),
+        };
+    });
+    comprova('el contingut no comença sota el capçal',
+        contingut.primeraTop >= contingut.barraBottom - 2,
+        `primera=${contingut.primeraTop} capçal=${contingut.barraBottom}`);
+    comprova('el contingut acaba per damunt de la píl·la de pestanyes',
+        contingut.darreraBottom <= contingut.pilaTop,
+        `darrera=${contingut.darreraBottom} píl·la=${contingut.pilaTop}`);
+    comprova('el marge inferior és prou alt per la píl·la',
+        contingut.paddingBottom >= 76, `${contingut.paddingBottom}px`);
+
+    /* --- Al mòbil no hi ha tira de categories -------------------
+       Els filtres viuen dins del full lateral. */
+    comprova('al mòbil no es veu la tira de categories',
+        !(await visible('#categoryContainer')));
+    comprova('al mòbil no es veu el segment de pestanyes de la barra',
+        !(await visible('.nav-center')));
+
+    /* --- OBRIR EL FULL LATERAL DE LA DRETA ---------------------- */
     await page.click('#navBurger');
-    await page.waitForTimeout(400);
-    const tancatTot = await page.evaluate(() => ({
-        nav: document.querySelector('nav').classList.contains('menu-open'),
-        config: document.getElementById('settingsMenu').classList.contains('open'),
-    }));
-    comprova('en tancar el menú es tanca també la configuració',
-        !tancatTot.nav && !tancatTot.config, JSON.stringify(tancatTot));
+    await page.waitForTimeout(500);
 
-    /* Tancar el menú en canviar de pestanya. */
-    await page.click('#navBurger');
-    await page.waitForTimeout(400);
-    await page.click('#link-stats');
+    const full = await page.evaluate(() => {
+        const p = document.getElementById('navMenu').getBoundingClientRect();
+        const barra = document.querySelector('.nav-left').getBoundingClientRect();
+        const vel = document.getElementById('sheetBackdrop');
+        return {
+            obert: document.querySelector('nav').classList.contains('menu-open'),
+            top: Math.round(p.top),
+            bottom: Math.round(p.bottom),
+            left: Math.round(p.left),
+            right: Math.round(p.right),
+            ample: Math.round(p.width),
+            pantalla: window.innerHeight,
+            pantallaAmpla: window.innerWidth,
+            barraBottom: Math.round(barra.bottom),
+            z: Number(getComputedStyle(document.getElementById('navMenu')).zIndex),
+            velVisible: getComputedStyle(vel).opacity !== '0'
+                && getComputedStyle(vel).pointerEvents !== 'none',
+        };
+    });
+
+    comprova('el menú s\'obre', full.obert);
+    comprova('el full és a la dreta de la pantalla',
+        Math.abs(full.right - full.pantallaAmpla) <= 1, `right=${full.right}`);
+    comprova('el full neix sota el capçal',
+        full.top >= full.barraBottom, `top=${full.top} capçal=${full.barraBottom}`);
+    comprova('el full baixa fins al peu de la pantalla',
+        full.bottom <= full.pantalla && full.bottom >= full.pantalla - 2,
+        `bottom=${full.bottom} pantalla=${full.pantalla}`);
+    comprova('el full no tapa tota l\'amplada (≤340 px)',
+        full.ample <= 340 && full.ample <= full.pantallaAmpla - 32,
+        `ample=${full.ample}px`);
+    comprova('el full és a una capa molt alta (z ≥ 1200)', full.z >= 1200, `z=${full.z}`);
+    comprova('el vel del full ennoga el contingut', full.velVisible);
+
+    /* --- ELS FILTRES: llista d'iOS ----------------------------
+       Icona, nom i fletxa; l'activa, en blau i en negreta. */
+    const filtres = await page.evaluate(() => {
+        const files = [...document.querySelectorAll('#filterList .filter-row')];
+        return {
+            total: files.length,
+            files: files.map((f) => {
+                const cs = getComputedStyle(f);
+                return {
+                    id: f.dataset.category,
+                    icona: !!f.querySelector('.filter-row-icon svg'),
+                    etiqueta: f.querySelector('.filter-row-label')?.textContent.trim() ?? '',
+                    fletxa: !!f.querySelector('.filter-row-chevron'),
+                    actiu: f.classList.contains('active'),
+                    pressio: f.getAttribute('aria-pressed'),
+                    color: cs.color,
+                    pes: cs.fontWeight,
+                    h: Math.round(f.getBoundingClientRect().height),
+                };
+            }),
+            capcalera: document.querySelector('.sheet-title')?.textContent.trim() ?? '',
+            /* Hi ha un sol control de tancament: el botó de menú del
+               capçal, que es converteix en creu. El full no en té
+               cap de propi: dues creus alhora confonen. */
+            tancaments: document.querySelectorAll('.sheet-close, .nav-burger[aria-expanded="true"]').length,
+        };
+    });
+
+    comprova('el full té els nou filtres', filtres.total === 9,
+        String(filtres.total));
+    comprova('cada filtre té icona, nom i fletxa',
+        filtres.files.every((f) => f.icona && f.fletxa && f.etiqueta.length > 0),
+        JSON.stringify(filtres.files.map((f) => f.etiqueta)));
+    comprova('cada fila de filtre té el mínim tactil de 44 px',
+        filtres.files.every((f) => f.h >= 44), JSON.stringify(filtres.files.map((f) => f.h)));
+    comprova('només un filtre és l\'actiu',
+        filtres.files.filter((f) => f.actiu).length === 1);
+    const activa = filtres.files.find((f) => f.actiu);
+    const inactiva = filtres.files.find((f) => !f.actiu);
+    comprova('el filtre actiu és en blau i en negreta',
+        !!activa && activa.pes === '700' && !!inactiva && activa.color !== inactiva.color,
+        `activa=${activa?.color}/${activa?.pes} inactiva=${inactiva?.color}/${inactiva?.pes}`);
+    comprova('el capçal del full diu «Categories»',
+        filtres.capcalera === 'Categories', filtres.capcalera);
+    comprova('hi ha un sol control de tancar (el botó de menú, en creu)',
+        filtres.tancaments === 1, String(filtres.tancaments));
+
+    /* El perfil NO és una fila del full: al mòbil és una pestanya. */
+    comprova('el perfil no és una fila del full (és una pestanya)',
+        !(await visible('#accountBtn')));
+
+    /* --- TRIAR UN FILTRE: filtra i tanca el full ---------------- */
+    const idAbans = await page.evaluate(() =>
+        document.querySelectorAll('#gameGrid > .card-wrapper').length);
+    await page.click('#filterList .filter-row[data-category="puzle"]');
     await page.waitForTimeout(800);
-    const tancat = await page.evaluate(() => ({
+    const triat = await page.evaluate(() => ({
         obert: document.querySelector('nav').classList.contains('menu-open'),
+        activa: document.querySelector('.filter-row.active')?.dataset.category,
+        cartes: document.querySelectorAll('#gameGrid > .card-wrapper').length,
         vista: document.querySelector('.view.active')?.id,
     }));
-    comprova('en canviar de pestanya el menú es tanca', !tancat.obert && tancat.vista === 'view-stats',
-        JSON.stringify(tancat));
+    comprova('triar un filtre tanca el full', !triat.obert, JSON.stringify(triat));
+    comprova('el filtre triat queda actiu a la llista',
+        triat.activa === 'puzle', JSON.stringify(triat));
+    comprova('triar un filtre canvia el catàleg',
+        triat.cartes !== idAbans, `${idAbans} → ${triat.cartes}`);
 
-    /* --- Les maneres de tancar el menú --------------------------
-       Amb la barra ara a la part de baix, el menú s'obre i es tanca
-       amb el mateix botó, i el tancament ha de funcionar igual que
-       abans: el botó, la tecla Escape i un clic fora. */
+    /* --- LES MANERES DE TANCAR EL FULL -------------------------- */
     const obert = () => page.evaluate(() =>
         document.querySelector('nav').classList.contains('menu-open'));
 
     await page.click('#navBurger');
     await page.waitForTimeout(400);
-    comprova('el botó de menú obre el desplegable', await obert());
+    comprova('el botó de menú obre el full', await obert());
     await page.click('#navBurger');
     await page.waitForTimeout(400);
-    comprova('el mateix botó tanca el desplegable', !(await obert()));
+    comprova('el mateix botó tanca el full', !(await obert()));
+
+    /* El botó de menú es converteix en creu quan el full s obre,
+       i la creu el tanca. */
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    const creu = await page.evaluate(() => ({
+        expandit: document.getElementById('navBurger').getAttribute('aria-expanded'),
+        color: getComputedStyle(document.getElementById('navBurger')).backgroundColor,
+    }));
+    comprova('el botó de menú es converteix en creu en obrir el full',
+        creu.expandit === 'true', JSON.stringify(creu));
+    await page.click('#navBurger');
+    await page.waitForTimeout(400);
+    comprova('la creu tanca el full', !(await obert()));
 
     await page.click('#navBurger');
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
-    comprova('la tecla Escape tanca el desplegable', !(await obert()));
+    comprova('la tecla Escape tanca el full', !(await obert()));
 
     await page.click('#navBurger');
     await page.waitForTimeout(400);
-    /* Un clic al mig de la pantalla, lluny del full i de la barra. */
-    await page.mouse.click(30, 120);
+    await page.click('#sheetBackdrop', { position: { x: 40, y: 500 } });
     await page.waitForTimeout(400);
-    comprova('un clic fora tanca el desplegable', !(await obert()));
+    comprova('tocar el vel tanca el full', !(await obert()));
 
-    /* En tornar a escriptori, el nav ha de tornar a ser el de sempre. */
+    /* --- LA PÍL·LA DE PESTANYES NAVEGA ------------------------- */
+    await page.click('#tabBar .tab-item[data-view="stats"]');
+    await page.waitForTimeout(900);
+    const vista = await page.evaluate(() => ({
+        vista: document.querySelector('.view.active')?.id,
+        activa: document.querySelector('.tab-item.is-active')?.dataset.view,
+        segment: document.querySelector('.nav-link.active')?.dataset.view,
+    }));
+    comprova('la pestanya «Estadístiques» obre la vista de les estadístiques',
+        vista.vista === 'view-stats', JSON.stringify(vista));
+    comprova('la pestanya activa de la píl·la es marca',
+        vista.activa === 'stats', JSON.stringify(vista));
+    comprova('el segment de l\'escriptori també canvia',
+        vista.segment === 'stats', JSON.stringify(vista));
+
+    /* I en tornar a «Jocs», la píl·la torna a l'inici. */
+    await page.click('#tabBar .tab-item[data-view="arcade"]');
+    await page.waitForTimeout(900);
+    const torna = await page.evaluate(() => ({
+        vista: document.querySelector('.view.active')?.id,
+        activa: document.querySelector('.tab-item.is-active')?.dataset.view,
+    }));
+    comprova('la pestanya «Jocs» torna al catàleg',
+        torna.vista === 'view-arcade' && torna.activa === 'arcade', JSON.stringify(torna));
+
+    /* --- A ESCRIPTORI TOT TORNA AL DE SEMPRE ------------------- */
     await page.setViewportSize({ width: 1024, height: 800 });
-    await page.waitForTimeout(600);
-    comprova('a escriptori el botó de menú desapareix', !(await visible('#navBurger')));
-    comprova('a escriptori hi ha el segment i els botons',
-        (await visible('.nav-center')) && (await visible('.nav-right')));
-
-    /* I a escriptori la barra torna a ser la de sempre: a dalt,
-       centrada, amb la mateixa alçada. */
+    await page.waitForTimeout(700);
     const escriptori = await page.evaluate(() => {
         const n = document.querySelector('nav').getBoundingClientRect();
         return {
@@ -660,6 +663,13 @@ console.log('\n=== el nav del mòbil ===');
             centre: Math.abs((n.left + n.right) / 2 - window.innerWidth / 2),
         };
     });
+    comprova('a escriptori el botó de menú desapareix', !(await visible('#navBurger')));
+    comprova('a escriptori hi ha el segment i els botons',
+        (await visible('.nav-center')) && (await visible('.nav-right')));
+    comprova('a escriptori no hi ha la píl·la de pestanyes',
+        !(await visible('#tabBar')));
+    comprova('a escriptori la tira de categories torna',
+        await visible('#categoryContainer'));
     comprova('a escriptori la barra torna a dalt i centrada',
         escriptori.top <= 30 && escriptori.alada === 56 && escriptori.centre <= 2,
         JSON.stringify(escriptori));
@@ -698,24 +708,34 @@ console.log('\n=== el mode rendiment al mòbil ===');
             const p = m[1].split(',').map((v) => parseFloat(v));
             return p.length === 4 ? p[3] : 1;
         };
-        const nav = getComputedStyle(document.querySelector('nav'));
+        const capcal = getComputedStyle(document.querySelector('.nav-left'));
+        const pila = getComputedStyle(document.getElementById('tabBar'));
         const panel = getComputedStyle(document.getElementById('navMenu'));
         return {
             actiu: document.body.classList.contains('performance-mode'),
-            navFons: nav.backgroundColor,
-            navAlfa: alfa(nav.backgroundColor),
-            navImatge: nav.backgroundImage,
+            capcalFons: capcal.backgroundColor,
+            capcalAlfa: alfa(capcal.backgroundColor),
+            capcalImatge: capcal.backgroundImage,
+            capcalFiltre: capcal.backdropFilter,
+            pilaAlfa: alfa(pila.backgroundColor),
+            pilaFiltre: pila.backdropFilter,
             panelFons: panel.backgroundColor,
             panelAlfa: alfa(panel.backgroundColor),
-            navFiltre: nav.backdropFilter,
+            panelFiltre: panel.backdropFilter,
         };
     });
     comprova('el mode rendiment s’activa', mode.actiu, JSON.stringify(mode));
-    comprova('en mode rendiment la barra no deixa veure el contingut a través',
-        mode.navAlfa === 1 && mode.navImatge === 'none',
-        `fons=${mode.navFons} alfa=${mode.navAlfa} imatge=${mode.navImatge}`);
+    comprova('en mode rendiment el capçal no deixa veure el contingut a través',
+        mode.capcalAlfa === 1 && mode.capcalImatge === 'none',
+        `fons=${mode.capcalFons} alfa=${mode.capcalAlfa} imatge=${mode.capcalImatge}`);
+    comprova('en mode rendiment la píl·la no deixa veure el contingut a través',
+        mode.pilaAlfa === 1, `alfa=${mode.pilaAlfa}`);
     comprova('en mode rendiment el menú no deixa veure el contingut a través',
         mode.panelAlfa === 1, `fons=${mode.panelFons} alfa=${mode.panelAlfa}`);
+    comprova('en mode rendiment no hi ha desfoque enlloc',
+        mode.capcalFiltre === 'none' && mode.pilaFiltre === 'none'
+        && mode.panelFiltre === 'none',
+        `capçal=${mode.capcalFiltre} píl·la=${mode.pilaFiltre} menú=${mode.panelFiltre}`);
 
     await page.close();
 }
@@ -726,8 +746,11 @@ console.log('\n=== el mode rendiment al mòbil ===');
 
 console.log('\n=== la vora de la tira de categories ===');
 {
+    /* La tira de categories és de l'escriptori: al mòbil els filtres
+       viuen dins del full lateral. A 641 px és on encara desborda
+       (les nou píldores no hi caben senceres). */
     const page = await context.newPage();
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 641, height: 844 });
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
     await page.waitForTimeout(800);
@@ -766,7 +789,7 @@ console.log('\n=== la vora de la tira de categories ===');
         `radi=${capsula.radi} vora=${capsula.vora}`);
     comprova('la vora difuminada no tapa la càpsula amb un degradat opac',
         capsula.overlay === 'none', `overlay=${capsula.overlay}`);
-    comprova('el contingut es difumina amb una màscara, no amb pintura',
+    comprova('el contingent es difumina amb una màscara, no amb pintura',
         capsula.mascara.includes('linear-gradient'), `mascara=${capsula.mascara.slice(0, 40)}`);
 
     /* Al començament: hi ha més a la dreta, i res a l'esquerra. */

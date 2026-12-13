@@ -223,5 +223,7 @@
   "nav.theme": "Schimbă tema",
   "nav.settings": "Setări",
   "nav.back": "Înapoi",
-  "nav.sync": "Sincronizează"
+  "nav.sync": "Sincronizează",
+  "nav.filters": "Categorii",
+  "nav.profileShort": "Profil"
 }

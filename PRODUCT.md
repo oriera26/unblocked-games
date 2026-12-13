@@ -57,7 +57,11 @@ grans, sense dependre de cap servei extern per dibuixar-se.
   del repositori.
 - La interfície ha de fer el mateix paper a dos mons: un navegador d'escriptori
   i un telèfon. L'adequació al mòbil no és una versió estretita del
-  disseny d'escriptori: és un disseny propi.
+  disseny d'escriptori: és un disseny propi, amb capçal a dalt, barra de
+  pestanyes flotant al peu i filtres en un full lateral a la dreta.
+- El telèfon té una sola mà lliure i poca pantalla: la navegació principal
+  viu a la zona del polze, els filtres viuen en un menú lateral i cap control
+  tapa la bateria, les dades ni l'hora.
 
 ## Capabilities and Constraints
 

@@ -223,5 +223,7 @@
   "nav.theme": "更换主题",
   "nav.settings": "设置",
   "nav.back": "返回",
-  "nav.sync": "同步"
+  "nav.sync": "同步",
+  "nav.filters": "分类",
+  "nav.profileShort": "个人资料"
 }

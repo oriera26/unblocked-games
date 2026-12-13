@@ -223,5 +223,7 @@
   "nav.theme": "Pakeisti temą",
   "nav.settings": "Nustatymai",
   "nav.back": "Atgal",
-  "nav.sync": "Sinchronizuoti"
+  "nav.sync": "Sinchronizuoti",
+  "nav.filters": "Kategorijos",
+  "nav.profileShort": "Profilis"
 }

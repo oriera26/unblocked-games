@@ -223,5 +223,7 @@
   "nav.theme": "Změnit motiv",
   "nav.settings": "Nastavení",
   "nav.back": "Zpět",
-  "nav.sync": "Synchronizovat"
+  "nav.sync": "Synchronizovat",
+  "nav.filters": "Kategorie",
+  "nav.profileShort": "Profil"
 }

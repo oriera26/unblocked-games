@@ -223,5 +223,7 @@
   "nav.theme": "Ganti tema",
   "nav.settings": "Pengaturan",
   "nav.back": "Kembali",
-  "nav.sync": "Sinkronkan"
+  "nav.sync": "Sinkronkan",
+  "nav.filters": "Kategori",
+  "nav.profileShort": "Profil"
 }

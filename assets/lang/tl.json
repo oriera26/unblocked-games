@@ -223,5 +223,7 @@
   "nav.theme": "Palitan ang tema",
   "nav.settings": "Mga Setting",
   "nav.back": "Bumalik",
-  "nav.sync": "I-sync"
+  "nav.sync": "I-sync",
+  "nav.filters": "Mga kategorya",
+  "nav.profileShort": "Profile"
 }

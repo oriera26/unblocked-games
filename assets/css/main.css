@@ -9,6 +9,10 @@
     --text-main: #1d1d1f;
     --accent: #007AFF;
     --bg-base: #eef1f6;
+    /* El color del fons, en RGB, per poder fading amb alfa diferent a
+       dalt i a sota: el capçal deixa veure el contingut difuminat,
+       la píl·la del peu el dissol. */
+    --fade-rgb: 238, 241, 246;
 
     /* Vidre líquid: menys blur i menys saturació perquè el fons es vegi
        nítid a través del vidre, i fons menys blanc perquè no brilli. */
@@ -59,8 +63,8 @@
          · `--liquid-highlight`  el brill especular del caixetó. */
     --liquid-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.36));
     --liquid-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
-    --liquid-border: rgba(255, 255, 255, 0.66);
-    --liquid-highlight: rgba(255, 255, 255, 0.9);
+    --liquid-border: rgba(255, 255, 255, 0.78);
+    --liquid-highlight: rgba(255, 255, 255, 0.95);
     --liquid-shadow:
         0 18px 40px rgba(15, 20, 40, 0.18),
         0 4px 12px rgba(15, 20, 40, 0.10);
@@ -75,6 +79,7 @@
     --text-main: #f5f5f7;
     --accent: #0A84FF;
     --bg-base: #05060a;
+    --fade-rgb: 5, 6, 10;
 
     --glass-bg: rgba(26, 28, 34, 0.32);
     --glass-bg-strong: rgba(30, 32, 40, 0.40);
@@ -91,8 +96,8 @@
        és molt més discreta. */
     --liquid-bg: linear-gradient(160deg, rgba(48, 51, 62, 0.74), rgba(24, 26, 34, 0.58));
     --liquid-bg-strong: linear-gradient(160deg, rgba(56, 59, 72, 0.80), rgba(28, 30, 38, 0.64));
-    --liquid-border: rgba(255, 255, 255, 0.16);
-    --liquid-highlight: rgba(255, 255, 255, 0.20);
+    --liquid-border: rgba(255, 255, 255, 0.24);
+    --liquid-highlight: rgba(255, 255, 255, 0.30);
     --liquid-shadow:
         0 20px 48px rgba(0, 0, 0, 0.55),
         0 6px 16px rgba(0, 0, 0, 0.35);
@@ -186,7 +191,9 @@ body.performance-mode #orb-1,
 body.performance-mode::after { display: none !important; }
 
 body.performance-mode nav,
+body.performance-mode .nav-left,
 body.performance-mode .nav-panel,
+body.performance-mode .tab-bar,
 body.performance-mode .nav-center,
 body.performance-mode .nav-link:hover,
 body.performance-mode .category-container,
@@ -233,6 +240,8 @@ body.performance-mode {
        transparent. */
     --liquid-bg: #ffffff;
     --liquid-bg-strong: #ffffff;
+    /* Sense desfoque no hi ha vidre: el material es queda, però opac. */
+    --liquid-filter: none;
     --liquid-border: rgba(0, 0, 0, 0.08);
     --liquid-highlight: transparent;
     --liquid-shadow: 0 2px 8px rgba(15, 20, 40, 0.08);

@@ -223,5 +223,7 @@
   "nav.theme": "Cambia tema",
   "nav.settings": "Impostazioni",
   "nav.back": "Indietro",
-  "nav.sync": "Sincronizza"
+  "nav.sync": "Sincronizza",
+  "nav.filters": "Categorie",
+  "nav.profileShort": "Profilo"
 }

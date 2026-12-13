@@ -223,5 +223,7 @@
   "nav.theme": "Промени тему",
   "nav.settings": "Подешавања",
   "nav.back": "Назад",
-  "nav.sync": "Синхронизуј"
+  "nav.sync": "Синхронизуј",
+  "nav.filters": "Категорије",
+  "nav.profileShort": "Профил"
 }

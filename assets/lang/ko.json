@@ -223,5 +223,7 @@
   "nav.theme": "테마 변경",
   "nav.settings": "설정",
   "nav.back": "뒤로",
-  "nav.sync": "동기화"
+  "nav.sync": "동기화",
+  "nav.filters": "카테고리",
+  "nav.profileShort": "프로필"
 }

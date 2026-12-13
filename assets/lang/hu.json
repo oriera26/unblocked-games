@@ -223,5 +223,7 @@
   "nav.theme": "Téma váltása",
   "nav.settings": "Beállítások",
   "nav.back": "Vissza",
-  "nav.sync": "Szinkronizálás"
+  "nav.sync": "Szinkronizálás",
+  "nav.filters": "Kategóriák",
+  "nav.profileShort": "Profil"
 }

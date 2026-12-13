@@ -74,6 +74,20 @@ exactament el mateix que es veu a la pantalla.
 Les categories són un filtre, no una jerarquia: triar-ne una no canvia l'ordre
 dins de la categoria.
 
+A l'escriptori, les nou píldores no caben en una pantalla estreta, així que la
+tira es desplaça horitzontalment. Els extrems que es tallen es difumen amb
+una màscara, i només es difuminen quan hi ha contingut per veure: al final
+del desplaçament, la darrera categoria («Altres») es veu sencera, amb el
+contorn arrodonit de la càpsula intacte. Ho decideix
+[`syncCategoryEdges`](../assets/js/ui.js), i el CSS ho tradueix en les classes
+`has-more-left` i `has-more-right`.
+
+Al **mòbil** la tira de píldores no hi és: les mateixes nou categories es
+dibuixen com a **files `[Icona] Nom >` dins del full lateral de la dreta**, i
+l'activa es marca en blau i en negreta. Les dues llistes es construeixen
+des del mateix catàleg `CATEGORIES`, de manera que no poden divergir, i
+`setActiveCategory()` les sincronitza totes dues.
+
 ## La cerca
 
 La cerca és instantània i filtra per nom (sense distingir majúscules i

@@ -223,5 +223,7 @@
   "nav.theme": "Zmeniť tému",
   "nav.settings": "Nastavenia",
   "nav.back": "Späť",
-  "nav.sync": "Synchronizovať"
+  "nav.sync": "Synchronizovať",
+  "nav.filters": "Kategórie",
+  "nav.profileShort": "Profil"
 }

@@ -66,21 +66,35 @@ moure i, sense botons, no hi hauria manera de tancar el joc.
 
 Ho decideix [`modal-controls.js`](../assets/js/modal-controls.js).
 
-### Al mòbil, el nav és una píldora flotant al fons
+### Al mòbil: capçal a dalt, pestanyes al fons i filtres a la dreta
 
 En una pantalla de 640 px o menys, la barra de navegació no hi cap: hi ha el
 logotip a l'esquerra i el botó de tres línies a la dreta. I a més canvia de
-lloc: **la barra és una píldora de vidre flotant a la part de baix** de la
-pantalla (16 px de marge lateral, 12 px de marge inferior, àrea segura
-respetada), a la zona del polze, on hi arriba el dit sense grimpar pel
-capdamunt. Just per damunt hi ha la tira de categories.
+lloc i de forma. El mòbil té **tres superfícies de control**, totes de vidre
+liquid:
 
-En prémer el botó de menú, el desplegable **surt per damunt de la barra**,
-ancorat a la dreta i estret (com a molt 320 px): és un full de vidre, no una
-cortina que tapa la pantalla. Dins hi ha totes les opcions: el segment de
-pestanyes (Jocs, Estadístiques, Social) i les files de botons (perfil,
-cerca, sincronització, tema i compte). Les files fan 44 px —el mínim tactil
-d'Apple— amb icona i text de 16 px.
+- **El capçal**, fix a **dalt** (16 px de marge lateral, 56 px d'alçada,
+  `env(safe-area-inset-top)` respetada), amb el logotip a l'esquerra i el
+  botó de menú a la dreta. Queda per damunt del contingut quan es desplaça,
+  i el contingut hi passa per sota i s'esvaeix.
+- **La píl·la de pestanyes**, flotant a **la part de baix** (16 px de marge
+  lateral, 12 px de marge inferior, àrea segura respetada), a la zona del
+  polze, on hi arriba el dit sense grimpar pel capdamunt. Hi ha les quatre
+  pestanyes principals: **Jocs, Estadístiques, Social i Perfil**. La del
+  Perfil mostra l'avatar (la foto, la inicial o la icona de persona).
+- **El full lateral de la dreta**, que apareix en prémer el botó de menú:
+  estret (com a molt 340 px, 88 vw), ancorat a la vora dreta i a una capa molt
+  alta (`z-index: 1250`), de manera que neix sota el capçal i baixa fins al
+  peu. Dins hi ha la llista de filtres, en files `[Icona] Nom >`, amb l'activa
+  en blau i en negreta; i les files de botons (cerca, sincronització, tema i
+  compte). Les files fan 44 px —el mínim tactil d'Apple— amb icona i text de
+  16 px.
+
+El segment de pestanyes i la tira de categories de l'escriptori **no hi
+són**: al mòbil la navegació és la píl·la del fons i els filtres són la llista
+del full. La píl·la i el capçal surten per damunt del contingut, i el que
+passa per sota es difumina a poc a poc (l'efecte de vora d'iOS), de manera que
+res queda tallat en sec.
 
 La configuració, al seu torn, **s'obre com un desplegable dins del
 desplegable**: el panell de configuració no penja del botó (sortiria per la
@@ -89,14 +103,10 @@ retorn enrere. I la llista d'idiomes, un tercer nivell, s'obre dins de la
 configuració. Res no queda fora de la targeta: el desplegable creix
 perquè hi cabgui tot.
 
-El contingut que passa per sota de la barra i de la tira de categories
-s'esvaeix a poc a poc (l'efecte de vora d'iOS), de manera que res queda
-tallat en sec.
-
-El desplegable es tanca amb el mateix botó, amb un clic fora, amb `Esc` i en
-canviar de pestanya (i llavors es tanca també la configuració); en passar a
-una pantalla més gran, es tanca sol. Ho decideix
-[`nav-menu.js`](../assets/js/nav-menu.js).
+El full lateral es tanca amb **el mateix botó de menú** (que es converteix en
+creu), amb un clic fora (el vel), amb `Esc` i en triar un filtre (que filtra
+el catàleg i tanca el full); en passar a una pantalla més gran, es tanca sol.
+Ho decideix [`nav-menu.js`](../assets/js/nav-menu.js).
 
 ### Els jocs de Poki van al final
 

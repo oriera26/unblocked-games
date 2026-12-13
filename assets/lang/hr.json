@@ -223,5 +223,7 @@
   "nav.theme": "Promijeni temu",
   "nav.settings": "Postavke",
   "nav.back": "Natrag",
-  "nav.sync": "Sinkroniziraj"
+  "nav.sync": "Sinkroniziraj",
+  "nav.filters": "Kategorije",
+  "nav.profileShort": "Profil"
 }

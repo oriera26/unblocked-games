@@ -223,5 +223,7 @@
   "nav.theme": "Design wechseln",
   "nav.settings": "Einstellungen",
   "nav.back": "Zurück",
-  "nav.sync": "Synchronisieren"
+  "nav.sync": "Synchronisieren",
+  "nav.filters": "Kategorien",
+  "nav.profileShort": "Profil"
 }

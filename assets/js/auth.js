@@ -98,9 +98,14 @@ function findUi() {
     return {
         btn,
         icon: byId('accountIcon'),
+        // La pestanya «Perfil» de la barra flotant del mòbil: mostra
+        // el mateix que el botó del compte (la inicial quan hi ha
+        // sessió, la icona de persona quan no).
+        tabAvatar: byId('tabAvatar'),
         // S'hi desa el dibuix de fàbrica per poder-lo tornar a posar quan
         // algú surti de la sessió (vegeu initAuth).
         iconMarkup: '',
+        tabMarkup: '',
         modal: byId('authModal'),
         close: byId('authClose'),
         guest: byId('authGuest'),
@@ -200,6 +205,10 @@ function render() {
             ui.icon.textContent = name.charAt(0).toUpperCase();
             ui.icon.classList.add('ula-initial');
         }
+        if (ui.tabAvatar) {
+            ui.tabAvatar.textContent = name.charAt(0).toUpperCase();
+            ui.tabAvatar.classList.add('ula-initial');
+        }
         // El correu, al `title` i a `data-account`: qui té dos comptes
         // ha de poder veure de seguida en quin està sense obrir res.
         ui.btn.title = account.email ?? '';
@@ -208,6 +217,10 @@ function render() {
         if (ui.icon) {
             ui.icon.innerHTML = ui.iconMarkup;
             ui.icon.classList.remove('ula-initial');
+        }
+        if (ui.tabAvatar) {
+            ui.tabAvatar.innerHTML = ui.tabMarkup;
+            ui.tabAvatar.classList.remove('ula-initial');
         }
         ui.btn.removeAttribute('title');
         delete ui.btn.dataset.account;
@@ -451,8 +464,11 @@ function bindUi() {
 export function initAuth() {
     if (!IS_CONFIGURED) {
         // Sense projecte no hi ha res a fer: el botó no ha d'existir, i
-        // el modal tampoc, perquè no hi ha manera d'obrir-lo.
+        // el modal tampoc, perquè no hi ha manera d'obrir-lo. La
+        // pestanya «Perfil» de la barra flotant tampoc: obriria un
+        // diàleg que no existeix.
         byId('accountBtn')?.remove();
+        byId('tabProfile')?.remove();
         byId('authModal')?.remove();
         markReady(null);
         return;
@@ -467,6 +483,7 @@ export function initAuth() {
     // Es guarda la icona de fàbrica per poder-la tornar a posar quan
     // algú surti: el HTML és l'única font de veritat d'aquest dibuix.
     ui.iconMarkup = ui.icon ? ui.icon.innerHTML : '';
+    ui.tabMarkup = ui.tabAvatar ? ui.tabAvatar.innerHTML : '';
 
     bindUi();
     render();

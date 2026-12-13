@@ -176,12 +176,22 @@
     color: var(--text-main);
 }
 .settings-item:hover { background: var(--glass-bg); }
+
+/* La fletxa de les files d'acció (restablir el progrés, netejar la
+   memòria cau): sense ella la fila sembla un avís i no un botó. */
+.settings-item-chevron {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    opacity: 0.35;
+    pointer-events: none;
+}
 .settings-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .settings-item-left svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
 .settings-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .settings-item-label { font-size: 13px; font-weight: 600; white-space: nowrap; }
 .settings-item-desc {
-    font-size: 11px; opacity: 0.55;
+    font-size: 11px; opacity: 0.62;
     white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; max-width: 160px;
 }

@@ -34,6 +34,22 @@ nav {
    desplegable que cau sota la barra (vegeu responsive.css). */
 .nav-panel { display: contents; }
 
+/* --- LES PECES NOMÉS DEL MÒBIL -------------------------------
+   Quatre elements són exclusivament del mòbil i a l'escriptori no
+   existeixen: la barra de pestanyes del fons (`.tab-bar`), el vel
+   del full lateral (`.sheet-backdrop`), la capçalera del full
+   (`.sheet-head`) i la llista de filtres (`.filter-list`).
+
+   A l'escriptori la navegació és el segment blau de la barra i els
+   filtres són la tira de píldores de sota. Si aquests quatre no
+   s'amaguessin, el panell del nav (que és `display: contents`)
+   els escopiria dins de la barra i el vel tapataria el pantall.
+   Les regles del mòbil (responsive.css) els tornen a ensenyar. */
+.tab-bar,
+.sheet-backdrop,
+.filter-list,
+.sheet-head { display: none; }
+
 .nav-center {
     position: absolute;
     left: 50%;
@@ -179,6 +195,10 @@ nav.search-on .nav-center {
 .nav-burger[aria-expanded="true"] .nav-burger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
 /* --- CATEGORIES --- */
+/* La tira amagada: les vistes que no filtren per categoria
+   (Estadístiques, Social) no la mostren. Ho decideix el router. */
+.category-container.is-off { display: none; }
+
 .category-container {
     position: fixed;
     bottom: 25px;

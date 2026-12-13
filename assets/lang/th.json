@@ -223,5 +223,7 @@
   "nav.theme": "เปลี่ยนธีม",
   "nav.settings": "การตั้งค่า",
   "nav.back": "กลับ",
-  "nav.sync": "ซิงค์"
+  "nav.sync": "ซิงค์",
+  "nav.filters": "หมวดหมู่",
+  "nav.profileShort": "โปรไฟล์"
 }

@@ -223,5 +223,7 @@
   "nav.theme": "Vaheta teemat",
   "nav.settings": "Seaded",
   "nav.back": "Tagasi",
-  "nav.sync": "Sünkrooni"
+  "nav.sync": "Sünkrooni",
+  "nav.filters": "Kategooriad",
+  "nav.profileShort": "Profiil"
 }

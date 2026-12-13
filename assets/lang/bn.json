@@ -223,5 +223,7 @@
   "nav.theme": "থিম পরিবর্তন করুন",
   "nav.settings": "সেটিংস",
   "nav.back": "ফিরে যান",
-  "nav.sync": "সিঙ্ক করুন"
+  "nav.sync": "সিঙ্ক করুন",
+  "nav.filters": "বিভাগ",
+  "nav.profileShort": "প্রোফাইল"
 }

@@ -126,11 +126,26 @@
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "El títol de les estadístiques." },
-      "headline": { "displayName": "Headline", "purpose": "El títol de la fitxa del joc dins del modal." },
-      "title": { "displayName": "Title", "purpose": "El nom del joc a la targeta i el títol d'una secció." },
-      "body": { "displayName": "Body", "purpose": "Les descripcions." },
-      "label": { "displayName": "Label", "purpose": "Les capçaleres de secció i les etiquetes petites." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "El títol de les estadístiques."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "El títol de la fitxa del joc dins del modal."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "El nom del joc a la targeta i el títol d'una secció."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Les descripcions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Les capçaleres de secció i les etiquetes petites."
+      }
     },
     "shadows": [
       {
@@ -155,34 +170,70 @@
       }
     ],
     "motion": [
-      { "name": "ease-standard", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Entrada del full del menú i les transicions del contenidor de la cerca." },
-      { "name": "ease-spring", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "El fons blau que llisca cap a la pestanya triada i la categoria activa." },
-      { "name": "duration-sheet", "value": "0.24s", "purpose": "L'entrada del full del menú a mòbil." },
-      { "name": "duration-fast", "value": "0.15s", "purpose": "El hover dels botons i de les files." }
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Entrada del full del menú i les transicions del contenidor de la cerca."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "El fons blau que llisca cap a la pestanya triada i la categoria activa."
+      },
+      {
+        "name": "duration-sheet",
+        "value": "0.24s",
+        "purpose": "L'entrada del full del menú a mòbil."
+      },
+      {
+        "name": "duration-fast",
+        "value": "0.15s",
+        "purpose": "El hover dels botons i de les files."
+      }
     ],
     "breakpoints": [
-      { "name": "mobile", "value": "640px" },
-      { "name": "tablet", "value": "900px" },
-      { "name": "desktop-narrow", "value": "760px" },
-      { "name": "wide", "value": "1440px" }
+      {
+        "name": "mobile",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "desktop-narrow",
+        "value": "760px"
+      },
+      {
+        "name": "wide",
+        "value": "1440px"
+      }
     ]
   },
   "components": [
     {
-      "name": "Barra de navegació flotant (mòbil)",
+      "name": "Capçal (mòbil)",
       "kind": "nav",
       "refersTo": "nav-pill",
-      "description": "Píl·la de vidre liquid a la part de baix de la pantalla, amb el logotip i el botó de menú.",
-      "html": "<div class=\"ds-nav-pill\"><span class=\"ds-logo\">ulaGames</span><button class=\"ds-burger\" aria-label=\"Menú\"><i></i><i></i><i></i></button></div>",
-      "css": ".ds-nav-pill { position: fixed; left: 16px; right: 16px; bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px)); height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-radius: 28px; background: linear-gradient(160deg, rgba(255,255,255,0.62), rgba(255,255,255,0.36)); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.66); box-shadow: 0 18px 40px rgba(15,20,40,0.18), 0 4px 12px rgba(15,20,40,0.10), inset 0 1px 0 rgba(255,255,255,0.9); } .ds-logo { font-family: \"SF Pro Display\", sans-serif; font-weight: 800; font-size: 16px; color: #1d1d1f; } .ds-burger { width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.66); background: rgba(255,255,255,0.10); cursor: pointer; } .ds-burger i { display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; } .ds-burger:hover { background: rgba(255,255,255,0.22); } .ds-burger:focus-visible { outline: 2px solid #007AFF; outline-offset: 2px; } .ds-burger:active { transform: scale(0.94); }"
+      "description": "Barra de vidre liquid fixa a dalt, amb el logotip a l'esquerra i el botó de menú a la dreta.",
+      "html": "<div class=\"ds-capcal\"><span class=\"ds-logo\">ulaGames</span><button class=\"ds-burger\" aria-label=\"Menú\"><i></i><i></i><i></i></button></div>",
+      "css": ".ds-capcal { position: absolute; top: max(10px, calc(env(safe-area-inset-top, 0px) + 8px)); left: 16px; right: 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 12px; border-radius: 28px; background: linear-gradient(160deg, rgba(255,255,255,0.62), rgba(255,255,255,0.36)); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.78); box-shadow: 0 18px 40px rgba(15,20,40,0.18), 0 4px 12px rgba(15,20,40,0.10), inset 0 1px 0 rgba(255,255,255,0.95); } .ds-logo { font-family: \"SF Pro Display\", sans-serif; font-weight: 800; font-size: 16px; color: #1d1d1f; } .ds-burger { width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.78); background: rgba(255,255,255,0.10); cursor: pointer; } .ds-burger i { display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; } .ds-burger:hover { background: rgba(255,255,255,0.22); } .ds-burger:focus-visible { outline: 2px solid #007AFF; outline-offset: 2px; } .ds-burger:active { transform: scale(0.94); }"
     },
     {
-      "name": "Full del menú (mòbil)",
+      "name": "Full lateral (mòbil)",
       "kind": "custom",
       "refersTo": "menu-sheet",
-      "description": "Full de vidre liquid de 320 px que neix a la barra i puja per damunt, ancorat a la dreta.",
-      "html": "<div class=\"ds-sheet\"><div class=\"ds-sheet-tabs\"><span class=\"ds-tab is-active\">Jocs</span><span class=\"ds-tab\">Estadístiques</span><span class=\"ds-tab\">Social</span></div><div class=\"ds-row\"><span class=\"ds-row-icon\"></span><span class=\"ds-row-label\">El meu perfil</span></div><div class=\"ds-row\"><span class=\"ds-row-label\">Sincronitzar Versió</span><span class=\"ds-badge\">v1.31.0</span></div></div>",
-      "css": ".ds-sheet { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(320px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 24px; background: linear-gradient(160deg, rgba(255,255,255,0.78), rgba(255,255,255,0.46)); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.66); box-shadow: 0 18px 40px rgba(15,20,40,0.18), 0 4px 12px rgba(15,20,40,0.10), inset 0 1px 0 rgba(255,255,255,0.9); z-index: 1200; } .ds-sheet-tabs { display: flex; justify-content: center; gap: 4px; padding: 3px; border-radius: 40px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.42); } .ds-tab { font-family: \"SF Pro Display\", sans-serif; font-size: 12.5px; font-weight: 600; color: #1d1d1f; padding: 5px 12px; border-radius: 30px; } .ds-tab.is-active { background: #007AFF; color: #fff; } .ds-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; font-family: \"SF Pro Display\", sans-serif; font-size: 16px; font-weight: 600; color: #1d1d1f; } .ds-row:hover { background: rgba(255,255,255,0.10); } .ds-row-icon { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.18); flex: none; } .ds-badge { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.42); }"
+      "description": "Full de vidre liquid de 340 px ancorat a la vora dreta, que neix sota el capçal i baixa fins al peu.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-sheet-title\">Categories</div><button class=\"ds-filter is-active\"><span class=\"ds-filter-icon\"></span><span class=\"ds-filter-label\">Tots</span><span class=\"ds-chevron\">›</span></button><button class=\"ds-filter\"><span class=\"ds-filter-icon\"></span><span class=\"ds-filter-label\">Acció</span><span class=\"ds-chevron\">›</span></button><div class=\"ds-row\"><span class=\"ds-row-icon\"></span><span class=\"ds-row-label\">Cerca un joc...</span></div></div>",
+      "css": ".ds-sheet { position: absolute; top: calc(max(10px, env(safe-area-inset-top, 0px) + 8px) + 56px + 8px); right: 0; bottom: 0; width: min(340px, 88vw); display: flex; flex-direction: column; gap: 8px; padding: 12px 10px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(160deg, rgba(255,255,255,0.78), rgba(255,255,255,0.46)); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.78); border-right: none; border-radius: 24px 0 0 24px; box-shadow: 0 18px 40px rgba(15,20,40,0.18), 0 4px 12px rgba(15,20,40,0.10), inset 0 1px 0 rgba(255,255,255,0.95); z-index: 1250; } .ds-sheet-title { font-family: \"SF Pro Display\", sans-serif; font-size: 20px; font-weight: 700; text-align: center; padding-bottom: 8px; color: #1d1d1f; } .ds-filter { display: flex; align-items: center; gap: 12px; min-height: 44px; width: 100%; padding: 0 12px; border: none; border-radius: 12px; background: transparent; font-family: \"SF Pro Display\", sans-serif; font-size: 16px; font-weight: 500; text-align: left; color: #1d1d1f; cursor: pointer; } .ds-filter.is-active { color: #007AFF; font-weight: 700; } .ds-filter-icon { width: 28px; height: 28px; border-radius: 9px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.42); flex: none; } .ds-filter.is-active .ds-filter-icon { background: #007AFF; border-color: rgba(255,255,255,0.25); } .ds-chevron { margin-left: auto; opacity: 0.35; } .ds-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 12px; font-family: \"SF Pro Display\", sans-serif; font-size: 16px; font-weight: 600; color: #1d1d1f; } .ds-row-icon { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.18); flex: none; }"
+    },
+    {
+      "name": "Barra de pestanyes (mòbil)",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Píl·la de vidre liquid flotant a la part de baix, amb les quatre pestanyes principals del mòbil.",
+      "html": "<nav class=\"ds-tabbar\"><button class=\"ds-tab is-active\"><i></i><span>Jocs</span></button><button class=\"ds-tab\"><i></i><span>Estadístiques</span></button><button class=\"ds-tab\"><i></i><span>Social</span></button><button class=\"ds-tab\"><b class=\"ds-avatar\"></b><span>Perfil</span></button></nav>",
+      "css": ".ds-tabbar { position: fixed; left: 16px; right: 16px; bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px)); z-index: 1100; display: flex; align-items: stretch; gap: 4px; height: 62px; padding: 6px; border-radius: 26px; background: linear-gradient(160deg, rgba(255,255,255,0.62), rgba(255,255,255,0.36)); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.78); box-shadow: 0 18px 40px rgba(15,20,40,0.18), 0 4px 12px rgba(15,20,40,0.10), inset 0 1px 0 rgba(255,255,255,0.95); } .ds-tab { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; border-radius: 20px; background: transparent; font-family: \"SF Pro Display\", sans-serif; font-size: 10px; font-weight: 600; color: #1d1d1f; opacity: 0.72; cursor: pointer; } .ds-tab i { width: 20px; height: 20px; border-radius: 6px; background: currentColor; opacity: 0.8; } .ds-tab.is-active { color: #007AFF; opacity: 1; background: rgba(0,122,255,0.12); box-shadow: inset 0 0 0 1px rgba(0,122,255,0.22); } .ds-avatar { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.42); }"
     },
     {
       "name": "Segment de pestanyes",
@@ -227,7 +278,7 @@
   ],
   "narrative": {
     "northStar": "La finestra on juga la finestra",
-    "overview": "El producte és un catàleg enorme de jocs que es jugen dins d'un requadre. La metàfora és la **finestra**: el joc hi viu a dins, i tot el que hi ha al voltant —la barra, les categories, el menú— és **l'ampit i el vidre de la finestra**, no l'habitació. Això fixa una regla que governa tot el sistema: **el contingut és sòlid i el vidre és dels controls**. Les targetes, els títols i el text es pinten sobre el fons; el vidre només el duen les superfícies que floten per damunt (la barra, la tira de categories, el full del menú), i per això el vidre a iOS 26 no és un efecte decoratiu estèstic: és el material de la *capa de navegació*.\n\nHi ha dos llocs, i el sistema els tracta com a llocs diferents, no com un d adapts l'altre:\n\n- **L'escriptori** és una finestra gran i immobil: la barra és una píl·la translúcida penjada a dalt, centrada, amb el logotip, les pestanyes i els botons en fila. El vidre és fi i net (7 px de desfoque, 115 % de saturació), perquè al darrere hi ha una sola capa de contingut.\n- **El mòbil** és una finestra que es porta a la mà: la barra és una píl·la **flotant a la part de baix** (la zona del polze), amb un botó de menú circular a la dreta, i el menú és un **full compacte de 320 px que neix a la barra i puja** per damunt. Aquí el vidre és fort (24 px, 180 %), perquè hi ha contingut passant per sota i el control ha de continuar llegible.",
+    "overview": "El producte és un catàleg enorme de jocs que es jugen dins d'un requadre. La metàfora és la **finestra**: el joc hi viu a dins, i tot el que hi ha al voltant —la barra, les categories, el menú— és **l'ampit i el vidre de la finestra**, no l'habitació. Això fixa una regla que governa tot el sistema: **el contingut és sòlid i el vidre és dels controls**. Les targetes, els títols i el text es pinten sobre el fons; el vidre només el duen les superfícies que floten per damunt (la barra, la tira de categories, el full del menú), i per això el vidre a iOS 26 no és un efecte decoratiu estèstic: és el material de la *capa de navegació*.\n\nHi ha dos llocs, i el sistema els tracta com a llocs diferents, no com un d adapts l'altre:\n\n- **L'escriptori** és una finestra gran i immobil: la barra és una píl·la translúcida penjada a dalt, centrada, amb el logotip, les pestanyes i els botons en fila. El vidre és fi i net (7 px de desfoque, 115 % de saturació), perquè al darrere hi ha una sola capa de contingut.\n- **El mòbil** és una finestra que es porta a la mà: el **capçal** és una barra de vidre liquid **a dalt** (logotip a l'esquerra, botó de menú a la dreta), la **navegació principal** és una píl·la flotant **a la part de baix** (Jocs, Estadístiques, Social i Perfil), i els **filtres** viuen en un **full lateral de la dreta** de 340 px, a una capa molt alta. Aquí el vidre és fort (24 px, 180 %), perquè hi ha contingut passant per sota i el control ha de continuar llegible.",
     "keyCharacteristics": [
       "El vidre és dels controls, mai del contingut. Les targetes dels jocs no tenen `backdrop-filter`: el fons translúcid les fa flotar, el gruix de vidre el tenen només les superfícies de control.",
       "La geometria és la de la plataforma. 44 px de toc al mòbil, píldola i segment de pestanyes a l'escriptori, i el mateix llenguatge de vora arrodonida a les dues.",
@@ -235,30 +286,54 @@
       "Cap doble feina. Un sol model mental per a l'ús diari: prémer, jugar, tancar."
     ],
     "rules": [
-      { "name": "The One Blue Rule", "body": "Un sol color saturat a tota la interfície. Si un element és blau, és actiu o és una acció; si no, és estructura.", "section": "colors" },
-      { "name": "The Glass Is Not Content Rule", "body": "El contingut (targetes, títols, text del joc) no porta `backdrop-filter`. El vidre el porten les superfícies de control, i el seu cos ha de ser prou opac perquè el text es llegeixi sobre qualsevol fons.", "section": "colors" },
-      { "name": "The Layering Rule", "body": "El contingut és pla (la targeta té ombra només en passar el ratí, `0 16px 32px rgba(15,20,40,0.18)`, en un pseudo-element per no pintar-la dues vegades). Els controls són els únics que tenen ombra permanent.", "section": "elevation" },
-      { "name": "The Edge Fade Rule", "body": "Quan un element surt per sota d'un control, el contingut es difumina amb un degradat (`body::before`, 150 px, opacitat 0.72). Quan una llista es talla pel costat (les categories), la vora es difumina. La vora mai talla en sec. La vora que amaga contingut només hi és quan hi ha contingut per amagar (a la dreta de la tira de categories, només si encara queda per desplaçar; a l'esquerra, només si ja se n'ha desplaçat), i es fa amb una màscara, no amb un color opac per damunt: així el text s'esvaeix a poc a poc i la vora arrodonida de la càpsula de vidre queda sencera.", "section": "elevation" },
-      { "name": "The Opaque Fallback Rule", "body": "Quan no hi ha desfoque (mode rendiment, o navegador que no el suporta), el material no pot quedar translúcid: un cos semi-transparent sense desfoque deixa veure el contingut de fons a través del text. Per això `--liquid-*` (i `--glass-*`) tenen una variant **opaca** que conserva el color, la vora i la forma, i només deixa de ser transparent.", "section": "elevation" }
+      {
+        "name": "The One Blue Rule",
+        "body": "Un sol color saturat a tota la interfície. Si un element és blau, és actiu o és una acció; si no, és estructura.",
+        "section": "colors"
+      },
+      {
+        "name": "The Glass Is Not Content Rule",
+        "body": "El contingut (targetes, títols, text del joc) no porta `backdrop-filter`. El vidre el porten les superfícies de control, i el seu cos ha de ser prou opac perquè el text es llegeixi sobre qualsevol fons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Layering Rule",
+        "body": "El contingut és pla (la targeta té ombra només en passar el ratí, `0 16px 32px rgba(15,20,40,0.18)`, en un pseudo-element per no pintar-la dues vegades). Els controls són els únics que tenen ombra permanent.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Edge Fade Rule",
+        "body": "Quan un element surt per sota d'un control, el contingent es difumina amb un degradat (`body::before`). A dalt i a sota el fading no és igual, i no ha de ser-ho: sota el capçal (112 px, 55 %) el contingut es dissol a poc a poc i el vidre deixa veure què hi ha al darrere —és el que fa que el capçal sigui vidre i no una caixa—; sota la píl·la del peu (170 px, 92 %) el contingut s'esvaeix del tot, perquè allà el control ha de llegir-se per damunt de qualsevol cosa. Quan una llista es talla pel costat (les categories), la vora es difumina. La vora mai talla en sec. La vora que amaga contingut només hi és quan hi ha contingut per amagar (a la dreta de la tira de categories, només si encara queda per desplaçar; a l'esquerra, només si ja se n'ha desplaçat), i es fa amb una màscara, no amb un color opac per damunt: així el text s'esvaeix a poc a poc i la vora arrodonida de la càpsula de vidre queda sencera.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Opaque Fallback Rule",
+        "body": "Quan no hi ha desfoque (mode rendiment, o navegador que no el suporta), el material no pot quedar translúcid: un cos semi-transparent sense desfoque deixa veure el contingut de fons a través del text. Per això `--liquid-*` (i `--glass-*`) tenen una variant **opaca** que conserva el color, la vora i la forma, i només deixa de ser transparent.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do posar el control on el dit hi arriba: al mòbil, la barreixa de navegació viu al fons, no a dalt.",
-      "Do respectar els 44 px de toc a mòbil: files de menú i botó de menú.",
+      "Do posar el control on el dit hi arriba: al mòbil, la navegació principal (Jocs, Estadístiques, Social, Perfil) viu a la píl·la del fons.",
+      "Do deixar el capçal a dalt, per sota de l'àrea segura: la bateria, les dades i l'hora hi viuen, i res s'ha de ficar-hi a sota.",
+      "Do respectar els 44 px de toc a mòbil: files de menú i de filtre, i pestanyes.",
       "Do fer que el contingut que passa per sota d'un control es difumini, mai es talli en sec.",
       "Do mantenir el blau `--accent` com l'únic color saturat i l'únic que vol dir «actiu» o «acció».",
       "Do usar `--liquid-*` (cos, filtre de 24 px, vora lluminosa i brill especular) a la capa de navegació mòbil i `--glass-*` (filtre de 7 px) a l'escriptori.",
-      "Do respectar l'àrea segura (`env(safe-area-inset-*)`) i el marge de 12 px inferior de la barra.",
+      "Do respectar l'àrea segura (`env(safe-area-inset-*)`) als dos caps de la pantalla: el capçal a dalt i la píl·la a baix.",
       "Do donar al text de la interfície contrast sobre qualsevol fons: si el fons del menú és translúcid, el cos ha de ser prou opac.",
       "Do opacificar el material (`--liquid-*`, `--glass-*`) quan no hi ha desfoque: en mode rendiment, un cos translúcid deixa veure el contingut a través del text."
     ],
     "donts": [
       "Don't posar `backdrop-filter` al contingut (targetes, targetes de joc, títols): el vidre pertany a la capa de control.",
-      "Don't obrir el menú a sota de la barra a mòbil: un full que penja sota és una cortina, no un menú; ha de pujar des del botó que l'obre.",
-      "Don't deixar el desplegable de menú a tota l'amplada del mòbil: com a molt 320 px, ancorat a la dreta.",
+      "Don't obrir el menú com una cortina que baixa des de la capçalera: és un full lateral de la dreta, que neix sota el capçal.",
+      "Don't deixar el full a tota l'amplada del mòbil: com a molt 340 px, ancorat a la vora dreta.",
+      "Don't mantenir la tira de categories flotant al mòbil: allà els filtres són la llista del full lateral, i la píl·la del fons és la navegació.",
+      "Don't posar dues creus per tancar el mateix full: un sol control.",
       "Don't fer files de menú de menys de 44 px, ni text de menys de 16 px.",
-      "Don't allargar la barra quan s'obre el menú: 56 px sempre, i el que canvia és el full.",
+      "Don't allargar el capçal quan s'obre el full: 56 px sempre, i el que canvia és el full.",
       "Don't afegir un segon color saturat: l'accent blau és l'únic.",
       "Don't carregar el vídeo d'una miniatura abans que el ratí hi arribi."
     ]
-  }
+  },
+  "components_meta": {}
 }

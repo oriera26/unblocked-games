@@ -72,9 +72,10 @@ function categoryText(category) {
  */
 export function renderCategories(onSelect) {
     const wrapper = $('pillWrapper');
-    if (!wrapper) return;
+    const list = $('filterList');
+    if (!wrapper && !list) return;
 
-    wrapper.replaceChildren();
+    wrapper?.replaceChildren();
 
     // `replaceChildren` s'emporta també el fons que remarca la categoria
     // activa, i `moveActivePill` el necessita per pintar-lo sota la
@@ -82,22 +83,65 @@ export function renderCategories(onSelect) {
     const activeBg = document.createElement('div');
     activeBg.className = 'category-active-bg';
     activeBg.id = 'activePill';
-    wrapper.appendChild(activeBg);
+    wrapper?.appendChild(activeBg);
+
+    list?.replaceChildren();
 
     for (const category of CATEGORIES) {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'category-item';
-        pill.id = `cat-${category.id}`;
-        pill.setAttribute('aria-pressed', String(category.id === filters.category));
-        pill.innerHTML = `${iconMarkup(category.icon, { size: 13 })}<span>${categoryText(category)}</span>`;
-        pill.addEventListener('click', () => onSelect(category.id));
+        const active = category.id === filters.category;
 
-        wrapper.appendChild(pill);
+        /* La píldora de l'escriptori. */
+        if (wrapper) {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'category-item';
+            pill.id = `cat-${category.id}`;
+            pill.setAttribute('aria-pressed', String(active));
+            pill.innerHTML = `${iconMarkup(category.icon, { size: 13 })}<span>${categoryText(category)}</span>`;
+            pill.addEventListener('click', () => onSelect(category.id));
+
+            wrapper.appendChild(pill);
+        }
+
+        /* La fila del full lateral del mòbil: icona, nom i fletxa.
+           L'activa és la que es veu en blau i en negreta. */
+        if (list) {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'filter-row';
+            row.dataset.category = category.id;
+            row.setAttribute('aria-pressed', String(active));
+            row.innerHTML =
+                `<span class="filter-row-icon">${iconMarkup(category.icon, { size: 18 })}</span>` +
+                `<span class="filter-row-label">${categoryText(category)}</span>` +
+                '<svg class="filter-row-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" ' +
+                'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+                'stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+            row.addEventListener('click', () => onSelect(category.id));
+
+            list.appendChild(row);
+        }
     }
 
     watchPills();
     watchCategoryScroll();
+    syncFilterRows();
+}
+
+/**
+ * Marca la fila activa del full lateral.
+ *
+ * La fila activa és la que té el nom en blau i en negreta, i la icona
+ * en blau: és el que diu a l'ull «ara estàs filtrant per això».
+ *
+ * @param {string} [categoryId] la categoria activa; per defecte, la del filtre
+ */
+function syncFilterRows(categoryId = filters.category) {
+    for (const row of document.querySelectorAll('.filter-row')) {
+        const active = row.dataset.category === categoryId;
+        row.classList.toggle('active', active);
+        row.setAttribute('aria-pressed', String(active));
+    }
 }
 
 /* ================================================================
@@ -174,6 +218,7 @@ export function setActiveCategory(categoryId) {
         pill.classList.toggle('active', active);
         pill.setAttribute('aria-pressed', String(active));
     }
+    syncFilterRows(categoryId);
     moveActivePill();
     observePills();
 }

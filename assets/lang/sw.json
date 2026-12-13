@@ -223,5 +223,7 @@
   "nav.theme": "Badilisha mandhari",
   "nav.settings": "Mipangilio",
   "nav.back": "Rudi",
-  "nav.sync": "Sawazisha"
+  "nav.sync": "Sawazisha",
+  "nav.filters": "Makundi",
+  "nav.profileShort": "Wasifu"
 }

@@ -223,5 +223,7 @@
   "nav.theme": "Vaihda teema",
   "nav.settings": "Asetukset",
   "nav.back": "Takaisin",
-  "nav.sync": "Synkronoi"
+  "nav.sync": "Synkronoi",
+  "nav.filters": "Luokat",
+  "nav.profileShort": "Profiili"
 }

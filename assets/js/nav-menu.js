@@ -1,19 +1,21 @@
 /* nav-menu.js · el menú del nav en mòbil.
  *
- * A ≤640px el nav es redueix al logotip i al botó de tres línies. En
- * tocar-lo s'obre un desplegable compacte amb totes les opcions: el
- * segment de pestanyes (Jocs, Estadístiques, Social) i les files
- * (perfil, cerca, sincronització, tema i configuració).
+ * A ≤640px el nav es redueix al logotip i al botó de tres línies, a
+ * dalt de la pantalla. En tocar-lo s'obre un full LATERAL a la dreta,
+ * a una capa molt alta, amb els filtres (les categories) i la resta
+ * de botons (cerca, sincronització, tema i configuració).
  *
  * La configuració és un desplegable dins d'un altre: en prémer
- * «Configuració» el desplegable sencer es converteix en la
- * configuració, i el botó de plegar (la fletxa del capdamunt) torna
- * al menú anterior.
+ * «Configuració» el full sencer es converteix en la configuració, i
+ * el botó de plegar (la fletxa del capdamunt) torna al menú anterior.
  *
- * El menú es tanca amb el mateix botó, amb un clic fora, amb Escape
- * i en canviar de pestanya. I en passar a una pantalla de més de
- * 640px es tanca sol, perquè allà el nav ja hi cab sencer i el menú
- * no té sentit.
+ * El menú es tanca amb el mateix botó, amb el botó de tancar, amb un
+ * clic al vel, amb un clic fora, amb Escape i en canviar de pestanya.
+ * I en passar a una pantalla de més de 640px es tanca sol, perquè
+ * allà el nav ja hi cab sencer i el menú no té sentit.
+ *
+ * La barra de pestanyes del fons (`.tab-bar`) és una altra cosa: la
+ * navegació principal del mòbil, que no s'obre ni es tanca.
  */
 import { moveNavPill } from './router.js';
 
@@ -74,6 +76,16 @@ export function initNavMenu() {
 
     burger.addEventListener('click', toggle);
 
+    /* Triar un filtre tanca el full: el que es volia era filtrar, i
+       el resultat ha de poder-se veure. Es tanca en el torn següent
+       perquè el filtrat s'apliqui primer. */
+    document.getElementById('filterList')?.addEventListener('click', () => {
+        setTimeout(close, 0);
+    });
+
+    /* El vel: tocar-lo tanca el full. */
+    document.getElementById('sheetBackdrop')?.addEventListener('click', close);
+
     /* --- La configuració, un desplegable dins del desplegable ---
        Quan el panell de configuració s'obre, el desplegable del nav
        es converteix en la configuració (i no en el menú amb la
@@ -126,4 +138,31 @@ export function initNavMenu() {
     const alCanviar = () => { if (ample.matches) close(); };
     if (typeof ample.addEventListener === 'function') ample.addEventListener('change', alCanviar);
     else ample.addListener(alCanviar);
+}
+
+/**
+ * Prepara la barra de pestanyes del fons (`.tab-bar`).
+ *
+ * Són les quatre pestanyes principals del mòbil: Jocs, Estadístiques,
+ * Social i Perfil. Les tres primeres tenen el seu propi routing (el
+ * mateix `go()` que les pestanyes de la barra d'escriptori); el perfil
+ * obre el diàleg del compte, que és el que obria el botó del compte
+ * del nav.
+ *
+ * @returns {void}
+ */
+export function initTabBar() {
+    const bar = document.getElementById('tabBar');
+    if (!bar) return;
+
+    /* El perfil obre el mateix diàleg que el botó del compte. */
+    const profile = document.getElementById('tabProfile');
+    const account = document.getElementById('accountBtn');
+    if (profile && account) {
+        profile.addEventListener('click', () => account.click());
+    } else if (profile && !account) {
+        /* Sense configuració de Firebase no hi ha compte: la pestanya
+           no té res a obrir, així que no es mostra. */
+        profile.remove();
+    }
 }

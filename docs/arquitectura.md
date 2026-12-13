@@ -35,11 +35,18 @@ amb `defer`, i el manifest i la CSP hi són declarats.
 El nav té tres parts: el logotip (`nav-left`), les pestanyes (`nav-center`) i
 els botons (`nav-right`). Les dues darreres van dins d'un `nav-panel`, que a
 l'escriptori fa `display: contents` (és a dir, no hi ha cap caixa: el nav
-continua sent una sola fila) i al mòbil és el **full compacte de vidre que
-surt per damunt de la barra flotant del fons**, amb totes les opcions dins.
+continua sent una sola fila) i al mòbil és el **full lateral de vidre que
+neix sota el capçal i s'obre a la vora dreta**, amb totes les opcions dins.
 La configuració s'hi obre com un desplegable més: al mòbil el panell de
 configuració surt del fluxu del botó (`display: contents`) i ocupa tota
 l'amplada del full.
+
+A sota del nav hi ha la **píl·la de pestanyes del mòbil** (`#tabBar`): Jocs,
+Estadístiques, Social i Perfil. És la navegació principal del telèfon i no
+existeix a l'escriptori, on el segment blau del nav fa la mateixa feina. La
+tira de categories (`#categoryContainer`) es crea dues vegades des del mateix
+catàleg `CATEGORIES`: en píldores a l'escriptori i en files `[Icona] Nom >`
+per al mòbil; al mòbil la tira es queda amagada (`display: none`).
 
 ### La interfície mòbil: patrons d'iOS
 
@@ -48,13 +55,14 @@ adaptació del disseny d'escriptori:
 
 | Patró | Com s'aplica aquí |
 | --- | --- |
-| Els controls surten per damunt del contingut | La barra i la tira de categories són fixes i floten; el contingut hi passa per sota i s'esvaeix a la vora |
-| La zona del polze | La barra és una píl·la flotant **a la part de baix** (16 px laterals, 12 px de marge inferior, àrea segura respectada) |
-| Menús, no cortines | El menú és un full de com a molt **320 px** ancorat al botó de menú, i **neix a la barra i puja** (`bottom: calc(100% + 10px)`) |
-| Objectius de toc de 44 pt | Les files del menú i el botó de menú fan 44 px |
-| Llista, no pàgina | Les files són llistes amb icona, text de 16 px i accessori a la dreta (la versió, la fletxa de la configuració) |
-| Material de vidre | `--liquid-*` (main.css): cos translúcid, desfoque fort, vora lluminosa i brill especular. El vidre és de la **capa de navegació**, no del contingut |
-| Vora en desplaçar-se | El contingut es difumina sota la barra, i la tira de categories es difumina als extrems que amaguen contingut: a la dreta només si encara queda per desplaçar, a l'esquerra només si ja se n'ha desplaçat. La difuminació es fa amb una **màscara**, no amb un color opac, perquè la vora arrodonida de la càpsula de vidre quedi sencera (`syncCategoryEdges`, `assets/js/ui.js`) |
+| Els controls surten per damunt del contingut | El capçal (dalt) i la píl·la de pestanyes (fons) són fixes i floten; el contingut hi passa per sota i s'esvaeix a la vora |
+| La zona del polze | La navegació principal és la píl·la flotant **a la part de baix** (Jocs, Estadístiques, Social i Perfil; 16 px laterals, 12 px de marge inferior, àrea segura respectada) |
+| El capçal no tapa el sistema | El capçal és a dalt, però **sota l'àrea segura** (`env(safe-area-inset-top)`): ni la bateria, ni les dades, ni l'hora hi cauen a sota |
+| Menús, no cortines | El menú és un **full lateral de com a molt 340 px** (88 vw), ancorat a la vora dreta, que neix sota el capçal i baixa fins al peu (`z-index: 1250`). El vel (`#sheetBackdrop`, `z-index: 1150`) ennoga el contingut i el tanca |
+| Objectius de toc de 44 pt | Les files del menú, les files de filtre i el botó de menú fan 44 px |
+| Llista, no pàgina | Les files són llistes amb icona, text de 16 px i accessori a la dreta (la versió, la fletxa de la configuració). Les files de filtre porten `[Icona] Nom >`, i l'activa va en blau i en negreta |
+| Material de vidre | `--liquid-*` (main.css): cos translúcid, desfoque fort, vora lluminosa i brill especular. S'aplica al capçal, a la píl·la de pestanyes i al full lateral. El vidre és de la **capa de navegació**, no del contingut |
+| Vora en desplaçar-se | El contingut es difumina sota el capçal i sota la píl·la (`body::before`), i la tira de categories es difumina als extrems que amaguen contingut: a la dreta només si encara queda per desplaçar, a l'esquerra només si ja se n'ha desplaçat. La difuminació es fa amb una **màscara**, no amb un color opac, perquè la vora arrodonida de la càpsula de vidre quedi sencera (`syncCategoryEdges`, `assets/js/ui.js`) |
 
 L'escriptori no canvia: la barra continua a dalt, centrada, amb el logotip,
 les tres pestanyes i els botons a la dreta.
@@ -74,11 +82,11 @@ responsabilitat:
 | `main.js` | Arrencada, filtres, obertura del joc demanat per l'URL |
 | `catalogue.js` | Construeix el llistat final: neteja els noms, elimina duplicats i posa els jocs de Poki al final |
 | `gameList.js`, `gameList-ugs.js` | Les dades del catàleg (4522 entrades) |
-| `ui.js` | Dibuixa targetes, cerca, categories i Infinite scroll |
+| `ui.js` | Dibuixa targetes, cerca, la llista de filtres (píldores a l'escriptori, files al mòbil) i Infinite scroll |
 | `player.js` | Obre el joc dins del modal, decideix l'aïllament i gestiona el volum |
 | `modal-controls.js` | Els botons del modal només quan es mou el ratí |
-| `router.js` | Les vistes (`arcade`, `stats`, `404`) sense recàrrega |
-| `nav-menu.js` | El desplegable del nav al mòbil (logotip + botó de tres línies) |
+| `router.js` | Les vistes (`arcade`, `stats`, `social`, `profile`, `404`) sense recàrrega i el canvi de pestanya a la píl·la del mòbil |
+| `nav-menu.js` | El capçal i el full lateral del mòbil (logotip + botó de menú), la píl·la de pestanyes i el vel que tanca el full |
 | `grid-fit.js` | El topall de la mida de les targetes de la graella |
 | `state.js` | Progrés, favorits i ratxa al `localStorage` |
 | `volume.js`, `game-volume.js` | El volum de cada joc, dins i fora del requadre |

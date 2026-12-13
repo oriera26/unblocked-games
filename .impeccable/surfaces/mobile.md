@@ -10,9 +10,9 @@ related_targets: []
 ## Abast
 
 La capa de navegació i de control del catàleg en pantalles de telèfon i
-tauleta: la barra flotant, la tira de categories, el full del menú i el
-desplegable de configuració que hi viu a dins. L'escriptori (≥641 px) **no
-hi cau**: la seva barra, a dalt, es manté tal com és.
+tauleta: el capçal de dalt, la píl·la de pestanyes del fons, el full lateral
+de filtres i el desplegable de configuració que hi viu a dins. L'escriptori
+(≥641 px) **no hi cau**: la seva barra, a dalt, es manté tal com és.
 
 ## Mode
 
@@ -47,9 +47,9 @@ les 4.522 entrades del catàleg són el contingut.
 ## Direcció
 
 Interfície mòbil pròpia, construïda sobre els patrons d'Apple (iOS 26):
-control a la zona del polze, menús i no cortines, objectius de toc de 44 pt,
-llistes amb icona i text de 16 px, i vidre liquid només a la capa de
-navegació.
+navegació principal a la zona del polze, capçal a dalt sota l'àrea segura,
+menús laterals i no cortines, objectius de toc de 44 pt, llistes amb icona i
+text de 16 px, i vidre liquid només a la capa de navegació.
 
 ## Decisions obertes
 
@@ -61,11 +61,14 @@ brief i es declara així al lliurament.
 
 **THESIS:** A mòbil, la navegació ha de ser un objecte que es té a mà, no una
 barra que s'ha d'arribar. La idea que aquesta superfície té és la **finestra
-de vidre flotant**: una píl·la de vidre liquid a la part de baix de la
-pantalla que conté el logotip i un sol botó, i un full compacte que neix
-d'aquest botó i puja. El tòpic per defecte que rebutja és el menú desplegable
-de cortina —la fulla que baixa des de la capçalera i tapa la pantalla— i
-també el tauler d'escriptori estret: aquí no hi ha cap barra superior ni cap
+de vidre flotant**: un capçal de vidre liquid a dalt, sota l'àrea segura,
+amb el logotip i un sol botó de menú, i una píl·la de pestanyes al fons, a la
+zona del polze, on hi arriba el dit sense grimpar pel capdamunt. Els filtres
+no ocupen cap espai al costat del contingut: viuen en un **full lateral de
+la dreta**, a una capa molt alta, que neix sota el capçal. El tòpic per
+defecte que rebutja és el menú desplegable de cortina —la fulla que baixa
+des de la capçalera i tapa la pantalla—, la tira de categories flotant que
+apunta al contingut i també el tauler d'escriptori estret: aquí no hi ha cap
 rejilla de botons.
 
 **OWN-WORLD:** Material de vidre liquid, no «glassmorphism» de plantilla:
@@ -74,35 +77,41 @@ cos translúcid amb un lleu gradient de llum que entra per dalt, desfoque de
 interior. La paleta és restringida: un sol accent saturat (el blau
 `#007AFF`, que passa a `#0A84FF` en fosc), fons fred `#eef1f6` i `#05060a`,
 vidre de blanc al 62 % a la llum i gris fred al 74 % a la fosc. Les formes
-són píl·la (28 px) per a la barra, full (24 px) per al menú, control (12 px)
-per a les files i quadrat (14 px) per a les targetes. La tipografia és SF Pro
-Display local, i al mòbil el text de llista puja a 16 px.
+són píl·la (28 px) per al capçal, píl·la (26 px) per a la barra de pestanyes,
+full (24 px) per al menú lateral, control (12 px) per a les files i quadrat
+(14 px) per a les targetes. La tipografia és SF Pro Display local, i al mòbil
+el text de llista puja a 16 px.
 
-**STORY:** qui obre el lloc veu el catàleg a pantalla completa i una única
-píl·la de vidre a la part de baix: res li indica que hi hagi un menú, però
-quan toca el botó de tres línies veu que el full puja per damunt de la
-barra, estret, alineat a la dreta, amb files que es toquen amb un dit. Creu:
-aquí hi ha un lloc on premer, i és al seu abast. En prémer «Configuració»,
-el full es converteix en la configuració, amb fletxa de retorn: la pantalla
-no canvia, el contingut del full canvia. Al final creu que el lloc està fet
-per a ell, no que és una pàgina web petita.
+**STORY:** qui obre el lloc veu el catàleg a pantalla completa, un capçal de
+vidre a dalt (logotip a l'esquerra, botó de tres línies a la dreta) i una
+píl·la de pestanyes al peu (Jocs, Estadístiques, Social, Perfil): la
+navegació principal és al seu abast, sense grimpar. Res li indica que hi hagi
+un filtre, però quan toca el botó de tres línies veu que el full lateral
+neix a la dreta, a una capa molt alta, amb files d'icona, nom i fletxa que
+es toquen amb un dit. Creu: aquí hi ha un lloc on premer, i és al seu abast.
+En prémer «Configuració», el full es converteix en la configuració, amb
+fletxa de retorn: la pantalla no canvia, el contingut del full canvia. Al
+final creu que el lloc està fet per a ell, no que és una pàgina web petita.
 
 **FIRST VIEWPORT:** la primera pantalla és el catàleg, sense cap capçalera
 ni cartell: les targetes ocupen tota l'amplada útil amb 14 px de marge
-lateral i comencen a 12 px sota la franja segura. A la part de baix, la
-píl·la de vidre (358 px d'amplada, 56 px d'alçada, 16 px de marge lateral,
-12 px de marge inferior) porta el logotip a l'esquerra i el botó circular de
-44 px a la dreta. Just 10 px per damunt, la tira de categories (358×35 px),
-desplaçable, amb la vora dreta difuminada. L'acció principal —obrir un joc—
-és a les targetes, a la part superior del contingut, no pas a la barra.
+lateral i comencen sota el capçal. A dalt, el capçal de vidre (358 px
+d'amplada, 56 px d'alçada, 16 px de marge lateral, sota l'àrea segura) porta
+el logotip a l'esquerra i el botó circular de 44 px a la dreta. A la part de
+baix, la píl·la de pestanyes (358 px d'amplada, 62 px d'alçada, 16 px de
+marge lateral, 12 px de marge inferior) porta les quatre pestanyes i l'avatar
+al Perfil. Cap tira de categories: els filtres són la llista del full
+lateral. L'acció principal —obrir un joc— és a les targetes, no pas a la
+barra.
 
-**FORM:** forma escollida: superfícies de control flotants (capa de
-navegació) amb full desplegable ancorat. Posició a la llista de formes:
-tercer lloc, després de la graella i de la targeta. seed: none (pinned) —
-la direcció està fixada pel brief de l'usuari («directrius d'Apple», «iOS 26
-/ Liquid Glass», «menú per sobre de la navbar i estret»), que fixen el món
-visual sencer i el tipus de superfície, de manera que la roda de conceptes
-no es va fer.
+**FORM:** forma escollida: superfícies de control flotants (capçal a dalt i
+píl·la de pestanyes al fons) amb full lateral ancorat a la vora dreta.
+Posició a la llista de formes: tercer lloc, després de la graella i de la
+targeta. seed: none (pinned) — la direcció està fixada pel brief de l'usuari
+(«directrius d'Apple», «iOS 26 / Liquid Glass», «the tab bar should be a
+floating pill at the bottom», «menú lateral dret a capa molt alta»), que
+fixen el món visual sencer i el tipus de superfície, de manera que la roda de
+conceptes no es va fer.
 
 **FINISH:** "unreviewed and undocumented is unfinished; this build ends with
 the finish review, the verdict, DESIGN.md, and every shipping raster carrying

@@ -223,5 +223,7 @@
   "nav.theme": "החלפת ערכת נושא",
   "nav.settings": "הגדרות",
   "nav.back": "חזרה",
-  "nav.sync": "סנכרון"
+  "nav.sync": "סנכרון",
+  "nav.filters": "קטגוריות",
+  "nav.profileShort": "פרופיל"
 }

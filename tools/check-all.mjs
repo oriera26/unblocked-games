@@ -22,9 +22,10 @@
  *      publiquin existents i no deixin cap joc remot al lloc.
  *  14. Que la maquetació estigui bé: el CSS es parseja, la graella
  *      omple l'amplada sense forats, les targetes 2x2 ocupen el doble
- *      i el nav del mòbil es redueix al logotip i al botó de menú.
+ *      i el mòbil té capçal a dalt, píl·la de pestanyes al fons i full
+ *      lateral de filtres.
  *  15. Que la maquetació es pugui comprovar en un navegador de veritat
- *      (75 comprovacions a sis amplades).
+ *      (107 comprovacions a sis amplades).
  *  16. Que les portades siguen totes locals (cap adreça externa), amb
  *      la versió de 150 px i el LQIP dins de la franja de mida.
  *  17. Que els recursos lleugers (fonts WOFF2, subconjunt de Lucide,
@@ -557,7 +558,7 @@ await check('14. El lloc publicat: precache i exclusions coherents', async () =>
     return `${urls.length} al precache, ${exclusions.length} exclusions, ${REMOTE_GAMES.size} jocs remots`;
 });
 
-await check('15. Maquetació: la graella, les targetes 2x2 i el nav del mòbil', async () => {
+await check('15. Maquetació: la graella, les targetes 2x2 i la interfície mòbil', async () => {
     /* La prova de maquetació necessita un navegador (Edge instal·lat),
        així que es deixa fora de la resta: si en aquest ordinador no
        hi ha navegador, la comprovació no ha de fer fallar totes les

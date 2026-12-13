@@ -223,5 +223,7 @@
   "nav.theme": "Αλλαγή θέματος",
   "nav.settings": "Ρυθμίσεις",
   "nav.back": "Πίσω",
-  "nav.sync": "Συγχρονισμός"
+  "nav.sync": "Συγχρονισμός",
+  "nav.filters": "Κατηγορίες",
+  "nav.profileShort": "Προφίλ"
 }

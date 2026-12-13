@@ -39,7 +39,7 @@ import { startDetection } from './detection.js';
 import { initI18n, onLangChange, t } from './i18n.js';
 import { initPlayerMenu } from './volume.js';
 import { initModalControls } from './modal-controls.js';
-import { initNavMenu } from './nav-menu.js';
+import { initNavMenu, initTabBar } from './nav-menu.js';
 import { initGridFit } from './grid-fit.js';
 import { initUpdate } from './update.js';
 import { hideBootScreen } from './boot-screen.js';
@@ -725,9 +725,11 @@ async function start() {
     initGate();
     bindOfflineNotice();
 
-    /* El desplegable del nav (mòbil) i el topall de la mida de les
-       targetes: tots dos depenen de la mida de la finestra. */
+    /* El full lateral del nav (mòbil), la barra de pestanyes del fons
+       i el topall de la mida de les targetes: tots depenen de la mida
+       de la finestra. */
     initNavMenu();
+    initTabBar();
     initGridFit();
 
     initSettings();
