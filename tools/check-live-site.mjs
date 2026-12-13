@@ -143,7 +143,7 @@ if (!r.versio) avisos.push('el badge de versió és buit');
 
 await desk.close();
 
-/* El mòbil: el desplegable. */
+/* El mòbil: el capçal, la píl·la de pestanyes i el full lateral. */
 const mob = await page_setup();
 await mob.setViewportSize({ width: 390, height: 844 });
 await mob.goto(BASE + '/', { waitUntil: 'commit' });
@@ -152,25 +152,39 @@ await mob.waitForTimeout(2500);
 
 const nav = await mob.evaluate(() => {
     const boto = document.getElementById('navBurger');
-    const nav = document.querySelector('nav');
-    const altes = nav ? nav.getBoundingClientRect().height : 0;
     boto?.click();
-    return { altes, hiHaBoto: Boolean(boto) };
+    return { hiHaBoto: Boolean(boto) };
 });
 await mob.waitForTimeout(900);
 
 const menu = await mob.evaluate(() => {
     const nav = document.querySelector('nav');
-    /* Les files del desplegable: són les que tenen un text visible
-       dins del panell `#navMenu`. */
-    const files = [...document.querySelectorAll('#navMenu .nav-row-label')]
+    const sheet = document.getElementById('navMenu');
+    const p = sheet.getBoundingClientRect();
+    const capcal = document.querySelector('.nav-left').getBoundingClientRect();
+    const pila = document.getElementById('tabBar');
+    const pp = pila?.getBoundingClientRect();
+
+    /* Les files de filtre: icona, nom i fletxa. */
+    const files = [...document.querySelectorAll('#filterList .filter-row')]
         .filter((e) => e.offsetParent !== null)
         .map((e) => (e.textContent || '').trim().replace(/\s+/g, ' '))
         .filter(Boolean);
-    /* El camp de cerca ha de ser visible dins del desplegable. El
-       input és `#gameSearch` (classe `.search-bar`) dins de
-       `#searchContainer`; a l'escriptori està amagat darrere del botó
-       de la lupa, i al mòbil s'ha d'expandir. */
+    const activa = document.querySelector('#filterList .filter-row.active');
+    const activaCs = activa ? getComputedStyle(activa) : null;
+
+    /* Les pestanyes de la píl·la del peu. */
+    const pestanyes = [...document.querySelectorAll('#tabBar .tab-item')]
+        .filter((e) => e.offsetParent !== null);
+    const activaTab = document.querySelector('#tabBar .tab-item.is-active');
+
+    /* Un sol control de tancament: el botó de menú (que es converteix
+       en creu). El full no en té cap de propi. */
+    const tancadors = document.querySelectorAll('.sheet-close, #navClose').length;
+    const burger = document.getElementById('navBurger');
+    const burgerCs = burger ? getComputedStyle(burger) : null;
+
+    /* La cerca, dins del full. */
     const cerca = document.getElementById('gameSearch');
     const cercaVisible = Boolean(
         cerca &&
@@ -179,43 +193,79 @@ const menu = await mob.evaluate(() => {
         Number(getComputedStyle(cerca).opacity) > 0.5
     );
     const filaCerca = document.querySelector('#navMenu .nav-search-label');
-    /* La geometria del full del menú: ha de sortir per damunt de la
-       barra flotant (que és al fons) i ser estret. */
-    const p = document.getElementById('navMenu').getBoundingClientRect();
-    const n = nav?.getBoundingClientRect();
+
     return {
         obert: nav?.classList.contains('menu-open') ?? false,
         files: [...new Set(files)],
-        cercaVisible,
-        cercaText: filaCerca?.textContent?.trim() || '',
-        altes: nav ? Math.round(nav.getBoundingClientRect().height) : 0,
-        perSobre: n ? p.bottom <= n.top + 2 : false,
+        activa: activa ? (activa.textContent || '').trim().replace(/\s+/g, ' ') : '',
+        activaBlau: activaCs ? activaCs.color : '',
+        activaNegreta: activaCs ? Number(activaCs.fontWeight) >= 600 : false,
+        pestanyes: pestanyes.length,
+        activaTab: activaTab ? (activaTab.textContent || '').trim().replace(/\s+/g, ' ') : '',
+        pilaVisible: Boolean(pp && pp.width > 0),
+        pilaAmple: pp ? Math.round(pp.width) : 0,
+        pilaBottom: pp ? Math.round(pp.bottom) : 0,
+        pantalla: window.innerHeight,
         ample: Math.round(p.width),
         amplePantalla: window.innerWidth,
-        navBottom: n ? Math.round(n.bottom) : 0,
-        pantalla: window.innerHeight
+        sheetRight: Math.round(p.right),
+        sheetTop: Math.round(p.top),
+        capcalBottom: Math.round(capcal.bottom),
+        capcalTop: Math.round(capcal.top),
+        tancadors,
+        burgerExpandit: burger?.getAttribute('aria-expanded') ?? '',
+        burgerBg: burgerCs?.backgroundColor ?? '',
+        cercaVisible,
+        cercaText: filaCerca?.textContent?.trim() || '',
+        desbordament:
+            document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+});
+
+/* El capçal i la píl·la han de continuar visibles en desplaçar-se. */
+await mob.evaluate(() => { document.getElementById('scrollContainer').scrollTop = 1200; });
+await mob.waitForTimeout(700);
+const desplacat = await mob.evaluate(() => {
+    const capcal = document.querySelector('.nav-left').getBoundingClientRect();
+    const pila = document.getElementById('tabBar').getBoundingClientRect();
+    return {
+        capcalVisible: capcal.top >= -2 && capcal.bottom <= window.innerHeight,
+        pilaVisible: pila.bottom <= window.innerHeight + 2 && pila.top >= 0,
+        capcalTop: Math.round(capcal.top),
+        pilaBottom: Math.round(pila.bottom)
     };
 });
 
 console.log(`  mòbil: botó de menú ${nav.hiHaBoto ? 'present' : 'ABSENT'}`);
-console.log(`  mòbil: desplegable ${menu.obert ? 'obert' : 'TANCAT'} · files: ${menu.files.join(' | ')}`);
+console.log(`  mòbil: full lateral ${menu.obert ? 'obert' : 'TANCAT'} · files: ${menu.files.join(' | ')}`);
+console.log(`  mòbil: filtre actiu «${menu.activa}» (${menu.activaBlau}, negreta: ${menu.activaNegreta ? 'sí' : 'no'})`);
+console.log(`  mòbil: píl·la de pestanyes ${menu.pilaVisible ? 'visible' : 'ABSENT'} · ${menu.pestanyes} pestanyes · activa «${menu.activaTab}»`);
+console.log(`  mòbil: la píl·la és al fons: ${menu.pilaBottom >= menu.pantalla - 30 ? 'sí' : 'NO'} (${menu.pilaBottom} de ${menu.pantalla})`);
+console.log(`  mòbil: el full és a la dreta: ${menu.sheetRight >= menu.amplePantalla - 1 ? 'sí' : 'NO'} · amplada ${menu.ample}px de ${menu.amplePantalla}px · capdamunt ${menu.sheetTop}px (capçal acaba a ${menu.capcalBottom}px)`);
+console.log(`  mòbil: controls de tancament duplicats: ${menu.tancadors} · botó de menú expandit: ${menu.burgerExpandit} (${menu.burgerBg})`);
 console.log(`  mòbil: camp de cerca visible: ${menu.cercaVisible ? 'sí' : 'NO'} (etiqueta: "${menu.cercaText}")`);
-console.log(`  mòbil: alçada de la navbar ${nav.altes} → ${menu.altes} px`);
-console.log(`  mòbil: el menú surt per damunt de la barra: ${menu.perSobre ? 'sí' : 'NO'} · amplada ${menu.ample}px de ${menu.amplePantalla}px`);
-console.log(`  mòbil: la barra és al fons: ${menu.navBottom >= menu.pantalla - 30 ? 'sí' : 'NO'} (${menu.navBottom} de ${menu.pantalla})`);
+console.log(`  mòbil: desbordament horitzontal: ${menu.desbordament} px`);
+console.log(`  mòbil: en desplaçar-se, capçal visible: ${desplacat.capcalVisible ? 'sí' : 'NO'} (top ${desplacat.capcalTop}px) · píl·la visible: ${desplacat.pilaVisible ? 'sí' : 'NO'} (bottom ${desplacat.pilaBottom}px)`);
 
 if (!nav.hiHaBoto) errors.push('a mòbil no hi ha botó de menú');
-if (!menu.obert) errors.push('a mòbil el desplegable no s\'obre');
-if (menu.files.length < 4) errors.push(`el desplegable només mostra ${menu.files.length} files`);
-if (!menu.cercaVisible) errors.push('a mòbil el camp de cerca no és visible');
-if (!menu.perSobre) errors.push('a mòbil el desplegable no surt per damunt de la navbar');
-if (menu.ample > 320) errors.push(`a mòbil el desplegable és massa ample (${menu.ample}px)`);
-if (menu.navBottom < menu.pantalla - 30) errors.push('a mòbil la navbar no és la pil·la flotant del fons');
-if (menu.altes !== nav.altes) {
-    avisos.push(`la navbar canvia d'alçada en obrir el menú (${nav.altes} → ${menu.altes})`);
+if (!menu.obert) errors.push('a mòbil el full lateral no s\'obre');
+if (menu.files.length < 9) errors.push(`el full lateral només mostra ${menu.files.length} files de filtre`);
+if (!menu.activaNegreta) errors.push('el filtre actiu del full no és en negreta');
+if (!/rgb\(\s*(0|10),\s*1[02]?[0-9]?/.test(menu.activaBlau) && !menu.activaBlau.includes('0, 122') && !menu.activaBlau.includes('10, 132')) {
+    errors.push(`el filtre actiu del full no és blau (${menu.activaBlau})`);
 }
-
-await mob.close();
+if (menu.pestanyes !== 4) errors.push(`la píl·la del mòbil té ${menu.pestanyes} pestanyes (calen 4)`);
+if (!menu.pilaVisible) errors.push('a mòbil no es veu la píl·la de pestanyes');
+if (menu.pilaBottom < menu.pantalla - 30) errors.push('a mòbil la píl·la de pestanyes no és al fons');
+if (menu.ample > 340) errors.push(`a mòbil el full lateral és massa ample (${menu.ample}px)`);
+if (menu.sheetRight < menu.amplePantalla - 1) errors.push('a mòbil el full lateral no és a la vora dreta');
+if (menu.sheetTop < menu.capcalBottom) errors.push('a mòbil el full lateral comença per sobre del capçal');
+if (menu.tancadors !== 0) errors.push(`hi ha ${menu.tancadors} controls de tancament duplicats al full`);
+if (menu.burgerExpandit !== 'true') errors.push('el botó de menú no es converteix en creu quan el full s\'obre');
+if (!menu.cercaVisible) errors.push('a mòbil el camp de cerca no és visible');
+if (menu.desbordament > 0) errors.push(`a mòbil la pàgina desborda ${menu.desbordament} px en horitzontal`);
+if (!desplacat.capcalVisible) errors.push('a mòbil el capçal no continua visible en desplaçar-se');
+if (!desplacat.pilaVisible) errors.push('a mòbil la píl·la no continua visible en desplaçar-se');
 await browser.close();
 
 /* --- El resultat ----------------------------------------------------- */
