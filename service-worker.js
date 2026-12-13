@@ -254,12 +254,32 @@ async function precacheResources() {
     const cache = await caches.open(staticCache);
     const failures = [];
     await Promise.all(
-        PRECACHE_URLS.map((url) =>
-            cache.add(url).catch((err) => {
+        PRECACHE_URLS.map(async (url) => {
+            try {
+                await cache.add(url);
+
+                /* `cache.add()` no s'hi fixa: hi desa el cos tal qual,
+                   encara que sigui de zero bytes. GitHub Pages deixa a la
+                   seva CDN entrades buides just després d'un
+                   desplegament, i un `index.html` buit a la cau deixa el
+                   lloc sense catalleg fins que la versió de la cache
+                   canvia. Aquí es mira què ha quedat desat i, si és
+                   buit, es treu: l'HTML i els mòduls tornaran de la
+                   xarxa, que és on estan bé. */
+                const desada = await cache.match(url);
+                if (desada) {
+                    const cos = await desada.arrayBuffer();
+                    if (!cos.byteLength) {
+                        await cache.delete(url);
+                        throw new Error('la resposta és buida');
+                    }
+                }
+            } catch (err) {
                 failures.push(url);
+                await cache.delete(url).catch(() => {});
                 console.warn('[SW] No s\'ha pogut precachejar:', url, err);
-            })
-        )
+            }
+        })
     );
     if (failures.length) {
         console.warn(`[SW] precache incomplet (${failures.length}):`, failures.join(', '));
@@ -569,12 +589,19 @@ async function downloadOffline(absUrl, client) {
 async function serveImage(request, event) {
     const { runtime: runtimeCache } = await getCacheNames();
     const cache = await caches.open(runtimeCache);
-    const cached = await cache.match(request);
+    let cached = await cache.match(request);
+
+    /* Una portada buida a la cau és un requadre trencat a la targeta:
+       es treu i es torna a demanar a la xarxa. */
+    if (cached && respostaBuida(cached)) {
+        await cache.delete(request).catch(() => {});
+        cached = null;
+    }
 
     if (cached && Date.now() - dateOf(cached) < IMAGE_REVALIDATE_MS) return cached;
 
     const network = fetch(request).then((response) => {
-        if (response && response.ok) {
+        if (response && response.ok && !respostaBuida(response)) {
             keepAlive(
                 event,
                 cache
@@ -604,12 +631,19 @@ async function serveImage(request, event) {
  */
 async function serveLQIP(request, event) {
     const cache = await caches.open(LQIP_CACHE);
-    const cached = await cache.match(request);
+    let cached = await cache.match(request);
+
+    /* Un LQIP buit és un requadre gris que no s'acaba mai: es treu. */
+    if (cached && respostaBuida(cached)) {
+        await cache.delete(request).catch(() => {});
+        cached = null;
+    }
+
     if (cached) return cached;
 
     try {
         const response = await fetch(request);
-        if (response && response.ok) {
+        if (response && response.ok && !respostaBuida(response)) {
             keepAlive(event, cache.put(request, response.clone()));
         }
         return response;
@@ -621,6 +655,31 @@ async function serveLQIP(request, event) {
 /** Quan es va rebre una resposta (0 si la capçalera no ho diu). */
 function dateOf(response) {
     return Date.parse(response.headers.get('date') || '') || 0;
+}
+
+/**
+ * Una resposta buida no serveix de res i, sobretot, no es pot deixar
+ * a la memòria cau.
+ *
+ * GitHub Pages, just després d'un desplegament, deixa a la seva CDN
+ * algunes entrades amb el cos buit: HTTP 200 amb zero bytes. Si es
+ * desen així, el navegador es queda amb un fitxer buit i el lloc deixa
+ * de funcionar fins que canvia la versió de la cache, perquè la
+ * resposta buida té «prioritat» sobre la de la xarxa (l'HTML queda
+ * en blanc, el CSS no s'aplica, el mòdul del catàleg no carrega i la
+ * pàgina cau al text «El catàleg no s'ha pogut carregar»).
+ *
+ * Ara, abans de desar res, es mira si la resposta té cos; si és buida
+ * es rebutja i es torna a demanar a la xarxa.
+ *
+ * @param {Response} response
+ * @returns {boolean} true si la resposta no té cos
+ */
+function respostaBuida(response) {
+    if (!response) return true;
+    const len = response.headers.get('content-length');
+    if (len !== null && len !== '') return Number(len) === 0;
+    return false;
 }
 
 /**
@@ -748,7 +807,7 @@ async function serveNavigation(request, event) {
     try {
         const response = await fetch(request);
 
-        if (response && response.ok) {
+        if (response && response.ok && !respostaBuida(response)) {
             const copy = response.clone();
             keepAlive(
                 event,
@@ -757,12 +816,23 @@ async function serveNavigation(request, event) {
                     .then((cache) => cache.put(request, copy))
                     .then(() => trimCache(names.runtime, RUNTIME_CACHE_MAX))
             );
+        } else if (response && response.ok) {
+            /* La CDN ha servit la pàgina buida. Millor la còpia que hi
+               ha a la memòria cau (si en té) que no una pàgina en blanc. */
+            const desada = await caches.match(request, { ignoreVary: true });
+            if (desada && !respostaBuida(desada)) {
+                return isolated ? withIsolation(desada) : desada;
+            }
         }
 
         return isolated ? withIsolation(response) : response;
     } catch (err) {
         const cached = await caches.match(request, { ignoreVary: true });
-        if (cached) return isolated ? withIsolation(cached) : cached;
+        /* Un HTML buit a la cau és pitjor que no tenir-ne: es passa de
+           llarg i es torna a demanar a la xarxa. */
+        if (cached && !respostaBuida(cached)) {
+            return isolated ? withIsolation(cached) : cached;
+        }
 
         const offline = await caches.match(rel('./offline.html'), { ignoreVary: true });
         return offline || offlineFallbackResponse();
@@ -851,10 +921,17 @@ function withIsolation(response) {
 async function serveAsset(request, event) {
     const names = await getCacheNames();
     const cache = await caches.open(names.runtime);
-    const cached = await cache.match(request);
+    let cached = await cache.match(request);
+
+    /* Una entrada buida a la cau no serveix de res: es treu i es torna
+       a demanar a la xarxa. */
+    if (cached && respostaBuida(cached)) {
+        await cache.delete(request).catch(() => {});
+        cached = null;
+    }
 
     const network = fetch(request).then((response) => {
-        if (response && response.ok) {
+        if (response && response.ok && !respostaBuida(response)) {
             keepAlive(
                 event,
                 cache

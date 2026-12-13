@@ -236,6 +236,42 @@ comproven el resultat de debò:
 - **Release**: si un dels dos compilats falla, no hi ha tag ni release, i
   el número de versió es queda gastat per a la següent.
 
+## Quan la CDN serveix fitxers buits
+
+GitHub Pages, just després d'un desplegament, deixa a la seva CDN
+algunes entrades amb el cos buit: HTTP 200 amb zero bytes. No és un
+error del repositori ni del workflow — el fitxer publicat és correcte
+— sinó de la memòria cau del CDN, i l'entrada buida expira sola (el
+`cache-control` és de deu minuts).
+
+Sembla petit, però no ho és: si el mòdul principal arriba buit,
+`main.js` no es pot executar i el lloc mostra l'avís «El catàleg no s'ha
+pogut carregar» en lloc del catàleg.
+
+Per això el lloc es deixa curat davant d'això:
+
+- **El service worker no desa mai una resposta buida.** Abans de
+  posar res a la memòria cau, mira que la resposta tingui cos; si és
+  buida, la rebutja i la torna a demanar. Això és el que més importa:
+  un HTML buit a la cau deixa el lloc sense catàleg fins que canvia la
+  versió de la cache, perquè la resposta buida té «prioritat» sobre
+  la de la xarxa.
+- **El pla B es reinicia sol.** `boot-watch.js` (un script clàssic, que
+  corre encara que els mòduls no puguin) detecta que l'aplicació no
+  ha arrencat, i com que la xarxa hi és, torna a carregar la pàgina una
+  vegada. La segona càrrega ja troba el fitxer sencer. Si tot i així
+  no arrenca, es mostra l'avís amb el botó de «Torna-ho a provar» — mai
+  un bucle de reinicis.
+- **Les comprovacions reintenten.** `tools/check-live-site.mjs` torna a
+  demanar una ruta que arriba buida (fins a quatre vegades) i avisa
+  quan la CDN li ha servit una resposta buida, de manera que el resultat
+  mesuri el lloc i no l'estat de la CDN en un instant determinat.
+
+Comprovat el 13 de desembre de 2026: després de publicar els dos jocs
+fixats, la CDN va servir entre 1 i 8 fitxers buits durant uns vint
+minuts. El contingut publicat era correcte del principi al final (es va
+comprovar fitxer a fitxer contra el repositori).
+
 ## Les regles de seguretat
 
 ### La CSP

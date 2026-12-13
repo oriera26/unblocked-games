@@ -604,6 +604,39 @@ await check('14. El lloc publicat: precache i exclusions coherents', async () =>
         if (!fora.has(joc)) problemes.push(`el joc remot ${joc} no és a les exclusions`);
     }
 
+    /* El service worker no ha de desar mai una resposta buida.
+       GitHub Pages deixa a la seva CDN entrades amb zero bytes just
+       després d'un desplegament: si un HTML o un mòdul buit queda a
+       la memòria cau, el lloc deixa de funcionar (sense CSS, sense
+       catàleg) fins que canvia la versió de la cache. */
+    const funcio = sw.match(/function respostaBuida\(response\) \{[\s\S]*?\n\}/);
+    assert(funcio, 'el service worker no distingeix una resposta buida');
+    const respostaBuida = new Function(`${funcio[0]}; return respostaBuida;`)();
+    const capcalera = (valor) => ({
+        headers: {
+            get: (k) => (String(k).toLowerCase() === 'content-length' ? valor : null)
+        }
+    });
+    assert(respostaBuida(null) === true, 'una resposta absent ha de ser buida');
+    assert(respostaBuida(capcalera('0')) === true, 'zero bytes ha de ser buit');
+    assert(respostaBuida(capcalera('12424')) === false, 'una resposta amb cos no és buida');
+    assert(
+        respostaBuida(capcalera(null)) === false,
+        'sense capçalera no es pot saber: no es rebutja la resposta'
+    );
+    assert(
+        /await cache\.add\(url\)[\s\S]*?await cache\.match\(url\)[\s\S]*?byteLength/.test(sw),
+        'el precache no mira si el fitxer desat és buit'
+    );
+    for (const via of ['serveNavigation', 'serveAsset', 'serveImage', 'serveLQIP']) {
+        const bloc = sw.match(new RegExp(`async function ${via}\\([\\s\\S]*?\\n\\}`));
+        assert(bloc, `no s'ha trobat ${via}`);
+        assert(
+            bloc[0].includes('respostaBuida'),
+            `${via} pot servir o desar una resposta buida`
+        );
+    }
+
     assert(problemes.length === 0, problemes.slice(0, 8).join('; '));
     return `${urls.length} al precache, ${exclusions.length} exclusions, ${REMOTE_GAMES.size} jocs remots`;
 });
@@ -842,6 +875,32 @@ await check('21. El workflow de release: la marca [skip release] hi és', () => 
     assert(doc.includes('[skip release]'), 'la documentació no explica la marca');
 
     return 'marca (línia sencera), sortida i condicions als tres jobs';
+});
+
+await check('22. El lloc es recupera sol d\'un fitxer buit', async () => {
+    /* GitHub Pages deixa a la seva CDN entrades amb zero bytes just
+       després d'un desplegament. La prova simula que el mòdul
+       principal arriba buit i comprova que el lloc es reinicia una
+       vegada i que, si tot i així no arrenca, mostra l'avís (mai un
+       bucle de reinicis). */
+    const script = resolve(ROOT, 'tools/test-boot-retry.mjs');
+    assert(existsSync(script), 'no hi ha tools/test-boot-retry.mjs');
+    let sortida = '';
+    let codi = 0;
+    try {
+        sortida = execFileSync(process.execPath, [script], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: 5 * 60 * 1000
+        });
+    } catch (err) {
+        sortida = `${err.stdout ?? ''}${err.stderr ?? ''}`;
+        codi = err.status ?? 1;
+    }
+    const fallides = sortida.split(/\r?\n/).filter((l) => l.startsWith('❌'));
+    assert(codi === 0, `${fallides.length} comprovació(ns) fallen: ${fallides.join(' | ')}`);
+    const totals = sortida.split(/\r?\n/).filter((l) => l.startsWith('✅')).length;
+    return `${totals} comprovacions correctes`;
 });
 
 console.log(`\n${checks.length - failures}/${checks.length} comprovacions correctes.`);

@@ -12,6 +12,15 @@
  * queda sense graella: sinó, l'usuari es quedaria mirant un pantalló
  * negre sense saber què passa.
  *
+ * I si la pàgina sí que ha arribat però l'aplicació no arrenca, es
+ * recarrega una sola vegada automàticament. GitHub Pages, just
+ * després d'un desplegament, deixa a la seva CDN algunes entrades amb
+ * el cos buit: un mòdul bui[t] fa que `main.js` no pugui executar-se
+ * i el lloc mostri aquest avís. Una segona càrrega, un moment
+ * després, ja troba el fitxer sencer (l'entrada buida de la CDN
+ * expira sola). Si tot i així no arrenca, es mostra l'avís amb el
+ * botó, com sempre.
+ *
  * El text va escrit a mà en tres idiomes: quan aquesta pantalla surt,
  * `i18n.js` no s'ha pogut carregar i no hi ha ningú que tradueixi res.
  * Es tria pel que diu el navegador; la resta d'idiomes veuen l'anglès.
@@ -23,6 +32,9 @@
     /** Marge generós: en una xarxa lenta la graella pot trigar, i el pla
         B no ha de sortir mentre l'aplicació encara pot arribar. */
     var LIMIT_MS = 9000;
+
+    /** La marca del reinici: només se'n fa un per pestanya. */
+    var RETRY_KEY = 'ula:boot-retry';
 
     var STRINGS = {
         ca: [
@@ -65,6 +77,44 @@
 
     var timer = null;
     var ok = false;
+
+    /**
+     * Reinicia la pàgina una sola vegada.
+     *
+     * Només quan la xarxa hi és (sinó no hi ha res a reintentar) i
+     * quan encara no s'ha reintentat en aquesta pestanya. La marca es
+     * desa a `sessionStorage`: en sortir i tornar a entrar, es pot
+     * provar de nou.
+     *
+     * @returns {boolean} si s'ha demanat el reinici
+     */
+    function tryReload() {
+        if (ok || document.documentElement.dataset.booted === '1') return false;
+        if (navigator.onLine === false) return false;
+
+        var jaRetat = false;
+        try {
+            jaRetat = sessionStorage.getItem(RETRY_KEY) === '1';
+        } catch (e) {
+            /* sense sessionStorage no es pot recordar: no es reinicia */
+            return false;
+        }
+        if (jaRetat) return false;
+
+        try {
+            sessionStorage.setItem(RETRY_KEY, '1');
+        } catch (e) {
+            return false;
+        }
+
+        /* Es torna a demanar la pàgina amb una marca nova, perquè el
+           navegador tampoc no serveixi la còpia que té a la memòria
+           cau. */
+        var url = new URL(window.location.href);
+        url.searchParams.set('r', String(Date.now()));
+        window.location.replace(url.toString());
+        return true;
+    }
 
     function showFallback() {
         // Si l'aplicació ja ha arrencat (o el document ja n'ha estat
@@ -118,6 +168,19 @@
         if (timer) clearTimeout(timer);
         timer = null;
         document.documentElement.dataset.booted = '1';
+
+        /* Es treu la marca del reinici de l'adreça: l'usuari no ha de
+           veure un paràmetre que no li diu res. */
+        try {
+            var url = new URL(window.location.href);
+            if (url.searchParams.has('r')) {
+                url.searchParams.delete('r');
+                history.replaceState(null, '', url.toString());
+            }
+        } catch (e) {
+            /* amb `file://` el navegador no deixa canviar l'adreça: no
+               és res, la marca és inocua */
+        }
     });
 
     // Si la connexió torna abans que l'usuari hi faci res, es recarrega
@@ -126,5 +189,11 @@
         if (!ok) window.location.reload();
     });
 
-    timer = setTimeout(showFallback, LIMIT_MS);
+    timer = setTimeout(function () {
+        /* Abans de mostrar l'avís, es prova un reinici: si el problema
+           és un fitxer buit servit per la CDN, la segona càrrega ja
+           el trobarà sencer. */
+        if (tryReload()) return;
+        showFallback();
+    }, LIMIT_MS);
 })();
