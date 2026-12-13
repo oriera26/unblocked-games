@@ -249,14 +249,19 @@ firebase deploy --only firestore:rules --config config/firebase.json --project u
 
 ## El checklist de cada publicació
 
-1. `npm run check` → les 17 comprovacions en verd.
+1. `npm run check` → les 20 comprovacions en verd.
 2. Provar a mà el que ha canviat (al navegador i, si toca, a l'app).
 3. Pujar `version.json` amb la versió nova (`ula-vX.Y.Z`).
 4. Commit i push a `main`.
 5. Pages publica; Release calcula la tag, compila i publica els dos
    instal·ladors.
-6. Comprovar la web publicada i descarregar l'instal·lador de Windows i el
-   paquet de Linux per verificar-los.
+6. Comprovar que els workflows han anat bé i que la web publicada
+   funciona:
+
+```bash
+npm run check:workflows -- --watch   # espera que acabin
+npm run check:live                   # obre el lloc publicat
+```
 
 Si han canviat les portades, les fonts, el logotip o les icones, abans del
 pas 3 cal tornar a generar els recursos i la llista d'exclusions:
@@ -267,4 +272,5 @@ node tools/make-icons.mjs
 node tools/make-lucide.mjs
 python tools/make-fonts.py
 node tools/make-remote-list.mjs
+node tools/make-app-filter.mjs
 ```

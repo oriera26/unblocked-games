@@ -102,16 +102,21 @@ async function estat(ref) {
     }
 
     for (const r of llista) {
-        const mal = r.conclusion && r.conclusion !== 'success';
+        /* Un workflow que encara corre **no** està bé: només ho és
+           quan ha acabat i ha sortit verd. Si no, l'eina donaria per
+           bo un build que encara no s'ha acabat. */
+        const acabat = r.status === 'completed';
+        const mal = !acabat || (r.conclusion && r.conclusion !== 'success');
         línies.push(
             `${mal ? '❌' : '✅'} ${r.name} — ${r.status}/${r.conclusion ?? '—'} ` +
             `· ${r.event} · ${r.head_branch} · ${r.html_url}`
         );
-        if (mal) errors.push(`${r.name}: ${r.conclusion}`);
+        if (!acabat) errors.push(`${r.name}: encara en marxa (${r.status})`);
+        else if (r.conclusion !== 'success') errors.push(`${r.name}: ${r.conclusion}`);
 
         const jobs = await api(r.jobs_url);
         for (const j of jobs.dades.jobs ?? []) {
-            const jmal = j.conclusion && j.conclusion !== 'success';
+            const jmal = j.status !== 'completed' || (j.conclusion && j.conclusion !== 'success');
             línies.push(
                 `   ${jmal ? '❌' : '·'} ${j.name}: ${j.status}/${j.conclusion ?? '—'}`
             );

@@ -422,6 +422,25 @@ export async function checkAppRequests(rutes) {
             await page.waitForTimeout(700);
         }
         await page.waitForTimeout(1500);
+
+        /* Els vídeos només es demanen en *hover*, i els jocs que en tenen
+           són els de Poki, que són al final de la llista (es trigaria
+           milers de targetes a arribar-hi). Es filtra el cercador per
+           un joc de Poki per dibuixar-lo de seguida: així es comprova
+           de debò que l'adreça del vídeo apunta al repositori i que el
+           fitxer hi és.
+
+           A l'escriptori el camp de cerca està amagat darrere del botó
+           de la lupa, així que no es pot escriure-hi amb el ratí: es
+           posa el valor i es dispara l'event `input`, que és exactament
+           el que fa el codi quan l'usuari escriu. */
+        await page.evaluate(() => {
+            const input = document.getElementById('gameSearch');
+            input.value = '1010 Color Match';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await page.waitForTimeout(1500);
+        await page.waitForTimeout(1500);
     } finally {
         await browser.close();
         server.close();
@@ -436,25 +455,39 @@ export async function checkAppRequests(rutes) {
     }
 
     /* Les peticions al repositori: el fitxer hi ha de ser. */
+    let externsRaw = 0;
     for (const url of externs) {
         if (!url.startsWith(RAW_BASE)) continue;
+        externsRaw++;
         const rel = decodeURIComponent(url.slice(RAW_BASE.length).split('?')[0]);
         if (!fs.existsSync(resolve(ROOT, rel))) {
             errors.push(`el navegador demana ${rel} al repositori i no hi és`);
         }
     }
 
+    /* Si no s'ha demanat cap vídeo al repositori, la part de dalt no
+       s'ha comprovat de debò: cal avisar-ne, perquè la comprovació
+       donaria un fals veredicte de "tot correcte". */
+    if (externsRaw === 0) {
+        errors.push(
+            'el navegador no ha demanat cap vídeo al repositori: ' +
+            'la comprovació dels vídeos no s\'ha exercitat'
+        );
+    }
+
     return {
         ok: errors.length === 0,
         errors,
         local: locals.size,
-        extern: externs.length
+        extern: externs.length,
+        externsRaw
     };
 }
 
 /* --- L'execució -------------------------------------------------------- */
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {    const r = await checkAppPackage();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const r = await checkAppPackage();
     console.log(`paquet de l'app: ${r.fitxers?.length ?? 0} fitxers, ` +
         `${(r.total / MB).toFixed(1)} MB ` +
         `(${(r.total / LIMIT_SITE * 100).toFixed(0)} % del límit de ` +
@@ -470,7 +503,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         const peticions = await checkAppRequests(r.rutes);
         console.log(
             `peticions: ${peticions.local} al servidor local, ` +
-            `${peticions.extern} al repositori`
+            `${peticions.extern} al repositori ` +
+            `(${peticions.externsRaw} vídeos)`
         );
         if (!peticions.ok) {
             for (const e of peticions.errors) console.error(`❌ ${e}`);
