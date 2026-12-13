@@ -44,16 +44,42 @@ const avisos = [];
 
 /* --- Les rutes ------------------------------------------------------- */
 
+/**
+ * Demana una ruta i, si ve buida, torna-ho a provar.
+ *
+ * GitHub Pages deixa a la seva CDN algunes entrades amb el cos buit
+ * (HTTP 200 amb zero bytes) just després d'un desplegament. No és un
+ * problema del lloc: l'entrada buida expira sola i, mentrat duri, la
+ * comprovació donaria un fals negatiu. Es torna a demanar la ruta
+ * (fins a quatre vegades) i, si continua buida, es queda amb un avís.
+ *
+ * @param {string} ruta
+ * @returns {Promise<{res: Response, bytes: number, buits: number}>}
+ */
+async function fetchAmbRetents(ruta) {
+    let buits = 0;
+    for (let intent = 0; intent < 4; intent++) {
+        const res = await fetch(BASE + ruta, { cache: 'no-store' });
+        const bytes = (await res.arrayBuffer()).byteLength;
+        if (bytes > 0 || res.status !== 200) return { res, bytes, buits };
+        buits++;
+        await new Promise((r) => setTimeout(r, 1500));
+    }
+    const res = await fetch(BASE + ruta, { cache: 'no-store' });
+    return { res, bytes: (await res.arrayBuffer()).byteLength, buits };
+}
+
 console.log(`=== les rutes de ${BASE} ===`);
 for (const ruta of RUTES) {
     try {
-        const res = await fetch(BASE + ruta, { cache: 'no-store' });
-        const bytes = (await res.arrayBuffer()).byteLength;
-        const ok = res.status === 200;
-        if (!ok) errors.push(`${ruta} ha respost ${res.status}`);
+        const { res, bytes, buits } = await fetchAmbRetents(ruta);
+        const ok = res.status === 200 && bytes > 0;
+        if (!ok) errors.push(`${ruta} ha respost ${res.status}${bytes ? '' : ' (cos buit)'}`);
+        if (buits) avisos.push(`${ruta}: ${buits} respostes buides de la CDN (al final va bé)`);
         console.log(
             `  ${ok ? '✅' : '❌'} ${String(res.status).padEnd(4)} ` +
-            `${(bytes / 1024).toFixed(1).padStart(8)} KB  ${ruta}`
+            `${(bytes / 1024).toFixed(1).padStart(8)} KB  ${ruta}` +
+            (buits ? `  (${buits} buits reintentats)` : '')
         );
     } catch (err) {
         errors.push(`${ruta}: ${err.message}`);
@@ -61,8 +87,8 @@ for (const ruta of RUTES) {
     }
 }
 
-const versio = await fetch(BASE + '/version.json', { cache: 'no-store' })
-    .then((r) => r.json())
+const versio = await fetchAmbRetents('/version.json')
+    .then((r) => r.res.json())
     .catch(() => null);
 console.log(`\n  versió publicada: ${versio?.version ?? '(no s\'ha pogut llegir)'}`);
 
@@ -92,12 +118,34 @@ async function page_setup() {
     return page;
 }
 
+/**
+ * Espera que aparegui la graella, recarregant si cal.
+ *
+ * La CDN de GitHub Pages pot servir un mòdul buit just després d'un
+ * desplegament: en aquest cas la pàgina no arrenca i el pla B de
+ * `boot-watch.js` la recarrega sol. Aquí, si la graella no apareix,
+ * es recarrega la pàgina una vegada i s'espera de nou: la prova ha de
+ * mesurar el lloc, no l'estat de la CDN en un instant determinat.
+ *
+ * @param {import('playwright').Page} page
+ */
+async function esperaLaGraella(page) {
+    try {
+        await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 45000 });
+        return;
+    } catch {
+        /* es recarrega */
+    }
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 60000 });
+}
+
 /* L'escriptori: el catàleg i les portades. */
 const desk = await page_setup();
 await desk.setViewportSize({ width: 1440, height: 900 });
 const t0 = Date.now();
 await desk.goto(BASE + '/', { waitUntil: 'commit' });
-await desk.waitForSelector('#gameGrid > .card-wrapper', { timeout: 60000 });
+await esperaLaGraella(desk);
 const tCards = Date.now() - t0;
 await desk.waitForTimeout(4000);
 
@@ -147,7 +195,7 @@ await desk.close();
 const mob = await page_setup();
 await mob.setViewportSize({ width: 390, height: 844 });
 await mob.goto(BASE + '/', { waitUntil: 'commit' });
-await mob.waitForSelector('#gameGrid > .card-wrapper', { timeout: 60000 });
+await esperaLaGraella(mob);
 await mob.waitForTimeout(2500);
 
 const nav = await mob.evaluate(() => {

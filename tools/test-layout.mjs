@@ -479,7 +479,24 @@ console.log('\n=== el mòbil: capçal, píl·la de pestanyes i full lateral ==='
 
     /* --- OBRIR EL FULL LATERAL DE LA DRETA ---------------------- */
     await page.click('#navBurger');
-    await page.waitForTimeout(500);
+
+    /* S'espera que el full i el vel hagin arribat al seu lloc, no un
+       temps fix: amb el temps fix la mesura es feia a mitjan
+       transició quan la màquina anava carregada, i la prova fallava
+       sense que hi hagués res malament. */
+    await page.waitForFunction(
+        () => {
+            const vel = document.getElementById('sheetBackdrop');
+            const full = document.getElementById('navMenu');
+            if (!vel || !full) return false;
+            const estic = getComputedStyle(vel);
+            if (estic.opacity !== '1' || estic.pointerEvents === 'none') return false;
+            return Math.abs(full.getBoundingClientRect().right - window.innerWidth) <= 1;
+        },
+        null,
+        { timeout: 10000 }
+    );
+    await page.waitForTimeout(120);
 
     const full = await page.evaluate(() => {
         const p = document.getElementById('navMenu').getBoundingClientRect();
