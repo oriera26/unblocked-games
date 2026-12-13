@@ -54,19 +54,28 @@ const avisos = [];
  * (fins a quatre vegades) i, si continua buida, es queda amb un avís.
  *
  * @param {string} ruta
- * @returns {Promise<{res: Response, bytes: number, buits: number}>}
+ * @returns {Promise<{res: Response, bytes: number, buits: number, text: string}>}
  */
 async function fetchAmbRetents(ruta) {
     let buits = 0;
     for (let intent = 0; intent < 4; intent++) {
         const res = await fetch(BASE + ruta, { cache: 'no-store' });
-        const bytes = (await res.arrayBuffer()).byteLength;
-        if (bytes > 0 || res.status !== 200) return { res, bytes, buits };
+        const cos = await res.arrayBuffer();
+        const bytes = cos.byteLength;
+        if (bytes > 0 || res.status !== 200) {
+            return { res, bytes, buits, text: new TextDecoder().decode(cos) };
+        }
         buits++;
         await new Promise((r) => setTimeout(r, 1500));
     }
     const res = await fetch(BASE + ruta, { cache: 'no-store' });
-    return { res, bytes: (await res.arrayBuffer()).byteLength, buits };
+    const cos = await res.arrayBuffer();
+    return {
+        res,
+        bytes: cos.byteLength,
+        buits,
+        text: new TextDecoder().decode(cos)
+    };
 }
 
 console.log(`=== les rutes de ${BASE} ===`);
@@ -88,7 +97,13 @@ for (const ruta of RUTES) {
 }
 
 const versio = await fetchAmbRetents('/version.json')
-    .then((r) => r.res.json())
+    .then((r) => {
+        try {
+            return JSON.parse(r.text);
+        } catch {
+            return null;
+        }
+    })
     .catch(() => null);
 console.log(`\n  versió publicada: ${versio?.version ?? '(no s\'ha pogut llegir)'}`);
 
