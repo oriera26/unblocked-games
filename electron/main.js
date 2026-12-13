@@ -165,22 +165,35 @@ async function smoke() {
         // dins de l'objecte no s'espera i l'execució es quedaria penjada.
         const result = await mainWindow.webContents.executeJavaScript(`(async () => {
             const estats = await Promise.all(
-                ['/', '/assets/games/zigzag/index.html', '/assets/images/zigzag.webp']
+                [
+                    '/',
+                    '/assets/games/zigzag/index.html',
+                    '/assets/images/zigzag-150.webp',
+                    '/assets/games/_remote-loader.html'
+                ]
                     .map((u) => fetch(u).then((r) => r.status).catch(() => 0))
             );
             return {
                 title: document.title,
                 cerca: !!document.getElementById('gameSearch'),
                 desktop: window.ulaDesktop === true,
+                targetes: document.querySelectorAll('#gameGrid > .card-wrapper').length,
                 estats
             };
         })()`);
 
         const estats = await result.estats;
-        const ok = Boolean(result.title) && result.cerca && result.desktop && estats.every((s) => s === 200);
+        const ok =
+            Boolean(result.title) &&
+            result.cerca &&
+            result.desktop &&
+            result.targetes > 0 &&
+            estats.every((s) => s === 200);
 
         console.log(
-            `SMOKE ${ok ? 'OK' : 'FAIL'} · "${result.title}" · cercador=${result.cerca} · ulaDesktop=${result.desktop} · estats=[${estats.join(', ')}]`
+            `SMOKE ${ok ? 'OK' : 'FAIL'} · "${result.title}" · cercador=${result.cerca} · ` +
+            `ulaDesktop=${result.desktop} · targetes=${result.targetes} · ` +
+            `estats=[${estats.join(', ')}]`
         );
         app.exit(ok ? 0 : 1);
     } catch (err) {

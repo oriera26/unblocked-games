@@ -6,7 +6,7 @@
  *   1. Integritat del catàleg (gameList.js): camps i categories.
  *   2. Que no hi hagi URLs duplicades.
  *   3. Que els fitxers dels jocs existeixin a `assets/games/`.
- *   4. Que les portades dels jocs nous existeixin (completa, -140 i lqip).
+ *   4. Que les portades dels jocs nous existeixin (completa, -150 i lqip).
  *   5. Sintaxi de tots els mòduls ES de `assets/js/`.
  *   6. Que les tres còpies offline dels Penalty Shooters estiguin
  *      completes (manifest + adaptadors locals + cap URL externa necessària).
@@ -23,13 +23,24 @@
  *  14. Que la maquetació estigui bé: el CSS es parseja, la graella
  *      omple l'amplada sense forats, les targetes 2x2 ocupen el doble
  *      i el nav del mòbil es redueix al logotip i al botó de menú.
- *  15. Que les portades siguen totes locals (cap adreça externa), amb
+ *  15. Que la maquetació es pugui comprovar en un navegador de veritat
+ *      (75 comprovacions a sis amplades).
+ *  16. Que les portades siguen totes locals (cap adreça externa), amb
  *      la versió de 150 px i el LQIP dins de la franja de mida.
+ *  17. Que els recursos lleugers (fonts WOFF2, subconjunt de Lucide,
+ *      logotip en WebP) estiguin al seu lloc.
+ *  18. Que el filtre del package.json (el paquet de l'app) estigui al
+ *      dia amb la llista d'exclusions del lloc.
+ *  19. Que el paquet de l'app càpiga en un instal·lador (el NSIS no
+ *      passa de 2 GB), que no porti material mort i que no li falti
+ *      res del que el navegador demana.
+ *  20. Que totes les peticions que el navegador fa al servidor local
+ *      existeixin dins del paquet de l'app.
  *
  * Ús: node tools/check-all.mjs [--no-open]
  */
 import { promises as fs } from 'node:fs';
-import { existsSync, statSync, readdirSync } from 'node:fs';
+import { existsSync, statSync, readdirSync, readFileSync } from 'node:fs';
 import http from 'node:http';
 import { resolve, dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -711,6 +722,37 @@ await check('17. Els recursos lleugers: fonts, icones i subconjunt de Lucide', a
 
     assert(problemes.length === 0, problemes.slice(0, 8).join('; '));
     return `${referencies.length} fonts en WOFF2, subconjunt d'icones i logotip en WebP`;
+});
+
+await check('18. El filtre del package.json està al dia', () => {
+    execFileSync(process.execPath, [resolve(ROOT, 'tools/make-app-filter.mjs'), '--check'], {
+        cwd: ROOT,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        encoding: 'utf8'
+    });
+    const filter = JSON.parse(
+        readFileSync(resolve(ROOT, 'package.json'), 'utf8')
+    ).build.extraResources[0].filter;
+    return `${filter.length} patrons al filtre del paquet de l'app`;
+});
+
+await check('19. El paquet de l.app: mida, material mort i cobertura', async () => {
+    const { checkAppPackage } = await import('./check-app-package.mjs');
+    const r = await checkAppPackage();
+    assert(r.ok, r.errors.slice(0, 4).join('; '));
+    return (
+        `${r.fitxers.length} fitxers, ${(r.total / 1024 / 1024).toFixed(1)} MB ` +
+        `(límit: 1,2 GB), ${r.videos} vídeos al repositori i ` +
+        `${r.precache} fitxers al precache`
+    );
+});
+
+await check('20. El paquet de l.app: les peticions del navegador hi caben', async () => {
+    const { checkAppPackage, checkAppRequests } = await import('./check-app-package.mjs');
+    const r = await checkAppPackage();
+    const p = await checkAppRequests(r.rutes);
+    assert(p.ok, p.errors.slice(0, 6).join('; '));
+    return `${p.local} peticions al servidor local, totes al paquet`;
 });
 
 console.log(`\n${checks.length - failures}/${checks.length} comprovacions correctes.`);

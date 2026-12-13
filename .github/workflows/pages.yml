@@ -27,12 +27,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.versio.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      # La versió que es publica. Es passa com a output perquè el job
+      # que fa el deploy no fa checkout (no li cal el repositori sencer,
+      # que són 3 GB) i, en canvi, ha de poder-la comparar amb la que
+      # serveix el lloc.
+      - name: Llegeix la versió
+        id: versio
+        run: |
+          set -euo pipefail
+          v=$(node -e "process.stdout.write(String(JSON.parse(require('fs').readFileSync('version.json','utf8')).version))")
+          [ -n "$v" ] || { echo "::error::no s'ha pogut llegir la versió de version.json"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Versió del repositori: $v"
 
       - name: Prepara el lloc
         run: |
@@ -70,3 +85,72 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # Publicar no és el mateix que funcionar. Aquí es comprova que el
+      # lloc que acaba de sortir de veritat respon: si el build de
+      # Pages s'havia menjat alguna cosa (un fitxer que no hi cabia, un
+      # error de sintaxi al desplegar), aquí es veu i el workflow
+      # queda en vermell en comptes de publicar en silenci.
+      - name: Comprova que el lloc publicat respongui
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          ESPERADA: ${{ needs.prepara.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          base="${PAGE_URL%/}"
+          echo "Comprovant: $base"
+
+          # El deploy pot trigar uns segons a ser visible.
+          ok=""
+          for attempt in $(seq 1 20); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/" || true)
+            if [ "$code" = "200" ]; then ok="sí"; break; fi
+            echo "Encara no respon (intent $attempt): $code"
+            sleep 5
+          done
+          [ -n "$ok" ] || { echo "::error::El lloc publicat no respon"; exit 1; }
+
+          for r in \
+            / \
+            /version.json \
+            /manifest.json \
+            /service-worker.js \
+            /assets/js/gameList.js \
+            /assets/js/ui.js \
+            /assets/js/remote-assets.js \
+            /assets/css/main.css \
+            /assets/vendor/lucide-icons.min.js \
+            /assets/fonts/SFPRODISPLAYREGULAR.woff2 \
+            /assets/icons/icon-large-dark.webp \
+            /assets/images/orb-blurred.webp
+          do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$base$r")
+            if [ "$code" != "200" ]; then
+              echo "::error::$r ha respost $code"
+              exit 1
+            fi
+          done
+
+          # La versió publicada ha de ser la del repositori. El CDN de
+          # GitHub Pages pot servir la versió vella una estona després
+          # del desplegament, així que s'hi reintenta una estona.
+          #
+          # La versió del repositori ve del job «prepara» (aquest job no
+          # fa checkout: el repositori sencer pesaria 3 GB).
+          publicada=""
+          for attempt in $(seq 1 20); do
+            publicada=$(curl -sS "$base/version.json" \
+              | grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' \
+              | head -n1 \
+              | sed 's/.*:[[:space:]]*"\(.*\)"/\1/' || true)
+            if [ -n "$publicada" ] && [ "$publicada" = "$ESPERADA" ]; then break; fi
+            echo "Encara no és la versió nova ($publicada), es torna a mirar…"
+            sleep 5
+          done
+          if [ -z "$publicada" ] || [ "$publicada" != "$ESPERADA" ]; then
+            echo "::error::La versió publicada ($publicada) no és la del repositori ($ESPERADA)"
+            exit 1
+          fi
+
+          echo "::notice::El lloc publicat respon i va amb la versió $publicada"

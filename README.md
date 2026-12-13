@@ -107,11 +107,21 @@ Cal tenir **Node.js** instal·lat.
 ```bash
 npm install             # instal·la Electron i les eines de compilació
 npm run serve           # servidor local a http://127.0.0.1:3000
-npm run check           # les 17 comprovacions automàtiques
+npm run check           # les 20 comprovacions automàtiques
 npm start               # obre l'app d'escriptori en mode desenvolupament
 ```
 
 Més detalls a [`docs/desenvolupament.md`](docs/desenvolupament.md).
+
+### Comprovar que el que s'ha publicat funciona
+
+Un push no es considera fet fins que el lloc publicat respon i hi ha
+instal·lador nou a la *Release*. Hi ha dues eines per verificar-ho:
+
+```bash
+npm run check:live       # obre el lloc publicat amb un navegador i comprova que funciona
+npm run check:workflows  # mira a GitHub com han anat els workflows del push
+```
 
 ## 📁 Estructura
 

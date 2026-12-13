@@ -111,6 +111,7 @@ iPad) i no pel ratí: un ordinador amb pantalla tàctil no s'hi confon.
 | Idiomes | 100 |
 | Mida del repositori | ~3,1 GB (1,7 GB de jocs, 1 GB de vídeos, 220 MB d'jocs offline i 101 MB de portades) |
 | Mida del lloc publicat | ~692 MB (72,6 % del límit de GitHub Pages, que és de 1.000.000.000 de bytes) |
+| Mida del paquet de l'app | ~912 MB de recursos + el runtime d'Electron (instal·lador de ~700 MB) |
 | Dependències en temps d'execució | cap |
 
 El lloc publicat és molt més petit que el repositori perquè el que no hi
@@ -120,6 +121,13 @@ es publiquen, però al seu lloc hi ha la versió de 150 px (7–12 KB) i el seu
 *placeholder* (16×16, menys de 250 B), de manera que el catàleg no depèn de
 cap servei extern per dibuixar-se. Ho explica
 [desplegament.md](desplegament.md#els-fitxers-que-no-es-publiquen).
+
+L'app d'escriptori fa el mateix amb el seu paquet: es queda amb els jocs
+del lloc, les portades, el LQIP i els sis jocs offline grans (que sense
+service worker s'han d'obrir del disc), i deixa fora els vídeos i els jocs
+autònoms que el navegador ja baixa del repositori. Així el catàleg i els
+jocs funcionen sense xarxa, i l'instal·lador no arriba als 2 GB que el
+NSIS no pot passar.
 
 ## El que el producte **no** fa
 

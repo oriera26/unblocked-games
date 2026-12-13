@@ -81,13 +81,52 @@ ocupa espai a l'instal·lador.
 
 | Què | Per què no hi va | Mida |
 | --- | --- | --- |
+| Els vídeos i els seus posters (`assets/videos/`) | Són previsualitzacions en hover: el lloc web ja les baixa del repositori, i l'app fa el mateix | 1.039 MB |
+| Els 42 jocs autònoms de més de 2 MB | Quan no en hi ha còpia al disc, `_remote-loader.html` els baixa del repositori (és el que fa el lloc web) | 1.042 MB |
 | Les portades de 400 px (`assets/images/*.*`) | Al lloc només es demana la de 150 px i el LQIP | 79 MB |
 | Les fonts originals (`.OTF`) | El lloc fa servir els WOFF2 | 3,6 MB |
 | La biblioteca sencera de Lucide | El lloc fa servir el subconjunt de 15 KB | 436 KB |
 | `favicon.png`, `icon-pla.png`, `icon.ico` | Cap el fa servir: el favicon és `icon_32x32.png` i la finestra `icon-512x512.png` | 2,1 MB |
 | Els PNG del logotip | El lloc fa servir el WebP | 95 KB |
 
-En total, uns **85 MB que no calia** a l'instal·lador.
+En total, uns **2,1 GB que no calia** a l'instal·lador: el paquet ha baixat
+de ~3 GB a **912 MB**. L'instal·lador de Windows queda en **692 MB** (la
+darrera versió publicada, la v1.5.5, feia 767 MB).
+
+> Els sis jocs offline grans (220 MB) són l'excepció: **van al paquet**. A
+> l'app d'escriptori no hi ha `service worker` (`settings.js` no el registra
+> quan `window.ulaDesktop` és cert), de manera que el joc s'ha d'obrir
+> directament del disc. A la web es comporten com sempre: el `service
+> worker` els baixa del repositori i els desa a la memòria cau.
+
+### Per què el paquet ha de ser petit
+
+L'instal·lador de Windows el construeix el **NSIS**, que és un programa de
+32 bits i no pot fer un instal·lador de més de **2 GB**. Quan el paquet es
+va fer gran (amb els vídeos i els jocs remots dins), `makensis` petava amb
+`Internal compiler error #12345: error mmapping datablock` i **no es
+publicava cap instal·lador**: el workflow de *Release* fallava i es quedava
+a mitges.
+
+Per això hi ha dues eines que ho vigilen:
+
+- `tools/make-app-filter.mjs` **genera** el filtre del `package.json` a
+  partir de `tools/remote-files.txt` (la mateixa llista que fa servir el
+  lloc publicat). `--check` diu si el `package.json` està al dia.
+- `tools/check-app-package.mjs` **simula** el filtre amb la mateixa lògica
+  que fa servir l'electron-builder i calcula el resultat: què hi aniria,
+  quant pesaria i quines coses s'hi quedarien fora. Posa un límit de
+  **1,2 GB** als recursos del lloc, i amb el runtime d'Electron
+  l'instal·lador queda al voltant dels 700 MB.
+
+I `tools/check-all.mjs` hi afegeix tres comprovacions: que el filtre estigui
+al dia, que el paquet no passi del límit i que **totes les peticions que el
+navegador fa al servidor local existeixin dins del paquet** (si no, l'app
+es quedaria sense alguna cosa en funcionar). La comprovació mira també que
+els sis jocs offline grans hi siguin: a l'app no hi ha service worker i el
+joc s'ha d'obrir del disc.
+
+### L'ordre dels patrons
 
 L'ordre dels patrons importa: `electron-builder` aplica el **últim patró que
 coincideix**, i el filtre també s'aplica als directoris. Per això el patró

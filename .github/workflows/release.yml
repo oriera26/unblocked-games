@@ -2,11 +2,12 @@
 #
 #   1. versio   calcula la pròxima v<major>.<minor>.<patch> amb cascada
 #               base 10 (v1.0.0 → v1.0.1 … v1.0.9 → v1.1.0 …
-#               v1.9.9 → v2.0.0), crea la tag i la puja. Si el commit
-#               ja en té una, la reutilitza: re-executar no gasta números.
+#               v1.9.9 → v2.0.0). NO crea la tag: la crea el pas
+#               «release», i només si la compilació ha anat bé. Així un
+#               build trencat no es consumeix cap número de versió.
 #   2. build    windows-latest (npm run dist) + ubuntu-latest (npm run dist:linux)
-#   3. release  penja exactament dos fitxers: l'instal·lador .exe de
-#               Windows i el paquet .deb de Debian/Ubuntu
+#   3. release  crea la tag, penja exactament dos fitxers: l'instal·lador
+#               .exe de Windows i el paquet .deb de Debian/Ubuntu
 #
 # Tot viu en un mateix fitxer de propòsit: la tag es crea amb el token
 # del propi workflow i GitHub no llança cap altre workflow a partir d'un
@@ -42,7 +43,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Calcula i crea la tag
+      - name: Calcula la versió
         id: calc
         env:
           REF_TYPE: ${{ github.ref_type }}
@@ -96,15 +97,13 @@ jobs:
             if ! git rev-parse -q --verify "refs/tags/v$ver" >/dev/null; then break; fi
           done
 
-          # El runner no ve amb identitat de git i les tags anotades en
-          # necessiten una. Posem la del bot, que és la de la pròpia acció.
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git tag -a "v$ver" -m "$(git log -1 --pretty=%s)"
-          git push origin "v$ver"
+          # La tag NO es crea aquí: es crea al pas «release», que només
+          # s'executa si els dos compilats han anat bé. Si el build de
+          # Windows peta (per exemple, perquè el paquet s'havia fet gran
+          # per al límit del NSIS), el número de versió es queda gastat
+          # i no hi ha cap release.
           echo "version=v$ver" >> "$GITHUB_OUTPUT"
-          echo "Tag creada: v$ver"
+          echo "Versió calculada: v$ver"
 
   build:
     needs: versio
@@ -142,11 +141,58 @@ jobs:
       - name: Compila l'app
         run: ${{ matrix.comanda }}
 
+      # El paquet ha de contenir tot el que el navegador demana, i no ha
+      # de contenir el material que es deixa fora. Això es mira sobre
+      # l'app ja compilada, no sobre el repositori.
+      - name: Comprova que el paquet de l'app està complet
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          site="dist/win-unpacked/resources/site"
+
+          for f in \
+            index.html \
+            manifest.json \
+            service-worker.js \
+            version.json \
+            assets/js/gameList.js \
+            assets/js/ui.js \
+            assets/js/remote-assets.js \
+            assets/css/main.css \
+            assets/images/zigzag-150.webp \
+            assets/images/lqip/zigzag.webp \
+            assets/games/zigzag/index.html \
+            assets/games/_remote-loader.html \
+            assets/offline/1v1.lol.html
+          do
+            [ -f "$site/$f" ] || { echo "::error::falta $f dins el paquet"; exit 1; }
+          done
+
+          # Els vídeos (1 GB) i els jocs remots (1 GB) no hi han de ser:
+          # el navegador els baixa del repositori. Si hi tornen, el
+          # paquet es fa massa gran per al NSIS.
+          #
+          # Es mira que hi hagi fitxers, no només el directori: un
+          # directori buit és inofensiu i no ha de fer fallar la build.
+          if [ -d "$site/assets/videos" ] &&
+             [ -n "$(find "$site/assets/videos" -type f -print -quit 2>/dev/null)" ]; then
+            echo "::error::el paquet encara porta els vídeos"
+            exit 1
+          fi
+
+          if [ -f "$site/assets/games/Dragonxclient.html" ]; then
+            echo "::error::el paquet encara porta els jocs remots"
+            exit 1
+          fi
+
+          echo "::notice::el paquet de l'app està complet"
+
       - uses: actions/upload-artifact@v4
         with:
           name: distribucio-${{ matrix.os }}
           path: |
-            dist/*.exe
+            dist/*-win-x64.exe
             dist/*.deb
           if-no-files-found: error
 
@@ -154,10 +200,72 @@ jobs:
     needs: [versio, build]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      # La tag es crea aquí i no abans: si un dels compilats ha fallat,
+      # el workflow s'atura en «build» i no hi ha cap versió gastada.
+      - name: Crea la tag
+        env:
+          VERSION: ${{ needs.versio.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          git fetch --tags --quiet || true
+
+          # Si la tag ja hi és (re-execució, o tag pujada a mà), es
+          # reutilitza tal qual.
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "::notice::La tag $VERSION ja existeix: es reutilitza."
+            exit 0
+          fi
+
+          # El runner no ve amb identitat de git i les tags anotades en
+          # necessiten una. Posem la del bot, que és la de la pròpia acció.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git tag -a "$VERSION" -m "$(git log -1 --pretty=%s)"
+          git push origin "$VERSION"
+          echo "::notice::Tag creada: $VERSION"
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
+
+      # Publicar un instal·lador trencat és pitjor que no publicar res.
+      # Aquí es mira que els dos binaris hi són, que no són buits i que
+      # el de Windows no arriba al límit de 2 GB del NSIS (que és el que
+      # va fer fallar la build durant un temps).
+      - name: Comprova que els binaris són bons
+        run: |
+          set -euo pipefail
+
+          exe=$(ls -1 dist/*-win-x64.exe 2>/dev/null | head -n1 || true)
+          deb=$(ls -1 dist/*.deb 2>/dev/null | head -n1 || true)
+
+          [ -n "$exe" ] || { echo "::error::no hi ha cap instal·lador de Windows a dist/"; exit 1; }
+          [ -n "$deb" ] || { echo "::error::no hi ha cap paquet .deb a dist/"; exit 1; }
+
+          for f in "$exe" "$deb"; do
+            size=$(stat -c%s "$f")
+            echo "$f: $((size / 1024 / 1024)) MB"
+            if [ "$size" -lt 104857600 ]; then
+              echo "::error::$f és massa petit (menys de 100 MB): no és un instal·lador bo"
+              exit 1
+            fi
+          done
+
+          size_exe=$(stat -c%s "$exe")
+          if [ "$size_exe" -ge 2147483648 ]; then
+            echo "::error::l'instal·lador de Windows arriba al límit de 2 GB del NSIS"
+            exit 1
+          fi
+
+          echo "::notice::Els dos binaris són bons"
 
       # La secció de canvis ve dels teus missatges de commit: es recullen
       # tots els del push (del més vell al més nou), amb l'assumpte com a
@@ -190,7 +298,7 @@ jobs:
           name: UnblockedGames by Ula ${{ needs.versio.outputs.version }}
           fail_on_unmatched_files: true
           files: |
-            dist/*.exe
+            dist/*-win-x64.exe
             dist/*.deb
           body: |
             ## Canvis

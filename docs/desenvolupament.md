@@ -16,7 +16,7 @@ npm install
 
 ```bash
 npm run serve     # servidor local a http://127.0.0.1:3000
-npm run check     # les 17 comprovacions automàtiques
+npm run check     # les 20 comprovacions automàtiques
 npm start         # l'app d'escriptori en mode desenvolupament
 npm run dist      # instal·lador de Windows
 npm run dist:linux # paquet de Debian/Ubuntu
@@ -54,7 +54,7 @@ tools\servidor-local.bat
 
 ### Les comprovacions
 
-`npm run check` executa `tools/check-all.mjs`, que fa disset comprovacions:
+`npm run check` executa `tools/check-all.mjs`, que fa vint comprovacions:
 
 | # | Què comprova |
 | --- | --- |
@@ -75,9 +75,12 @@ tools\servidor-local.bat
 | 15 | Que la maquetació estigui bé: el CSS es parseja, la graella omple l'amplada sense forats, les targetes 2x2 ocupen el doble i el nav del mòbil és un desplegable amb la configuració dins |
 | 16 | Que cada portada tingui la versió publicada (150 px, de 7 a 12 KB) i el seu LQIP (≤250 B), i que no hi hagi cap adreça externa |
 | 17 | Que els recursos lleugers estiguin bé: les fonts en WOFF2, el subconjunt d'icones, el logotip en WebP i que els originals no es publiquin |
+| 18 | Que el filtre del paquet de l'app (`package.json`) estigui al dia amb la llista d'exclusions |
+| 19 | Que el paquet de l'app càpiga en un instal·lador (el NSIS no passa de 2 GB), que no porti material mort i que no li falti res del que cal |
+| 20 | Que totes les peticions que el navegador fa al servidor local existeixin dins del paquet de l'app |
 
 La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
-Chromium) i fa setanta-tres comprovacions de la maquetació a sis amplades
+Chromium) i fa setanta-cinc comprovacions de la maquetació a sis amplades
 de pantalla. Es pot fer sola:
 
 ```bash
@@ -86,6 +89,22 @@ node tools/test-layout.mjs
 
 Amb `--open` obre els jocs en finestres reals ( útil per mirar-los a mà);
 sense això, no obre res.
+
+### Comprovar que el que s'ha publicat funciona
+
+Publicar no és el mateix que funcionar. Hi ha dues eines per mirar-ho
+després del push:
+
+```bash
+npm run check:live       # obre el lloc publicat amb un navegador i comprova que funciona
+npm run check:workflows  # mira a GitHub com han anat els workflows del push
+```
+
+`check:live` comprova que les rutes principals responen, que el catàleg es
+dibuixa, que les portades es carreguen (ni una trencada), que el menú del
+mòbil s'obre amb totes les files i que no hi ha cap error de pàgina.
+`check:workflows` mira els dos workflows del push i diu si han anat bé; amb
+`--watch` espera que acabin (fins a 45 minuts).
 
 ### El pes de la primera pantalla
 
@@ -165,6 +184,10 @@ Les regles de la casa:
 | `tools/make-lucide.mjs` | El subconjunt de Lucide que fa servir la web (15 KB en lloc de 436) |
 | `tools/make-icons.mjs` | El logotip en WebP i les icones de la PWA, a la mida justa |
 | `tools/make-fonts.py` | Les fonts en WOFF2 (necessita `fonttools` i `brotli`) |
+| `tools/make-app-filter.mjs` | El filtre del paquet de l'app d'escriptori (amb `--check`, que avisa si el `package.json` s'ha quedat vell) |
+| `tools/check-app-package.mjs` | Simula el filtre de l'electron-builder: què aniria al paquet, quant pesaria i si hi falta res |
+| `tools/check-live-site.mjs` | Obre el lloc publicat amb un navegador i comprova que funciona (catàleg, portades, menú del mòbil, errors) |
+| `tools/check-workflows.mjs` | Mira a GitHub com han anat els workflows del push (amb `--watch`, espera que acabin) |
 | `tools/measure-load.mjs` | Quant pesa la primera pantalla (amb la compressió de GitHub Pages) |
 | `tools/crop-images-1to1.mjs` | Retalla les portades a format 1:1 |
 | `tools/check-poki-games.mjs`, `tools/check-poki-strict.mjs` | Comproven que els jocs de Poki estiguin bé |
@@ -180,7 +203,7 @@ Les regles de la casa:
 
 ### Les eines que generen els recursos
 
-Hi ha quatre eines que no proven el codi sinó que **el generen**, i que
+Hi ha cinc eines que no proven el codi sinó que **el generen**, i que
 s'han de tornar a fer quan canvia la font:
 
 ```sh
@@ -188,6 +211,7 @@ node tools/make-covers.mjs [--force]   # portades de 150 px i LQIP
 node tools/make-lucide.mjs              # subconjunt d'icones
 node tools/make-icons.mjs               # logotip en WebP i icones de la PWA
 python tools/make-fonts.py              # fonts en WOFF2 (fonttools + brotli)
+node tools/make-app-filter.mjs          # filtre del paquet de l'app
 ```
 
 Les originals (els PNG del logotip, els OTF de les fonts, la biblioteca
@@ -223,6 +247,10 @@ descarregar-les més ràpid, sense tenir milers de fitxers petits.
 3. Prova a mà amb `npm run serve`.
 4. Si toca el client, puja `version.json` amb la versió nova.
 5. Commit i push.
+6. **Comprova que ha anat bé**: `npm run check:workflows -- --watch` per
+   veure els workflows i `npm run check:live` per obrir el lloc publicat
+   i veure que funciona. Un push no es considera fet fins que el lloc
+   publicat respon i hi ha instal·lador nou a la *Release*.
 
 ## Les coses que no s'han de tocar sense mirar abans
 

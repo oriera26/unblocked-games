@@ -122,20 +122,6 @@ ${remote.map((f) => `    ${JSON.stringify(f)}`).join(',\n')}
 ]);
 
 /**
- * El lloc és el de sempre o és una còpia local?
- *
- * A l'app d'escriptori i al servidor local els fitxers són al disc: és
- * més ràpid i funciona sense xarxa. Al lloc publicat, en canvi, els
- * jocs grossos i els vídeos no hi són i cal buscar-los al repositori.
- *
- * @returns {boolean}
- */
-export function isLocalHost() {
-    if (typeof location === 'undefined' || !location.hostname) return false;
-    return /^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/i.test(location.hostname);
-}
-
-/**
  * El joc es serveix des del repositori?
  *
  * @param {string} src ruta local del joc

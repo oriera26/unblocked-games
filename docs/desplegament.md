@@ -82,8 +82,13 @@ s'afegeixi un joc gros o una portada:
 node tools/make-remote-list.mjs
 ```
 
-A l'app d'escriptori i al servidor local els fitxers són al disc, i allà es
-fa servir la còpia local: és més ràpid i funciona sense xarxa.
+A l'app d'escriptori i al servidor local els **jocs** són al disc, i allà es
+fa servir la còpia local: és més ràpid i funciona sense xarxa. Els vídeos,
+en canvi, es baixen del repositori als dos llocs (el mateix criteri que al
+web), perquè al paquet de l'app no hi caben i l'instal·lador de Windows no
+pot passar de 2 GB. Els sis jocs offline grans, en canvi, **sí que van al
+paquet de l'app**: allà no hi ha service worker, i el joc s'ha d'obrir
+directament del disc.
 
 ### La mida
 
@@ -143,11 +148,18 @@ de manera que la versió nova substitueix netament la vella.
 El workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml)
 s'encarrega de tot el procés, en tres feines:
 
-### 1. `versio` — calcula i crea la tag
+### 1. `versio` — calcula la versió
 
 - Si el push ja té una tag `vX.Y.Z`, la reutilitza (no es gasten números).
 - Si no, calcula la següent amb **cascada base 10** (`v1.0.9` → `v1.1.0`,
-  `v1.9.9` → `v2.0.0`) i crea la tag `vX.Y.Z`.
+  `v1.9.9` → `v2.0.0`).
+
+**La tag no es crea aquí.** Es crea al pas `release`, que només s'executa si
+els dos compilats han anat bé. Així un build trencat (que va passar durant
+un temps, perquè el paquet de l'app es va fer massa gran per al NSIS) no
+es consumeix cap número de versió: les tags `v1.5.6` … `v1.6.0` es van
+crear sense cap release al darrere i no hi ha cap instal·lador publicat
+des de la `v1.5.5`.
 
 Tot viu al mateix fitxer per un motiu concret: la tag la crea el token del
 mateix workflow, i GitHub no llença cap altre workflow a partir d'un esdeveniment
@@ -165,12 +177,32 @@ Abans de compilar, la versió de la tag s'escriu al `package.json` del
 checkout efímer (sense cap commit de tornada), perquè els noms dels binaris
 i la versió que veu l'usuari dins de l'app coincideixin amb la tag.
 
+> **El paquet de Windows té un límit dur.** L'instal·lador el construeix el
+> NSIS, un programa de 32 bits que no pot fer un instal·lador de més de
+> 2 GB. El paquet de l'app ha de quedar per sota (ara és de 692 MB), i per
+> això hi ha `tools/make-app-filter.mjs` (que genera el filtre del
+> `package.json`) i `tools/check-app-package.mjs` (que el simula i avisa si
+> es passa de límit). Els dos els crida `npm run check`.
+
 ### 3. `release` — publica
 
-Puja **exactament dos fitxers** a la *Release* de la tag, i compon la secció
-de canvis amb els missatges dels commits del push (el primer línia és el
-títol, la resta la descripció). GitHub afegeix pel seu compte el
-*Source code* en ZIP i tar.gz.
+Crea la tag (si encara no existeix) i puja **exactament dos fitxers** a la
+*Release*, i compon la secció de canvis amb els missatges dels commits del
+push (el primer línia és el títol, la resta la descripció). GitHub afegeix
+pel seu compte el *Source code* en ZIP i tar.gz.
+
+## El que es comprova després de publicar
+
+Publicar no és el mateix que funcionar. Per això els dos workflows
+comproven el resultat de debò:
+
+- **Pages**: un pas després del desplegament obre el lloc publicat i
+  comprova que responen la portada, el `version.json`, el `manifest.json`,
+  el `service worker`, els mòduls principals, el CSS, les fonts, el logotip
+  i l'orbe — i que la versió publicada és la del repositori. Si no,
+  el workflow queda en vermell.
+- **Release**: si un dels dos compilats falla, no hi ha tag ni release, i
+  el número de versió es queda gastat per a la següent.
 
 ## Les regles de seguretat
 

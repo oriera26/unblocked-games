@@ -22,25 +22,21 @@ import { iconMarkup } from './icons.js';
 import { localeOf, t } from './i18n.js';
 import { isOfflineGame, stateOf } from './offline-games.js';
 import { isPokiAvailable, isPokiGame } from './poki-status.js';
-import { isLocalHost, isRemoteVideo, rawUrl } from './remote-assets.js';
+import { isRemoteVideo, rawUrl } from './remote-assets.js';
 
 /**
  * L'adreça d'un vídeo.
  *
- * Els vídeos no viuen al lloc publicat: són massa grossos per al límit
- * de GitHub Pages. Es serveixen des del repositori, i el navegador els
- * pot tocar sense cap cargador, perquè GitHub els dóna el tipus MIME
- * que toca.
- *
- * A l'app d'escriptori i al servidor local els vídeos són al disc, i
- * allà es fa servir la còpia local: és més ràpid i funciona sense
- * xarxa.
+ * Els vídeos no viuen ni al lloc publicat ni al paquet de l'app
+ * d'escriptori: són massa grossos per als dos (1 GB de
+ * previsualitzacions en hover) i el navegador els pot tocar sense cap
+ * carregador, perquè GitHub els dóna el tipus MIME que toca. Així que
+ * es serveixen sempre des del repositori, igual al web i a l'app.
  *
  * @param {string} path ruta local del vídeo
  * @returns {string}
  */
 function videoSrc(path) {
-    if (isLocalHost()) return path;
     return isRemoteVideo(path) ? rawUrl(path) : path;
 }
 

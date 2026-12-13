@@ -146,6 +146,37 @@ tant continua sent un joc normal: mateix origen, mateix aïllament, mateix
 control de volum. Els fitxers locals (a l'app d'escriptori i al servidor
 local) tenen prioritat i no es toquen.
 
+### Els vídeos: sempre des del repositori
+
+Els vídeos són previsualitzacions en *hover* i ocupen 1,039 MB. No s'han
+publicat mai al lloc web (no hi caben) i **no van tampoc al paquet de
+l'app d'escriptori** (farien l'instal·lador impossible de construir: el
+NSIS no passa de 2 GB).
+
+Per això l'adreça del vídeo es resol ** sempre** cap al repositori
+(`raw.githubusercontent.com`), sense cap distinció entre la web i l'app:
+`ui.js` ho fa amb `videoSrc()`, que crida `rawUrl()` del mòdul
+`remote-assets.js`. Abans hi havia un `isLocalHost()` que triava entre la
+còpia local i la remota; s'ha eliminat perquè ja no hi ha cap còpia local
+que servir.
+
+Això no es nota: el vídeo es descarrega igual, el navegador el posa en
+cache i la previsualització funciona com abans. El que no hi ha és un
+gigabyte d'instal·lador.
+
+### Els sis jocs offline grans
+
+Els sis jocs de `assets/offline/` (220 MB) **sí que van al paquet de l'app**,
+perquè allà no hi ha `service worker` (`settings.js` no el registra quan
+`window.ulaDesktop` és cert) i el joc s'ha d'obrir directament del disc. A
+la web es comporten com sempre: el `service worker` els baixa del repositori
+i els desa a la memòria cau.
+
+La diferència la marca `tools/make-app-filter.mjs`, que genera el filtre del
+paquet a partir de la mateixa llista d'exclusions que fa servir el lloc
+publicat, i `tools/check-app-package.mjs`, que simula el filtre i avisa si
+falta res o si el paquet es fa massa gran.
+
 ### El recàrreg silenciós
 
 Algunes decisions (l'aïllament del catàleg) només es poden prendre en una
