@@ -116,12 +116,24 @@ async function estat(ref) {
 
         const jobs = await api(r.jobs_url);
         for (const j of jobs.dades.jobs ?? []) {
-            const jmal = j.status !== 'completed' || (j.conclusion && j.conclusion !== 'success');
+            /* Un job saltat no és un error: és el que passa quan el
+               commit porta la marca «[skip release]» (la feina «build»
+               i la «release» no tenen res a fer) o quan el job no toca
+               a aquest runner (la comprovació del paquet només es fa
+               a Windows). El que sí és un error és un job que acaba
+               malament o que encara corre. */
+            const saltat = j.conclusion === 'skipped';
+            const jmal =
+                !saltat &&
+                (j.status !== 'completed' || (j.conclusion && j.conclusion !== 'success'));
             línies.push(
-                `   ${jmal ? '❌' : '·'} ${j.name}: ${j.status}/${j.conclusion ?? '—'}`
+                `   ${saltat ? '·' : jmal ? '❌' : '·'} ${j.name}: ${j.status}/${j.conclusion ?? '—'}` +
+                (saltat ? ' (saltat)' : '')
             );
             for (const s of j.steps ?? []) {
-                if (s.conclusion && s.conclusion !== 'success') {
+                /* Els passos saltats tampoc són errors (és el checkout
+                   i el càlcul de versió quan hi ha la marca). */
+                if (s.conclusion && s.conclusion !== 'success' && s.conclusion !== 'skipped') {
                     línies.push(`      ⚠️  pas «${s.name}»: ${s.conclusion}`);
                 }
             }
