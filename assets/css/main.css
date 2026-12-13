@@ -225,6 +225,17 @@ body.performance-mode {
     --glass-border-soft: rgba(0,0,0,0.08);
     --glass-shadow: 0 2px 8px rgba(15, 20, 40, 0.06);
     --glass-highlight: transparent;
+
+    /* El vidre liquid del mòbil també s'ha d'opacificar: sense
+       desfoque, un cos translúcid deixa veure el contingut de fons a
+       través del text, i el menú deixa de ser llegible. El material
+       es manté (el color, la vora, la forma), només deixa de ser
+       transparent. */
+    --liquid-bg: #ffffff;
+    --liquid-bg-strong: #ffffff;
+    --liquid-border: rgba(0, 0, 0, 0.08);
+    --liquid-highlight: transparent;
+    --liquid-shadow: 0 2px 8px rgba(15, 20, 40, 0.08);
 }
 body.performance-mode.dark-theme {
     --glass-bg: #14161c;
@@ -233,6 +244,12 @@ body.performance-mode.dark-theme {
     --glass-menu-bg: #14161c;
     --glass-border-soft: rgba(255,255,255,0.08);
     --glass-shadow: 0 2px 8px rgba(0,0,0,0.40);
+
+    --liquid-bg: #14161c;
+    --liquid-bg-strong: #14161c;
+    --liquid-border: rgba(255, 255, 255, 0.08);
+    --liquid-highlight: transparent;
+    --liquid-shadow: 0 2px 8px rgba(15, 20, 40, 0.42);
 }
 
 /* El mode rendiment no canvia l'estètica: la targeta es veu igual

@@ -238,7 +238,8 @@
       { "name": "The One Blue Rule", "body": "Un sol color saturat a tota la interfície. Si un element és blau, és actiu o és una acció; si no, és estructura.", "section": "colors" },
       { "name": "The Glass Is Not Content Rule", "body": "El contingut (targetes, títols, text del joc) no porta `backdrop-filter`. El vidre el porten les superfícies de control, i el seu cos ha de ser prou opac perquè el text es llegeixi sobre qualsevol fons.", "section": "colors" },
       { "name": "The Layering Rule", "body": "El contingut és pla (la targeta té ombra només en passar el ratí, `0 16px 32px rgba(15,20,40,0.18)`, en un pseudo-element per no pintar-la dues vegades). Els controls són els únics que tenen ombra permanent.", "section": "elevation" },
-      { "name": "The Edge Fade Rule", "body": "Quan un element surt per sota d'un control, el contingut es difumina amb un degradat (`body::before`, 150 px, opacitat 0.72). Quan una llista es talla pel costat (les categories), la vora es difumina. La vora mai talla en sec.", "section": "elevation" }
+      { "name": "The Edge Fade Rule", "body": "Quan un element surt per sota d'un control, el contingut es difumina amb un degradat (`body::before`, 150 px, opacitat 0.72). Quan una llista es talla pel costat (les categories), la vora es difumina. La vora mai talla en sec.", "section": "elevation" },
+      { "name": "The Opaque Fallback Rule", "body": "Quan no hi ha desfoque (mode rendiment, o navegador que no el suporta), el material no pot quedar translúcid: un cos semi-transparent sense desfoque deixa veure el contingut de fons a través del text. Per això `--liquid-*` (i `--glass-*`) tenen una variant **opaca** que conserva el color, la vora i la forma, i només deixa de ser transparent.", "section": "elevation" }
     ],
     "dos": [
       "Do posar el control on el dit hi arriba: al mòbil, la barreixa de navegació viu al fons, no a dalt.",
@@ -247,7 +248,8 @@
       "Do mantenir el blau `--accent` com l'únic color saturat i l'únic que vol dir «actiu» o «acció».",
       "Do usar `--liquid-*` (cos, filtre de 24 px, vora lluminosa i brill especular) a la capa de navegació mòbil i `--glass-*` (filtre de 7 px) a l'escriptori.",
       "Do respectar l'àrea segura (`env(safe-area-inset-*)`) i el marge de 12 px inferior de la barra.",
-      "Do donar al text de la interfície contrast sobre qualsevol fons: si el fons del menú és translúcid, el cos ha de ser prou opac."
+      "Do donar al text de la interfície contrast sobre qualsevol fons: si el fons del menú és translúcid, el cos ha de ser prou opac.",
+      "Do opacificar el material (`--liquid-*`, `--glass-*`) quan no hi ha desfoque: en mode rendiment, un cos translúcid deixa veure el contingut a través del text."
     ],
     "donts": [
       "Don't posar `backdrop-filter` al contingut (targetes, targetes de joc, títols): el vidre pertany a la capa de control.",

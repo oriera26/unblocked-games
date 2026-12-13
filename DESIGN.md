@@ -229,6 +229,12 @@ contingut es difumina amb un degradat (`body::before`, 150 px, opacitat
 0.72). Quan una llista es talla pel costat (les categories), la vora es
 difumina. La vora mai talla en sec.
 
+**The Opaque Fallback Rule.** Quan no hi ha desfoque (mode rendiment, o
+navegador que no el suporta), el material no pot quedar translúcid: un cos
+semi-transparent sense desfoque deixa veure el contingut de fons a través del
+text. Per això `--liquid-*` (i `--glass-*`) tenen una variant **opaca** que
+conserva el color, la vora i la forma, i només deixa de ser transparent.
+
 ## Shapes
 
 - **Píldora** (28 px): la barra de navegació i el segment de pestanyes. És
@@ -294,6 +300,9 @@ amb la mateixa corba que el segment de pestanyes.
   12 px inferior de la barra.
 - **Do** donar al text de la interfície contrast sobre qualsevol fons: si el
   fons del menú és translúcid, el cos ha de ser prou opac.
+- **Do** opacificar el material (`--liquid-*`, `--glass-*`) quan no hi ha
+  desfoque: en mode rendiment, un cos translúcid deixa veure el contingut de
+  fons a través del text.
 
 ### Don't:
 

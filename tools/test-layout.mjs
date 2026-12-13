@@ -667,6 +667,59 @@ console.log('\n=== el nav del mòbil ===');
     await page.close();
 }
 
+/* ================================================================
+   5. El mode rendiment al mòbil
+   ================================================================ */
+
+console.log('\n=== el mode rendiment al mòbil ===');
+{
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 390, height: 844 });
+    /* El mode rendiment s'encén abans que la pàgina carregui: el
+       codi el llegeix del `localStorage` a l'arrencada. */
+    await page.addInitScript(() => {
+        try { localStorage.setItem('ulaPerformanceMode', '1'); } catch { /* res */ }
+    });
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+    await page.waitForTimeout(800);
+
+    await page.click('#navBurger');
+    await page.waitForTimeout(500);
+
+    /* En mode rendiment no hi ha desfoque: si el cos del vidre
+       seguís sent translúcid, el contingut de fons es veuria a través
+       del text i el menú seria llegible només a la sortida. Per això
+       els tokens `--liquid-*` s'han d'opacificar en aquest mode. */
+    const mode = await page.evaluate(() => {
+        const alfa = (color) => {
+            const m = color.match(/rgba?\(([^)]+)\)/);
+            if (!m) return null;
+            const p = m[1].split(',').map((v) => parseFloat(v));
+            return p.length === 4 ? p[3] : 1;
+        };
+        const nav = getComputedStyle(document.querySelector('nav'));
+        const panel = getComputedStyle(document.getElementById('navMenu'));
+        return {
+            actiu: document.body.classList.contains('performance-mode'),
+            navFons: nav.backgroundColor,
+            navAlfa: alfa(nav.backgroundColor),
+            navImatge: nav.backgroundImage,
+            panelFons: panel.backgroundColor,
+            panelAlfa: alfa(panel.backgroundColor),
+            navFiltre: nav.backdropFilter,
+        };
+    });
+    comprova('el mode rendiment s’activa', mode.actiu, JSON.stringify(mode));
+    comprova('en mode rendiment la barra no deixa veure el contingut a través',
+        mode.navAlfa === 1 && mode.navImatge === 'none',
+        `fons=${mode.navFons} alfa=${mode.navAlfa} imatge=${mode.navImatge}`);
+    comprova('en mode rendiment el menú no deixa veure el contingut a través',
+        mode.panelAlfa === 1, `fons=${mode.panelFons} alfa=${mode.panelAlfa}`);
+
+    await page.close();
+}
+
 await browser.close();
 server.close();
 
