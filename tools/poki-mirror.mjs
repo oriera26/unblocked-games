@@ -920,6 +920,10 @@ async function mirrorGameHttp(slug) {
     /* Els service workers del joc es deixen inactius. */
     await neutralizeServiceWorkers(dir, saved);
 
+    /* La portada del joc ha de ser la que es publica, i la pàgina ha
+       de tenir la icona del lloc. */
+    await patchGamePage(dir);
+
     /* Vídeo i portada. */
     const vid = await downloadVideo(meta.thumbnail, slug);
     const cover = await downloadCover(meta.image, slug);
@@ -978,6 +982,48 @@ async function neutralizeServiceWorkers(dir, saved) {
         );
         if (fixed !== text) await saveFile(path, fixed);
     }
+}
+
+/**
+ * Retocs de la pàgina del joc perquè funcioni al nostre domini.
+ *
+ * - La portada (`config.thumbnail`) ha de ser la que es publica: el
+ *   carregador de Poki la fa servir per pintar la pantalla de càrrega,
+ *   i al path original (la portada de 400 px) no hi ha res al lloc
+ *   publicat (allà només hi ha la de 150 px i el LQIP): la petició
+ *   donava 404.
+ * - La icona del lloc: sense `<link rel="icon">`, el navegador demana
+ *   `/favicon.ico` a l'arrel de cada joc i reb un 404.
+ *
+ * @param {string} dir
+ * @returns {Promise<boolean>} s'ha canviat alguna cosa?
+ */
+async function patchGamePage(dir) {
+    const indexPath = join(dir, 'index.html');
+    let html;
+    try {
+        html = await readFile(indexPath, 'utf8');
+    } catch {
+        return false;
+    }
+
+    const abans = html;
+
+    html = html.replace(
+        /thumbnail:\s*(['"])(\.\.\/\.\.\/images\/poki-[^'"]+)\.webp\1/g,
+        (m, comilla, path) => `thumbnail: ${comilla}${path}-150.webp${comilla}`
+    );
+
+    if (!/rel=["']icon["']/i.test(html) && /<head[^>]*>/i.test(html)) {
+        html = html.replace(
+            /<head([^>]*)>/i,
+            '<head$1>\n\t<link rel="icon" href="../../icons/favicon.png">'
+        );
+    }
+
+    if (html === abans) return false;
+    await saveFile(indexPath, html);
+    return true;
 }
 
 /**
@@ -1408,6 +1454,10 @@ async function repairGame(slug) {
             manifest.thumbnail = meta.thumbnail || manifest.thumbnail || null;
         }
     }
+
+    /* La portada del joc ha de ser la que es publica, i la pàgina ha
+       de tenir la icona del lloc. */
+    await patchGamePage(dir);
 
     manifest.files = [
         ...new Set([

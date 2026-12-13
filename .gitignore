@@ -59,7 +59,7 @@ assets/js/image-urls.part.json
 assets/games/poki-*/
 
 # ... excepte «My Perfect Hotel», que sí que es publica: el seu mirror
-# local està complet (135 fitxers, el build d'Unity i els bundles) i
+# local està complet (136 fitxers, el build d'Unity i els bundles) i
 # el joc arrenca i es juga des del mateix origen. Va al principi del
 # catàleg, com a Smash Karts. Si es vol deixar de publicar-lo, només
 # cal esborrar les dues línies de negació de sota.

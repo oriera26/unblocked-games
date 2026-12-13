@@ -50,7 +50,7 @@ lloc original i hi aplica les adaptacions que la còpia local necessita:
 La resta de jocs de Poki tenen el mirror al disc, però el codi no es puja al
 repositori (el `.gitignore` exclou les carpetes `poki-`). *My Perfect
 Hotel* és l'excepció: el seu mirror
-(`assets/games/poki-my-perfect-hotel/`) està complet —135 fitxers: el build
+(`assets/games/poki-my-perfect-hotel/`) està complet —136 fitxers: el build
 d'Unity, el catàleg d'Addressables i tots els *bundles*— i el joc arrenca i
 es juga des del mateix origen.
 

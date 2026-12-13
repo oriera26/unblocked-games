@@ -39,6 +39,8 @@ les 4.522 entrades del catàleg són el contingut.
 ## Restriccions
 
 - Conservar l'arrel mínima, la documentació i Poki al final del llistat.
+- Els jocs fixats (Smash Karts i My Perfect Hotel) es juguen des del mateix
+  origen i han d'estar al principi del llistat, també al mòbil.
 - No tocar `assets/js/gameList.js`.
 - L'avís de mòbil només en telèfons i taulettes.
 - El contingut segueix sent sòlid: el vidre és dels controls.
