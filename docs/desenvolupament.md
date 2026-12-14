@@ -67,7 +67,7 @@ tools\servidor-local.bat
 
 ### Les comprovacions
 
-`npm run check` executa `tools/check-all.mjs`, que fa vint-i-una comprovacions:
+`npm run check` executa `tools/check-all.mjs`, que fa vint-i-quatre comprovacions:
 
 | # | Què comprova |
 | --- | --- |
@@ -79,7 +79,8 @@ tools\servidor-local.bat
 | 6 | Que les còpies offline dels Penalty Shooters tinguin el manifest complet |
 | 7 | Que els adaptadors locals no necessitin cap URL externa |
 | 8 | Que el servidor local serveixi el lloc i els jocs nous amb el `Content-Type` correcte |
-| 9 | Que l'ordre de mostrar deixi els jocs fixats al principi i els jocs de Poki al final, i que els dos jocs fixats hi siguin, tinguin els fitxers i es puguin jugar |
+| 9 | Que l'ordre de mostrar deixi els jocs fixats al principi i els jocs de Poki al final |
+| 9b | Que els dos jocs fixats hi siguin, tinguin els fitxers i es puguin jugar |
 | 10 | Que l'avís de mòbil només surti en telèfons i taulettes |
 | 11 | Que l'arrel del repositori contingui només el que hi ha de ser |
 | 12 | Que els botons del modal només apareguin quan es mou el ratí |
@@ -92,6 +93,8 @@ tools\servidor-local.bat
 | 19 | Que el paquet de l'app càpiga en un instal·lador (el NSIS no passa de 2 GB), que no porti material mort i que no li falti res del que cal |
 | 20 | Que totes les peticions que el navegador fa al servidor local existeixin dins del paquet de l'app |
 | 21 | Que el workflow de release tingui la marca per saltar la release i que estigui documentada |
+| 22 | Que el lloc es recuperi sol quan el service worker es queda sense resposta |
+| 23 | Que el requadre del modal demani el referrer (`same-origin`) i que un joc del mateix origen (Smash Karts) el rebi, arribi al menú i no llenci cap URI buit |
 
 La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
 Chromium) i fa cent set comprovacions de la maquetació a sis amplades de
@@ -100,6 +103,15 @@ lateral de filtres i el mode rendiment. Es pot fer sola:
 
 ```bash
 node tools/test-layout.mjs
+```
+
+La comprovació 23 és `tools/test-game-frame.mjs`: obre el catàleg, fa clic a la
+targeta de *Smash Karts* i comprova que el joc rep el referrer, que arriba al
+menú dins del requadre i que a la consola no hi ha cap «Invalid URI». També es
+pot fer sola:
+
+```bash
+node tools/test-game-frame.mjs
 ```
 
 Amb `--open` obre els jocs en finestres reals ( útil per mirar-los a mà);

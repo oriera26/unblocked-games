@@ -809,7 +809,14 @@ function createGameIframe() {
     // l'aïllament entre orígens no es poden deixar de costat quan el
     // requadre es crea de zero després de tancar un joc.
     iframe.allow = 'autoplay; fullscreen; gamepad; cross-origin-isolated';
-    iframe.referrerPolicy = 'no-referrer';
+    /* El referrer és «same-origin», no «no-referrer»: alguns jocs del
+       mateix origen (Smash Karts) construeixen un URI amb el referrer
+       quan es juguen dins d'un requadre, i amb el referrer buit el joc
+       es queda a la pantalla de càrrega per sempre («Invalid URI: The
+       URI is empty»). Amb «same-origin» els jocs del mateix origen
+       reben el referrer i els de tercers no en reben cap: el referrer
+       que rebran és el del catàleg, que és del mateix origen que ells. */
+    iframe.referrerPolicy = 'same-origin';
     iframe.src = 'about:blank';
     return iframe;
 }

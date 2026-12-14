@@ -11,6 +11,28 @@ fon: on viu el motor i què cal perquè funcioni.
 que el catàleg, així que comparteixen el `storage`, el pedaç de volum i, si
 l'usuari ho vol, l'emmagatzematge persistent.
 
+## El referrer del requadre del modal
+
+Els jocs del mateix origen es juguen dins d'un requadre (el modal del catàleg),
+i alguns d'ells —*Smash Karts*— construeixen un URI amb el **referrer** quan
+detecten que estan dins d'un requadre. Amb el referrer buit, el motor del joc
+llança `UriFormatException: Invalid URI: The URI is empty`, la inicialització
+s'atura i el joc es queda a la pantalla de càrrega per sempre: **cap error
+visible a la pàgina**, només a la consola del requadre.
+
+Per això el requadre del catàleg demana el referrer amb
+`referrerpolicy="same-origin"` i no amb `no-referrer`:
+
+| Política | El joc rep | Què passa |
+| --- | --- | --- |
+| `no-referrer` | res | el joc es queda penjat a la càrrega |
+| `same-origin` | l'adreça del catàleg, perquè és del mateix origen | el joc arrenca i arriba al menú |
+
+Amb `same-origin`, els jocs de tercers (que són d'un altre domini) **no**
+reben cap referrer: només el reben els del mateix origen, i el que reben és
+l'adreça del mateix lloc que els serveix. La prova que hovigila és
+`tools/test-game-frame.mjs` (comprovació 23 de `tools/check-all.mjs`).
+
 ## Els jocs amb còpia local
 
 Hi ha jocs que **no són del catàleg de Poki** però que sí que tenen els

@@ -154,6 +154,23 @@ usuari pitja una targeta
                          └─ l'iframe carrega assets/games/... o el lloc de tercers
 ```
 
+### El referrer del requadre del modal
+
+El requadre del modal es crea amb `referrerpolicy="same-origin"` (a
+`index.html` i a `player.js`), no amb `no-referrer`. Alguns jocs del mateix
+origen —*Smash Karts*— construeixen un URI amb `document.referrer` quan
+detecten que estan dins d'un requadre: amb el referrer buit, el motor del joc
+llança `UriFormatException: Invalid URI: The URI is empty`, la inicialització
+s'atura i el joc es queda a la pantalla de càrrega per sempre, sense cap error
+visible a la pàgina (només a la consola del requadre).
+
+Amb `same-origin`, els jocs del mateix origen reben l'adreça del catàleg i els
+de tercers no en reben cap: el referrer que rebran és sempre del mateix lloc
+que els serveix el joc. El servidor local (`tools/server.js`) posa
+`Referrer-Policy: same-origin` a les respostes dels jocs perquè el
+comportament de l'app d'escriptori sigui el mateix que el del web (a GitHub
+Pages no hi ha cap capçalera `Referrer-Policy`).
+
 ### Els jocs que no viuen al lloc publicat
 
 Els jocs massa grossos per al límit de GitHub Pages no es publiquen: es

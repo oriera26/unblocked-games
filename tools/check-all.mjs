@@ -40,6 +40,10 @@
  *  20. Que totes les peticions que el navegador fa al servidor local
  *      existeixin dins del paquet de l'app.
  *  21. Que el workflow de release tingui la marca [skip release].
+ *  22. Que el lloc es recuperi sol quan la CDN serveix un fitxer buit.
+ *  23. Que un joc dins del requadre del catàleg rebi el referrer i
+ *      arribi al menú (amb «no-referrer» es queda penjat).
+ *
  * Ús: node tools/check-all.mjs [--no-open]
  */
 import { promises as fs } from 'node:fs';
@@ -885,6 +889,48 @@ await check('22. El lloc es recupera sol d\'un fitxer buit', async () => {
        bucle de reinicis). */
     const script = resolve(ROOT, 'tools/test-boot-retry.mjs');
     assert(existsSync(script), 'no hi ha tools/test-boot-retry.mjs');
+    let sortida = '';
+    let codi = 0;
+    try {
+        sortida = execFileSync(process.execPath, [script], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: 5 * 60 * 1000
+        });
+    } catch (err) {
+        sortida = `${err.stdout ?? ''}${err.stderr ?? ''}`;
+        codi = err.status ?? 1;
+    }
+    const fallides = sortida.split(/\r?\n/).filter((l) => l.startsWith('❌'));
+    assert(codi === 0, `${fallides.length} comprovació(ns) fallen: ${fallides.join(' | ')}`);
+    const totals = sortida.split(/\r?\n/).filter((l) => l.startsWith('✅')).length;
+    return `${totals} comprovacions correctes`;
+});
+
+await check('23. El joc dins del requadre rep el referrer i arriba al menú', async () => {
+    /* Amb «no-referrer» el referrer del requadre és buit i els jocs que
+       el fan servir per construir un URI (Smash Karts) es queden a la
+       pantalla de càrrega per sempre: el motor llança «Invalid URI: The
+       URI is empty» i el joc no arriba al menú. La política ha de ser
+       «same-origin»: els jocs del mateix origen reben el referrer del
+       catàleg i els de tercers no en reben cap. */
+    const indexHtml = await fs.readFile(resolve(ROOT, 'index.html'), 'utf8');
+    const requadre = indexHtml.match(/<iframe[^>]*id="gameIframe"[^>]*>/)?.[0] ?? '';
+    assert(
+        /referrerpolicy="same-origin"/.test(requadre),
+        `el requadre del joc no demana el referrer: ${requadre.slice(0, 120)}`
+    );
+
+    const playerJs = await fs.readFile(resolve(ROOT, 'assets/js/player.js'), 'utf8');
+    assert(
+        /referrerPolicy = 'same-origin'/.test(playerJs),
+        'player.js no crea el requadre amb la política «same-origin»'
+    );
+
+    /* I la prova de veritat: el joc s'obre, rep el referrer i arriba al
+       menú dins del requadre. */
+    const script = resolve(ROOT, 'tools/test-game-frame.mjs');
+    assert(existsSync(script), 'no hi ha tools/test-game-frame.mjs');
     let sortida = '';
     let codi = 0;
     try {

@@ -271,7 +271,14 @@ function securityHeadersFor(filePath) {
 const GAME_SECURITY_HEADERS = {
     'Content-Security-Policy': "frame-ancestors 'self'",
     'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'no-referrer',
+    /* «same-origin» i no «no-referrer»: alguns jocs del mateix origen
+       (Smash Karts) construeixen un URI amb el referrer quan es juguen
+       dins d'un requadre, i amb el referrer buit el joc es queda a la
+       pantalla de càrrega per sempre («Invalid URI: The URI is empty»).
+       El referrer que rebran és l'adreça del mateix lloc que els serveix
+       el joc; a la web (GitHub Pages) no hi ha cap capçalera
+       `Referrer-Policy`, així que aquí s'hi ha d'ajustar. */
+    'Referrer-Policy': 'same-origin',
     /* El catàleg és una pàgina aïllada: perquè el navegador deixi
      * encuar-hi els jocs, cal que la resposta en permeti el framing i
      * declari la seva pròpia política d'aïllament. */

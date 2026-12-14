@@ -466,7 +466,8 @@
                  amb window.frameElement. Serveix per aturar accidents: que
                  un joc no navegui la finestra de dalt, no obri formularis
                  fora, no baixi fitxers ni obri popups sense control. -->
-            <iframe id="gameIframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-orientation-lock allow-modals allow-downloads allow-presentation" allow="autoplay; fullscreen; gamepad; cross-origin-isolated" referrerpolicy="no-referrer" title="Joc"></iframe>
+            <!-- El referrer del requadre és «same-origin», no «no-referrer»: alguns jocs del mateix origen (Smash Karts) construeixen un URI amb el referrer quan es juguen dins d'un requadre, i amb el referrer buit el joc es queda a la pantalla de càrrega per sempre («Invalid URI: The URI is empty»). Amb «same-origin» els jocs del mateix origen reben el referrer i els de tercers no en reben cap. -->
+            <iframe id="gameIframe" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-orientation-lock allow-modals allow-downloads allow-presentation" allow="autoplay; fullscreen; gamepad; cross-origin-isolated" referrerpolicy="same-origin" title="Joc"></iframe>
             <div id="loaderOverlay" class="game-loader-overlay" style="display: none;">
                 <div class="spinner"></div>
             </div>

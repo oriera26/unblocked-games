@@ -73,6 +73,17 @@ repositori i els serveix com a `text/html` (ell mateix canvia el tipus, que és
 el que el navegador necessita per dibuixar-los). Un cop a la memòria cau, el
 joc es juga sense xarxa com sempre.
 
+### La política de referrer
+
+GitHub Pages no posa cap capçalera `Referrer-Policy`: el requadre del modal
+demanà el referrer amb `referrerpolicy="same-origin"` i els jocs del mateix
+origen el reben (el que permet que *Smash Karts* arribi al menú dins del
+modal; vegeu [`arquitectura.md`](arquitectura.md)). El servidor local i el de
+l'app d'escriptori (`tools/server.js`) posen `Referrer-Policy: same-origin` a
+les respostes dels jocs, perquè allà el comportament sigui el mateix que al
+web: amb `no-referrer` els jocs del mateix origen es quedarien penjats a la
+pantalla de càrrega.
+
 La llista del que no es publica és `tools/remote-files.txt`, i la genera
 `tools/make-remote-list.mjs` (igual que `assets/js/remote-assets.js`, que és
 el que sap el codi quins jocs són remots). **Cal tornar-los a generar** quan
