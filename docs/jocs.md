@@ -81,6 +81,73 @@ Al catàleg és el primer joc de Poki que té codi publicat: el mapa
 a `poki-my-perfect-hotel/index.html`, i la resta resol a `__unavailable__/`,
 que és el que fa que sorti l'avís «encara no disponible».
 
+#### La partida no es perdu
+
+El joc és un Unity WebGL i desa la partida amb el `PlayerPrefs` d'Unity,
+que viatja dins d'un fitxer del sistema de fitxers virtual
+(`/idbfs/<hash>/PlayerPrefs`) i que Emscripten desa a l'IndexedDB del
+navegador. Hi ha tres peces, totes al mirror del joc:
+
+| Fitxer | Què fa |
+| --- | --- |
+| `loaders/ula-save.js` | Recupera el punter de la partida si s'ha perdut (vegeu més avall) |
+| `loaders/master-loader.js` | Espera la recuperació abans de carregar Unity i remapa `/idbfs` |
+| `index.html` | Activa `autoSyncPersistentDataPath` a la configuració de Unity |
+
+**El desat automàtic.** Sense `autoSyncPersistentDataPath`, Emscripten només
+sincronitza la carpeta persistent quan el codi del joc crida
+`JS_FileSystem_Sync()` a mà (una API que Emscripten marca com d'obsoleta i
+que avisa a la consola). Si el joc es tanca abans, la partida es perd. Amb
+l'opció activa, Emscripten marca cada fitxer modificat i desa la carpeta
+persistent tot sol. `createUnityInstance` copia les claus de `window.config`
+al `Module`, de manera que l'opció només cal posar-la a la configuració.
+
+**El punter de la partida.** La carpeta `/idbfs/<hash>` és el MD5 de la URL
+del directori del joc, i canvia si el joc es serveix des d'una adreça
+diferent. El carregador de Poki ho resol amb un punter: la clau
+`savegame_idbfs_hash` del `localStorage` recorda la carpeta on hi ha la
+partida real. El `localStorage` i l'IndexedDB no sempre aguanten el mateix:
+si el navegador esborra les dades del lloc (o l'usuari obre el joc en una
+finestra privada), el punter desapareix però la partida pot continuar intacta
+a l'IndexedDB — i el joc sembla que ha perdut el progrés.
+
+`loaders/ula-save.js` hi posa remei: quan la clau no hi és, mira l'IndexedDB,
+troba la carpeta de la partida més recent que contingui un `PlayerPrefs` i
+torna a escriure el punter. El carregador de Poki espera aquesta promesa
+abans de llegir la clau, de manera que el joc troba la partida a la primera.
+
+> L'aplicació d'escriptori usa un port fix (el 3131) i el lloc web un
+> altre: són orígens diferents, així que l'`IndexedDB` i el `localStorage`
+> són diferents i la partida **no** es comparteix entre l'app i el web.
+
+#### Els anuncis
+
+El mirror fa dos fitxers nous al costat del carregador de Poki
+(`loaders/ula-ads.js`) i una bandera a l'índex:
+
+- **Cap anunci automàtic.** `window.__poki_no_ads = true` és l'interruptor
+  oficial del SDK de Poki: el SDK no carrega la pila d'anuncis (ni el GPT de
+  Google ni l'IMA) i no fa cap petició a fora. A més, `ula-ads.js` connecta
+  `commercialBreak` i `displayAd` perquè no facin res mai, encara que el SDK
+  canviés de criteri. No cal `window.pokiAdBlock`: amb `__poki_no_ads` el
+  `PokiSDK.init()` resol (no falla), de manera que el joc rep «ready» i
+  continua amb el seu botó de bonificació en lloc del mode «adblock».
+- **L'anunci recompensat és un vídeo curt.** Quan l'usuari prem el botó
+  «anunci» del joc, el `rewardedBreak` del SDK mostra el vídeo de
+  `media/anunci-vertical.webm`: 5 segons que cal mirar abans de poder-lo
+  tancar. Si es tanca abans (o es cancel·la), no hi ha bonificació.
+- **Només si l'usuari ha clicat.** El codi de Unity pot demanar l'anunci
+  sense que l'usuari hagi clicat res. `ula-ads.js`vigila els clics (amb un
+  marge de 6 segons) i, si no n'hi ha hagut, rebutja la crida: ni vídeo ni
+  bonificació. Així la bonificació sempre costa una acció explícita.
+- **El vídeo és vertical (9:16)** i la resta de la pantalla s'emplena amb
+  una còpia del mateix vídeo, difuminada (`filter: blur(46px)`), de manera
+  que no hi ha bandes negres ni marges buits.
+
+El vídeo de l'anunci és l'única peça que ha de posar l'usuari: al directori
+`media/` del joc, amb el nom `anunci-vertical.webm` (o `.mp4`). Si no hi és,
+el reproductor recorre les reserves (`assets/videos/poki/*-low.webm`).
+
 ## Els jocs de tercers (`tercers: true`)
 
 El motor i les dades els serveix qui els publica. El nostre lloc només hi posa

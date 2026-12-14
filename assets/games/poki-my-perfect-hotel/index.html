@@ -11,6 +11,19 @@
 	   només mostra un avís al consola quan detecta un domini desconegut;
 	   el joc funciona igual, però el soroll/esborra l'error de consola. */
 	window.localPokiHosting = true;
+
+	/* Sense anuncis automàtics. El SDK de Poki té un interruptor oficial
+	   per a això (`window.__poki_no_ads`): quan val a true, el SDK no
+	   carrega la pila d'anuncis (ni el GPT de Google ni l'IMA) i els
+	   anuncis que interrompen el joc no es mostren mai.
+
+	   Els anuncis recompensats (els que donen una bonificació) els posa
+	   el fitxer «loaders/ula-ads.js», que en comptes de l'anunci de Poki
+	   mostra un vídeo curt que l'usuari ha de mirar 5 segons abans de
+	   poder-lo tancar. */
+
+	window.__poki_no_ads = true;
+
 	window.config = {
 		loader: 'unity-2020',
 		debug: false,
@@ -19,11 +32,24 @@
 
 		title: 'My Perfect Hotel',
 		thumbnail: '../../images/poki-my-perfect-hotel-150.webp',
-		numScreenshots:  4 ,
+		/* El carrusell del carregador de Poki mostra les captures del
+		   joc. Aquí només n'hi ha de dues en versió gran (1.jpg i 2.jpg);
+		   les altres només hi són en versió petita, i demanar-les feia
+		   un 404 (i un altre 404 en intentar el .png). */
+		numScreenshots:  2 ,
 
 		unityVersion: '2022.3.62f2',
 		unityWebglLoaderUrl: 'loaders/UnityLoader.js',
 		unityWebglBuildUrl: '',
+
+		/* Que la partida es desi sola. Sense això, Unity només escriu el
+		   `PlayerPrefs` al navegador quan el codi del joc crida
+		   `JS_FileSystem_Sync()` a mà (una API que Emscripten marca com
+		   d'obsoleta), i la partida es perd si el joc es tanca abans que
+		   el codi del joc ho faci. Amb `autoSyncPersistentDataPath`,
+		   Emscripten sincronitza la carpeta persistent cada cop que el
+		   joc hi escriu, i la partida queda sempre al dia. */
+		autoSyncPersistentDataPath: true,
 
 		fileSize:  8 ,
 		cachedDecompressedFileSizes: {
@@ -38,6 +64,13 @@
 <!-- will be copied to the resulting head //-->
 </head>
 <body>
+	<!-- La recuperació del punter de la partida ha d'estar llesta abans
+	     que el carregador de Poki llegeixi la clau: s'encarrega de
+	     buscar la partida a l'IndexedDB si el punter s'ha perdut. -->
+	<script src="loaders/ula-save.js"></script>
+	<!-- El sistema d'anuncis: cap anunci automàtic i, quan l'usuari
+	     demana una bonificació, un vídeo curt que cal mirar. -->
+	<script src="loaders/ula-ads.js"></script>
 	<script src="loaders/master-loader.js"></script>
 <!-- will be copied to the resulting body //-->
 <!-- will also be copied to the resulting body //-->

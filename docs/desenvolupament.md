@@ -67,7 +67,7 @@ tools\servidor-local.bat
 
 ### Les comprovacions
 
-`npm run check` executa `tools/check-all.mjs`, que fa vint-i-quatre comprovacions:
+`npm run check` executa `tools/check-all.mjs`, que fa vint-i-cinc comprovacions:
 
 | # | Què comprova |
 | --- | --- |
@@ -95,6 +95,7 @@ tools\servidor-local.bat
 | 21 | Que el workflow de release tingui la marca per saltar la release i que estigui documentada |
 | 22 | Que el lloc es recuperi sol quan el service worker es queda sense resposta |
 | 23 | Que el requadre del modal demani el referrer (`same-origin`) i que un joc del mateix origen (Smash Karts) el rebi, arribi al menú i no llenci cap URI buit |
+| 24 | Que el *My Perfect Hotel* conservi la partida quan es tanca i es reobre, que la carpeta persistent es desi sola i que no hi hagi cap anunci automàtic (només l'anunci recompensat, i només si l'usuari ha clicat) |
 
 La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
 Chromium) i fa cent set comprovacions de la maquetació a sis amplades de

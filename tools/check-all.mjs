@@ -43,6 +43,9 @@
  *  22. Que el lloc es recuperi sol quan la CDN serveix un fitxer buit.
  *  23. Que un joc dins del requadre del catàleg rebi el referrer i
  *      arribi al menú (amb «no-referrer» es queda penjat).
+ *  24. Que el «My Perfect Hotel» conservi la partida quan es tanca i
+ *      es reobre el joc, i que no mostri cap anunci automàtic (només
+ *      l'anunci recompensat, i amb un vídeo que cal mirar).
  *
  * Ús: node tools/check-all.mjs [--no-open]
  */
@@ -938,6 +941,58 @@ await check('23. El joc dins del requadre rep el referrer i arriba al menú', as
             encoding: 'utf8',
             stdio: ['ignore', 'pipe', 'pipe'],
             timeout: 5 * 60 * 1000
+        });
+    } catch (err) {
+        sortida = `${err.stdout ?? ''}${err.stderr ?? ''}`;
+        codi = err.status ?? 1;
+    }
+    const fallides = sortida.split(/\r?\n/).filter((l) => l.startsWith('❌'));
+    assert(codi === 0, `${fallides.length} comprovació(ns) fallen: ${fallides.join(' | ')}`);
+    const totals = sortida.split(/\r?\n/).filter((l) => l.startsWith('✅')).length;
+    return `${totals} comprovacions correctes`;
+});
+
+await check('24. El My Perfect Hotel: la partida es conserva i no hi ha anuncis automàtics', async () => {
+    /* Sense `autoSyncPersistentDataPath`, Emscripten només desa la
+       carpeta persistent del joc quan el codi del joc crida
+       `JS_FileSystem_Sync()` a mà, i la partida es perd si el joc es
+       tanca abans. A més, el sistema d'anuncis ha de deixar passar
+       només l'anunci recompensat (amb el vídeo curt que cal mirar) i
+       no demanar mai cap anunci a la xarxa. */
+
+    /* La configuració del joc ha de tenir el desat automàtic. */
+    const indexHtml = await fs.readFile(
+        resolve(ROOT, 'assets/games/poki-my-perfect-hotel/index.html'),
+        'utf8'
+    );
+    assert(
+        /autoSyncPersistentDataPath:\s*true/.test(indexHtml),
+        'el joc no té el desat automàtic de la partida'
+    );
+    assert(
+        /__poki_no_ads\s*=\s*true/.test(indexHtml),
+        'el joc no està en mode «sense anuncis»'
+    );
+
+    /* Els dos fitxers que ho fan possible han d\'hi ser. */
+    for (const rel of [
+        'assets/games/poki-my-perfect-hotel/loaders/ula-ads.js',
+        'assets/games/poki-my-perfect-hotel/loaders/ula-save.js'
+    ]) {
+        assert(existsSync(resolve(ROOT, rel)), `falta ${rel}`);
+    }
+
+    /* I la prova de veritat: la partida sobreviu al tancar i reobrir el
+       joc, i l\'anunci recompensat és el vídeo curt. */
+    const script = resolve(ROOT, 'tools/test-my-perfect-hotel.mjs');
+    assert(existsSync(script), 'no hi ha tools/test-my-perfect-hotel.mjs');
+    let sortida = '';
+    let codi = 0;
+    try {
+        sortida = execFileSync(process.execPath, [script], {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: 15 * 60 * 1000
         });
     } catch (err) {
         sortida = `${err.stdout ?? ''}${err.stderr ?? ''}`;

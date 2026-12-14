@@ -171,8 +171,51 @@ que els serveix el joc. El servidor local (`tools/server.js`) posa
 comportament de l'app d'escriptori sigui el mateix que el del web (a GitHub
 Pages no hi ha cap capçalera `Referrer-Policy`).
 
-### Els jocs que no viuen al lloc publicat
+### Dins del joc: la partida i els anuncis del *My Perfect Hotel*
 
+El *My Perfect Hotel* és un Unity WebGL publicat sencer al lloc, i el seu
+mirror porta dos fitxers propis al costat del carregador de Poki
+(`assets/games/poki-my-perfect-hotel/loaders/`):
+
+```
+index.html
+  ├─ window.__poki_no_ads = true     ← el SDK de Poki no carrega la pila d'anuncis
+  ├─ window.config.autoSyncPersistentDataPath = true
+  │                                     ← Emscripten desa la partida tot sol
+  └─ loaders/ula-save.js              ← recupera el punter de la partida
+     loaders/ula-ads.js               ← el sistema d'anuncis
+     loaders/master-loader.js          ← espera la recuperació i remapa /idbfs
+```
+
+**La persistència.** Unity desa la partida al `PlayerPrefs`, dins del sistema
+de fitxers virtual (`/idbfs/<hash>/PlayerPrefs`), que Emscripten desa a
+l'IndexedDB. Amb `autoSyncPersistentDataPath`, cada escriptura marca el
+fitxer com a modificat i en desa la carpeta persistent a l'instant: la
+partida no depèn de que el joc demani la sincronització a mà (que és el que
+feia que es perdés en tancar el modal). El carregador de Poki recorda la
+carpeta de la partida amb la clau `savegame_idbfs_hash` del `localStorage`;
+`ula-save.js` la recupera de l'IndexedDB si s'ha perdut, i el
+`master-loader.js` n'espera la recuperació abans de carregar Unity.
+
+**Els anuncis.** `ula-ads.js` intercepta `window.PokiSDK` i en connecta tres
+mètodes amb un accessor (no amb una assignació simple, perquè el nucli de
+Poki els reassigna després):
+
+| Mètode | Què fa |
+| --- | --- |
+| `commercialBreak` | Res: el joc continua sense pauses ni finestres |
+| `displayAd` | Res |
+| `rewardedBreak` | Mostra el vídeo curt (5 s) i concedeix la bonificació |
+
+El vídeo és vertical (9:16) i la resta de la pantalla s'emplena amb una
+còpia del mateix vídeo difuminada. La bonificació només es concedeix si
+l'usuari ha clicat alguna cosa en els darrers sis segons: si el joc demana
+l'anunci sol, la crida es rebutja sense vídeo i sense bonificació.
+
+El vídeo és l'única peça que posa l'usuari:
+`assets/games/poki-my-perfect-hotel/media/anunci-vertical.webm`.
+
+### Els jocs que no viuen al lloc publicat
 Els jocs massa grossos per al límit de GitHub Pages no es publiquen: es
 serveixen des del repositori mateix. N'hi ha de dos tipus:
 
