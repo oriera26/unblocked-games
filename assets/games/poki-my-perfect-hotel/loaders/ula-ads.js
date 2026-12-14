@@ -12,12 +12,13 @@
  *   2. Els anuncis recompensats (els que el joc offers per una
  *      bonificació) sí que es poden veure, però només quan l'usuari
  *      demana la bonificació d'un botó del joc. El vídeo és curt i
- *      l'usuari l'ha de mirar 5 segons abans de poder-lo tancar;
+ *      l'usuari l'ha de mirar 13 segons abans de poder-lo tancar;
  *      si el tanca abans, no hi ha recompensa.
  *
- * El vídeo és vertical (9:16), així que la resta de la pantalla
- * s'emplena amb una còpia del mateix vídeo, difuminada: el requadre
- * central queda net i el fons no deixa veure els marges en negre.
+ * El vídeo és horitzontal (16:9) i ocupa tota la pantalla. La resta
+ * de la pantalla s'emplena amb una còpia del mateix vídeo difuminada:
+ * no hi ha bandes negres ni marges buits. Hi ha una barra de progrés
+ * a baix i no hi ha cap botó d'ometre: l'anunci s'omet sol quan s'acaba.
  *
  * Aquest fitxer el carrega l'index.html del joc abans del carregador
  * de Poki, perquè ha de poder interceptar l'assignació de
@@ -31,13 +32,14 @@
 
     const CONFIG = {
         /* Segons que cal mirar abans de poder tancar l'anunci. */
-        segons: 5,
-        /* El vídeo principal: vertical (9:16). L'usuari hi posa el seu
+        segons: 13,
+        /* El vídeo principal: horitzontal (16:9). L'usuari hi posa el seu
            vídeo aquí; si no hi és, es provenen les reserves. */
         video: 'media/anunci-vertical.webm',
         videoAlternatiu: 'media/anunci-vertical.mp4',
-        /* Vídeo de l'anunci definitiu (16:9, ~13 s). La resta de la
-           pantalla s'emplena amb una còpia difuminada del mateix vídeo.
+        /* Si el vídeo principal no hi és (o no es pot decodificar), es
+           provenen aquests. El funcionament és el mateix: el fons
+           difuminat fa que el vídeo es vegi sempre centrat.
            Els vídeos de Poki no es publiquen al lloc (són massa
            grossos per al límit de GitHub Pages): es serveixen des del
            mateix repositori, que els deixa amb CORS obert. */
@@ -64,9 +66,6 @@
         texts: {
             titol: 'Anunci',
             espera: 'Mira {s} s per obtenir la recompensa',
-            llest: 'Ja pots tancar i obtenir la recompensa',
-            tanca: 'Tancar',
-            cancela: 'Cancel·lar',
             error: "No s'ha pogut carregar l'anunci."
         }
     };
@@ -99,111 +98,63 @@
     inset: 0;
     z-index: 2147483647;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
     background: #05070b;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: #eef3fb;
     -webkit-user-select: none;
     user-select: none;
+    overflow: hidden;
 }
 .ula-ad-fons {
     position: absolute;
-    inset: -15%;
+    inset: 0;
     overflow: hidden;
     pointer-events: none;
 }
 .ula-ad-fons video {
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     object-fit: cover;
     filter: blur(46px) saturate(1.25) brightness(.5);
-    transform: scale(1.15);
-}
-.ula-ad-marco {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    max-width: 94vw;
+    transform: scale(1.05);
 }
 .ula-ad-mar {
+    position: absolute;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
     display: block;
-    width: min(88vw, 810px);
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
-    /* Transparent a propòsit: si el vídeo no és exactament 16:9, les
-       franjes que quedin mostren el vídeo difuminat del fons, en lloc
-       de bandes negres. */
-    background: transparent;
-    border-radius: 20px;
-    box-shadow: 0 28px 70px rgba(0, 0, 0, .65);
-}
-.ula-ad-titol {
-    margin: 0;
-    font-size: 13px;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: rgba(238, 243, 251, .72);
 }
 .ula-ad-barra {
-    width: min(78vw, 420px);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .2);
+    background: rgba(255, 255, 255, .18);
     overflow: hidden;
+    z-index: 2;
 }
 .ula-ad-barra > i {
     display: block;
     height: 100%;
     width: 0;
-    border-radius: 999px;
     background: linear-gradient(90deg, #37d67a, #7cf2c0);
     transition: width .12s linear;
 }
 .ula-ad-avís {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
     margin: 0;
     font-size: 15px;
     color: rgba(238, 243, 251, .9);
     text-align: center;
-    min-height: 1.2em;
-}
-.ula-ad-botons {
-    display: flex;
-    gap: 10px;
-}
-.ula-ad button {
-    appearance: none;
-    border: 0;
-    border-radius: 999px;
-    padding: 11px 26px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    background: #37d67a;
-    color: #062012;
-    transition: opacity .15s ease, transform .15s ease;
-}
-.ula-ad button:disabled {
-    opacity: .38;
-    cursor: default;
-}
-.ula-ad button:not(:disabled):hover {
-    transform: translateY(-1px);
-}
-.ula-ad button.secundari {
-    background: rgba(255, 255, 255, .16);
-    color: #eef3fb;
-}
-.ula-ad-error {
-    margin: 0;
-    max-width: 30ch;
-    text-align: center;
-    font-size: 15px;
-    color: #ffb4b4;
+    z-index: 2;
+    pointer-events: none;
 }
 `;
 
@@ -221,13 +172,12 @@
 
     /**
      * Crea la pantalla de l'anunci. El vídeo s'hi posa després (quan
-     * arriba), perquè la pantalla surti de seguida: l'usuari ha de veure
+     * arriba), perquè la pantalla surti de segueix: l'usuari ha de veure
      * que el botó ha fet clic, encara que el vídeo trigui una mica a
      * baixar.
      *
      * @returns {{element: HTMLElement, mar: HTMLVideoElement, fons: HTMLVideoElement,
-     *            barra: HTMLElement, avís: HTMLElement, bTanca: HTMLButtonElement,
-     *            bCancela: HTMLButtonElement}}
+     *            barra: HTMLElement, avís: HTMLElement}}
      */
     function creaPantalla() {
         afegeixEstil();
@@ -240,25 +190,16 @@
 
         element.innerHTML = `
             <div class="ula-ad-fons"><video muted playsinline loop></video></div>
-            <div class="ula-ad-marco">
-                <p class="ula-ad-titol">${CONFIG.texts.titol}</p>
-                <video class="ula-ad-mar" playsinline></video>
-                <div class="ula-ad-barra"><i></i></div>
-                <p class="ula-ad-avís"></p>
-                <div class="ula-ad-botons">
-                    <button type="button" class="ula-ad-tanca" disabled>${CONFIG.texts.tanca}</button>
-                    <button type="button" class="ula-ad-secundari ula-ad-cancel·la">${CONFIG.texts.cancela}</button>
-                </div>
-            </div>`;
+            <video class="ula-ad-mar" playsinline></video>
+            <div class="ula-ad-barra"><i></i></div>
+            <p class="ula-ad-avís"></p>`;
 
         const fons = element.querySelector('.ula-ad-fons video');
         const mar = element.querySelector('.ula-ad-mar');
         const barra = element.querySelector('.ula-ad-barra > i');
         const avís = element.querySelector('.ula-ad-avís');
-        const bTanca = element.querySelector('.ula-ad-tanca');
-        const bCancela = element.querySelector('.ula-ad-secundari');
 
-        return { element, mar, fons, barra, avís, bTanca, bCancela };
+        return { element, mar, fons, barra, avís };
     }
 
     /**
@@ -325,7 +266,7 @@
     function mostraAnunciRecompensat(args) {
         /* El SDK de Poki rep un objecte amb `onStart` (o una funció) per
            avisar que l'anunci comença. Aquí el cridem quan el vídeo
-           s'engega, que és quan el joc s'ha de pausar. */
+           s'engega. */
         let onStart = null;
         const primer = args && args[0];
         if (typeof primer === 'function') onStart = primer;
@@ -369,14 +310,17 @@
 
             carregaVideo(candidats).then(
                 (video) => {
-                    pantalla = creaPantalla(video);
+                    pantalla = creaPantalla();
                     document.body.appendChild(pantalla.element);
 
                     const mar = pantalla.mar;
                     const fons = pantalla.fons;
                     const barra = pantalla.barra;
                     const avís = pantalla.avís;
-                    const bTanca = pantalla.bTanca;
+
+                    fons.src = video.src;
+                    mar.src = video.src;
+                    if (video.nom) mar.dataset.nom = video.nom;
 
                     /* El temps de reproducció real (no es compta mentre
                        està en pausa ni si l'usuari endavant el vídeo). */
@@ -387,7 +331,6 @@
                     let haReproduit = false;
                     let aturatDesde = 0;
                     let intents = 0;
-                    let jaFocusat = false;
 
                     const mira = () => {
                         const ara = performance.now();
@@ -419,12 +362,9 @@
 
                         const resten = Math.max(0, Math.ceil((objectiu - mirat) / 1000));
                         if (proporcio >= 1) {
-                            avís.textContent = CONFIG.texts.llest;
-                            bTanca.disabled = false;
-                            if (!jaFocusat) {
-                                jaFocusat = true;
-                                bTanca.focus({ preventScroll: true });
-                            }
+                            avís.textContent = CONFIG.texts.espera.replace('{s}', '0');
+                            clearInterval(rellotge);
+                            setTimeout(() => acabat(true), 300);
                         } else {
                             avís.textContent = CONFIG.texts.espera.replace('{s}', String(resten));
                         }
@@ -436,8 +376,7 @@
                     }, 100);
 
                     /* Els esdeveniments es connecten al vídeo que hi ha
-                       a la pantalla (no al candidat que s'ha provat:
-                       aquell objecte només porta l'adreça). */
+                       a la pantalla. */
                     mar.addEventListener('play', () => {
                         sonant = true;
                         haReproduit = true;
@@ -449,25 +388,10 @@
                         darrer = performance.now();
                     });
                     mar.addEventListener('ended', () => {
-                        /* El vídeo és més curt que l'obligatori: es
-                           torna a començar. */
                         mar.currentTime = 0;
                         mar.play().catch(() => {});
                     });
 
-                    /* El botó de tancar només fa cosa quan ja s'ha mirat
-                       el temps obligatori. */
-                    bTanca.addEventListener('click', () => {
-                        if (bTanca.disabled) return;
-                        acabat(true);
-                    });
-                    pantalla.bCancela.addEventListener('click', () => acabat(false));
-
-                    document.addEventListener('keydown', tecla, true);
-
-                    /* El vídeo del fons va amb so apagat; el del centre,
-                       amb so. Si el navegador el bloqueja (no hi ha hagut
-                       cap gest), es torna a provar en silenci. */
                     mar.muted = false;
                     fons.muted = true;
                     const arrenca = () => {
@@ -482,6 +406,8 @@
                     };
                     arrenca();
 
+                    document.addEventListener('keydown', tecla, true);
+
                     if (typeof onStart === 'function') {
                         try {
                             onStart();
@@ -492,22 +418,19 @@
                 },
                 (error) => {
                     console.error("[ula] no s'ha pogut mostrar l'anunci:", error);
-                    /* Sense vídeo no hi ha anunci: no hi ha recompensa,
-                       i s'ho diu a l'usuari. */
                     const cap = document.createElement('div');
                     cap.className = 'ula-ad';
                     cap.innerHTML = `
-                        <div class="ula-ad-marco">
-                            <p class="ula-ad-titol">${CONFIG.texts.titol}</p>
-                            <p class="ula-ad-error">${CONFIG.texts.error}</p>
-                            <button type="button" class="ula-ad-secundari">${CONFIG.texts.tanca}</button>
+                        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#05070b; color:#eef3fb; font-family:system-ui;">
+                            <p style="margin:0 0 12px 0; font-size:15px;">${CONFIG.texts.titol}</p>
+                            <p style="margin:0; max-width:30ch; text-align:center; font-size:15px; color:#ffb4b4;">${CONFIG.texts.error}</p>
                         </div>`;
                     document.body.appendChild(cap);
-                    const b = cap.querySelector('button');
-                    b.addEventListener('click', () => {
+                    const tanca = () => {
                         cap.remove();
                         acabat(false);
-                    });
+                    };
+                    setTimeout(tanca, 1500);
                     document.addEventListener('keydown', tecla, true);
                 }
             );
