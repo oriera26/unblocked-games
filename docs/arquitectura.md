@@ -205,15 +205,17 @@ Poki els reassigna després):
 | --- | --- |
 | `commercialBreak` | Res: el joc continua sense pauses ni finestres |
 | `displayAd` | Res |
-| `rewardedBreak` | Mostra el vídeo curt (5 s) i concedeix la bonificació |
+| `rewardedBreak` | Mostra el vídeo curt i concedeix la bonificació |
 
-El vídeo és vertical (9:16) i la resta de la pantalla s'emplena amb una
-còpia del mateix vídeo difuminada. La bonificació només es concedeix si
-l'usuari ha clicat alguna cosa en els darrers sis segons: si el joc demana
+El vídeo és 16:9 i la resta de la pantalla s'emplena amb una còpia del
+mateix vídeo difuminada. La bonificació només es concedeix si l'usuari
+ha clicat alguna cosa en els darrers sis segons: si el joc demana
 l'anunci sol, la crida es rebutja sense vídeo i sense bonificació.
 
-El vídeo és l'única peça que posa l'usuari:
-`assets/games/poki-my-perfect-hotel/media/anunci-vertical.webm`.
+El vídeo és l'anunci definitiu de la casa: 13,38 s, 1920×1080, en dos
+formats al directori `media/` del joc (`anunci-vertical.webm`, que és el
+que usen tots els navegadors moderns, i `anunci-vertical.mp4`, que és
+la reserva). Per canviar-lo, només cal substituir-los.
 
 ### Els jocs que no viuen al lloc publicat
 Els jocs massa grossos per al límit de GitHub Pages no es publiquen: es

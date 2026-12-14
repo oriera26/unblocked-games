@@ -134,19 +134,31 @@ El mirror fa dos fitxers nous al costat del carregador de Poki
   continua amb el seu botó de bonificació en lloc del mode «adblock».
 - **L'anunci recompensat és un vídeo curt.** Quan l'usuari prem el botó
   «anunci» del joc, el `rewardedBreak` del SDK mostra el vídeo de
-  `media/anunci-vertical.webm`: 5 segons que cal mirar abans de poder-lo
-  tancar. Si es tanca abans (o es cancel·la), no hi ha bonificació.
+  `media/anunci-vertical.webm` (reserva `.mp4`): cal mirar-lo per poder-lo
+  tancar i obtenir la bonificació. Si es tanca abans (o es cancel·la), no
+  hi ha bonificació.
 - **Només si l'usuari ha clicat.** El codi de Unity pot demanar l'anunci
-  sense que l'usuari hagi clicat res. `ula-ads.js`vigila els clics (amb un
+  sense que l'usuari hagi clicat res. `ula-ads.js` vigila els clics (amb un
   marge de 6 segons) i, si no n'hi ha hagut, rebutja la crida: ni vídeo ni
   bonificació. Així la bonificació sempre costa una acció explícita.
-- **El vídeo és vertical (9:16)** i la resta de la pantalla s'emplena amb
-  una còpia del mateix vídeo, difuminada (`filter: blur(46px)`), de manera
-  que no hi ha bandes negres ni marges buits.
+- **El vídeo és 16:9** i la resta de la pantalla s'emplena amb una còpia
+  del mateix vídeo, difuminada (`filter: blur(46px)`), de manera que no hi
+  ha bandes negres ni marges buits. El requadre central és exactament 16:9
+  i el vídeo es hi encaixa sencer (`object-fit: contain`), de manera que no
+  es retalla res.
 
-El vídeo de l'anunci és l'única peça que ha de posar l'usuari: al directori
-`media/` del joc, amb el nom `anunci-vertical.webm` (o `.mp4`). Si no hi és,
-el reproductor recorre les reserves (`assets/videos/poki/*-low.webm`).
+El vídeo de l'anunci és el definitiu de la casa («Unblocked Games by Ula»),
+13,38 s, 1920×1080. Viu al directori `media/` del joc, en dos formats:
+
+| Fitxer | Format | Per a què |
+| --- | --- | --- |
+| `media/anunci-vertical.webm` | VP9 + Opus, 1920×1080 | El que usen pràcticament tots els navegadors |
+| `media/anunci-vertical.mp4` | H.264 + AAC | La reserva per a navegadors que no tenen VP9 |
+
+Per canviar-lo, només cal substituir aquests dos fitxers (el mateix nom i
+la mateixa relació 16:9). Si el vídeo principal no hi és o no es pot
+decodificar, el reproductor recorre les reserves
+(`assets/videos/poki/*-low.webm` al repositori).
 
 ## Els jocs de tercers (`tercers: true`)
 

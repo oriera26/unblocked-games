@@ -36,10 +36,9 @@
            vídeo aquí; si no hi és, es provenen les reserves. */
         video: 'media/anunci-vertical.webm',
         videoAlternatiu: 'media/anunci-vertical.mp4',
-        /* Si el vídeo principal no hi és (o no es pot decodificar), es
-           provenen aquests. El funcionament és el mateix: el fons
-           difuminat fa que el vídeo es vegi sempre centrat.
-           Els vídeos de Poki no es publiquen al lloc (sónen massa
+        /* Vídeo de l'anunci definitiu (16:9, ~13 s). La resta de la
+           pantalla s'emplena amb una còpia difuminada del mateix vídeo.
+           Els vídeos de Poki no es publiquen al lloc (són massa
            grossos per al límit de GitHub Pages): es serveixen des del
            mateix repositori, que els deixa amb CORS obert. */
         reserves: [
@@ -119,7 +118,7 @@
     height: 100%;
     object-fit: cover;
     filter: blur(46px) saturate(1.25) brightness(.5);
-    transform: scale(1.2);
+    transform: scale(1.15);
 }
 .ula-ad-marco {
     position: relative;
@@ -132,12 +131,11 @@
 }
 .ula-ad-mar {
     display: block;
-    height: min(74vh, 720px);
-    width: auto;
-    max-width: 92vw;
-    aspect-ratio: 9 / 16;
+    width: min(88vw, 810px);
+    height: auto;
+    aspect-ratio: 16 / 9;
     object-fit: contain;
-    /* Transparent a propòsit: si el vídeo no és exactament 9:16, les
+    /* Transparent a propòsit: si el vídeo no és exactament 16:9, les
        franjes que quedin mostren el vídeo difuminat del fons, en lloc
        de bandes negres. */
     background: transparent;
@@ -222,12 +220,16 @@
     /* --- el reproductor ---------------------------------------------- */
 
     /**
-     * Crea la pantalla de l'anunci.
+     * Crea la pantalla de l'anunci. El vídeo s'hi posa després (quan
+     * arriba), perquè la pantalla surti de seguida: l'usuari ha de veure
+     * que el botó ha fet clic, encara que el vídeo trigui una mica a
+     * baixar.
      *
-     * @param {{src: string, nom?: string}} video
-     * @returns {HTMLElement}
+     * @returns {{element: HTMLElement, mar: HTMLVideoElement, fons: HTMLVideoElement,
+     *            barra: HTMLElement, avís: HTMLElement, bTanca: HTMLButtonElement,
+     *            bCancela: HTMLButtonElement}}
      */
-    function creaPantalla(video) {
+    function creaPantalla() {
         afegeixEstil();
 
         const element = document.createElement('div');
@@ -255,10 +257,6 @@
         const avís = element.querySelector('.ula-ad-avís');
         const bTanca = element.querySelector('.ula-ad-tanca');
         const bCancela = element.querySelector('.ula-ad-secundari');
-
-        fons.src = video.src;
-        mar.src = video.src;
-        if (video.nom) mar.dataset.nom = video.nom;
 
         return { element, mar, fons, barra, avís, bTanca, bCancela };
     }
