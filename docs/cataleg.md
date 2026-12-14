@@ -219,6 +219,13 @@ o menys la regla `featured` torna a ser com la de les targetes normals i
 tots els jocs tenen el mateix tamany. A la tauleta i a l'escriptori, la
 peça 2x2 torna a aparèixer, sempre mesurant exactament dues columnes.
 
+**Els jocs fixats del capçal no són 2x2.** *Smash Karts* va marcat com a
+«destacat» al catàleg generat (`gameList.js`), i el codi del lloc li treu la
+marca: els jocs fixats són la portada del lloc i han de tenir la mateixa mida
+que la resta, sinó que el de Smash Karts destaqui del tot per la seva mida i
+no pel seu lloc. La regla viu a `ui.js` (`buildCard`), no a `gameList.js`,
+que és un catàleg generat i no es toca.
+
 ## L'infinite scroll
 
 El llistat no es dibuixa sencer: es dibuixen les primeres targetes i, quan

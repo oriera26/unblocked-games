@@ -23,7 +23,7 @@ import { localeOf, t } from './i18n.js';
 import { isOfflineGame, stateOf } from './offline-games.js';
 import { isPokiAvailable, isPokiGame } from './poki-status.js';
 import { isRemoteVideo, rawUrl } from './remote-assets.js';
-import { pinnedFirst } from './catalogue.js';
+import { isPinned, pinnedFirst } from './catalogue.js';
 
 /**
  * L'adreça d'un vídeo.
@@ -442,8 +442,13 @@ function buildCard(game, globalIndex = Infinity) {
     wrapper.className = 'card-wrapper';
     wrapper.dataset.url = game.url;
     if (favorite) wrapper.classList.add('favorite-card');
-    /* Targetes 2x2: ocupen dues files i dues columnes de la graella. */
-    if (game.featured) wrapper.classList.add('featured');
+    /* Targetes 2x2: ocupen dues files i dues columnes de la graella.
+       Els jocs fixats (Smash Karts i My Perfect Hotel) queden al mateix
+       tamany que la resta, encara que el catàleg els marqui com a
+       «destacats»: són la portada del lloc i han de tenir la mateixa
+       mida que les altres targetes, sinó que el de Smash Karts destaqui
+       del tot per la seva mida i no pel seu lloc. */
+    if (game.featured && !isPinned(game.url)) wrapper.classList.add('featured');
 
     /* Un joc de Poki sense codi local es pot veure però no jugar:
        queda esbojat (ho fa el CSS) i amb l'avís a sobre. */

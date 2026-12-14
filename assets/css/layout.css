@@ -305,11 +305,17 @@ nav.search-on .nav-center {
     box-shadow: none;
 }
 
+/* El fons blau de la categoria activa.
+   Viu dins del wrapper, que ja no té padding (el padding de la càpsula
+   de vidre és del contenidor): per això el fons es dibuixa a la caixa
+   exacta del wrapper, que és la mateixa que la de la píldora. Amb el
+   `top: 4px` i el `calc(100% - 8px)` de quan el wrapper encara tenia
+   padding, el remarcat quedava 8 px més curt que el text. */
 .category-active-bg {
     position: absolute;
-    top: 4px;
-    left: 4px;
-    height: calc(100% - 8px);
+    top: 0;
+    left: 0;
+    height: 100%;
     background: var(--accent);
     border-radius: 16px;
     /* El moviment elàstic de la píndola en saltar d'un filtre a un

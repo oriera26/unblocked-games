@@ -324,8 +324,10 @@ vídeo en bucle només en passar el ratí (i mai abans que el ratí hi arribi).
 
 **Categories.** Píl·la de vidre fi, desplaçable horitzontalment, amb pastilles
 de 11 px en versaleta-capçalera i el fons de la categoria activa desplaçat
-amb la mateixa corba que el segment de pestanyes. A l'**escriptori**; al
-mòbil els filtres són les files `[Icona] Nom >` del full lateral.
+amb la mateixa corba que el segment de pestanyes. El fons actiu cobreix
+**tota l'alçada** de la pastilla: si el text hi arriba a dalt o a sota del
+blau, es veu que el remarcat és més curt que la lletra. A l'**escriptori**;
+al mòbil els filtres són les files `[Icona] Nom >` del full lateral.
 
 ## Do's and Don'ts
 

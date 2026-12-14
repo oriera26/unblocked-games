@@ -217,10 +217,11 @@ for (const width of [1920, 1440, 1280, 1024, 768, 390]) {
 console.log('\n=== les targetes 2x2 ===');
 /* A l'escriptori i a la tauleta hi ha targetes que ocupen el doble
    (una peça 2x2 dins la graella); al mòbil no: allà tots els jocs
-   són del mateix tamany. La primera fila del catàleg en té una de
-   veritat (Smash Karts, un dels jocs fixats), i és la que es mesura:
-   les de Poki són al final del llistat i el navegador no les maqueta
-   (tenen `content-visibility: auto`). */
+   són del mateix tamany. Les 2x2 són les de Poki, que són al final
+   del llistat; per mesurar-ne una de debò es cerca un text que en
+   porti una (el navegador no maqueta les que queden lluny: tenen
+   `content-visibility: auto`). Els jocs fixats del capçal tenen la
+   mida normal, com la resta. */
 for (const { width, doble } of [
     { width: 1920, doble: true },
     { width: 1024, doble: true },
@@ -233,14 +234,22 @@ for (const { width, doble } of [
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
-    await page.waitForTimeout(600);
 
-    /* La primera fila del catàleg ja conté una targeta 2x2 de debò:
-       els jocs fixats (Smash Karts) són al principi del llistat i
-       ocupen el doble. No cal simular res: es mesura la fila real,
-       que és la que es veu a pantalla. (Les que queden lluny no estan
-       maquetades pel navegador — tenen `content-visibility: auto` — i
-       les seves mides no serien reals.) */
+    /* Les targetes 2x2 ja no són a la primera fila: els jocs fixats
+       (Smash Karts i My Perfect Hotel) tenen la mida normal, com la
+       resta. Per mesurar una 2x2 de debò es cerca un text que porti
+       un joc «destacat» de Poki: en cercar «arena» surten 16 jocs, un
+       d'ells de mida doble i la resta normals, i és la fila real que
+       es veu a pantalla que es mesura. */
+    await page.evaluate(() => {
+        const search = document.getElementById('gameSearch');
+        if (!search) return;
+        search.value = 'arena';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(400);
+    await page.waitForSelector('#gameGrid > .card-wrapper.featured', { timeout: 30000 });
+    await page.waitForTimeout(300);
 
     const m = await page.evaluate(() => {
         const grid = document.getElementById('gameGrid');
@@ -792,16 +801,39 @@ console.log('\n=== la vora de la tira de categories ===');
             fons: c.backgroundImage,
             mascara: w.maskImage,
             /* El degradat opac per damunt ja no hi ha de ser. */
-            overlay: getComputedStyle(document.getElementById('categoryContainer'), '::after').backgroundImage,
-        };
+            overlay: getComputedStyle(document.getElementById('categoryContainer'), '::after').backgroundImage,        };
     });
     comprova('la càpsula de la tira conserva el contorn arrodonit',
         capsula.radi === '20px' && capsula.vora === '1px',
         `radi=${capsula.radi} vora=${capsula.vora}`);
     comprova('la vora difuminada no tapa la càpsula amb un degradat opac',
         capsula.overlay === 'none', `overlay=${capsula.overlay}`);
-    comprova('el contingent es difumina amb una màscara, no amb pintura',
+    comprova('el contingut es difumina amb una màscara, no amb pintura',
         capsula.mascara.includes('linear-gradient'), `mascara=${capsula.mascara.slice(0, 40)}`);
+
+    /* El fons blau de la categoria activa ha de cobrir tota l'alçada
+       de la píldora. Quan el padding de la càpsula es va traslladar del
+       wrapper al contenidor, el fons es va quedar amb el `top: 4px` i
+       el `calc(100% - 8px)` de quan el wrapper encara el tenia: el
+       remarcat quedava 8 px més curt que el text. */
+    const remarque = await page.evaluate(() => {
+        const actiu = document.querySelector('.category-item.active');
+        const fons = document.getElementById('activePill');
+        if (!actiu || !fons) return null;
+        const ra = actiu.getBoundingClientRect();
+        const rf = fons.getBoundingClientRect();
+        return {
+            alcadaPillola: Math.round(ra.height * 10) / 10,
+            alcadaFons: Math.round(rf.height * 10) / 10,
+            diferencia: Math.round((rf.height - ra.height) * 10) / 10,
+            topFons: Math.round(rf.top - ra.top),
+            /* El fons ha d'encabir la píldola: ni més alt ni més baix. */
+            encaixa: rf.top <= ra.top + 1 && rf.bottom >= ra.bottom - 1
+        };
+    });
+    comprova('el remarkable blau té tota l\'alçada de la píldora activa',
+        !!remarque && remarque.encaixa && Math.abs(remarque.diferencia) <= 1,
+        JSON.stringify(remarque));
 
     /* Al començament: hi ha més a la dreta, i res a l'esquerra. */
     const inici = await vora();
