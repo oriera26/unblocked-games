@@ -33,38 +33,22 @@
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
         p.subtitle {
-            font-size: 15px; color: #b0b0b0; margin-bottom: 24px;
+            font-size: 15px; color: #b0b0b0; margin-bottom: 32px;
         }
-        .frame-wrap {
-            width: 100%; max-width: 960px; height: 540px;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #05070b;
-            box-shadow: 0 20px 60px rgba(0,0,0,.5);
-            display: flex; align-items: center; justify-content: center;
-        }
-        iframe {
-            width: 100%; height: 100%;
-            border: none;
-            display: block;
-        }
-        .fallback {
-            display: none;
-            flex-direction: column; align-items: center; justify-content: center;
-            height: 100%; padding: 40px;
-        }
-        .fallback h2 { font-size: 20px; margin-bottom: 12px; }
-        .fallback p { color: #b0b0b0; margin-bottom: 24px; max-width: 400px; line-height: 1.5; }
         .btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 14px 28px; background: #37d67a; color: #062012;
-            border: none; border-radius: 999px; font-weight: 700; font-size: 15px;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 16px 36px; background: #37d67a; color: #062012;
+            border: none; border-radius: 999px; font-weight: 800; font-size: 17px;
             cursor: pointer; text-decoration: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,.4);
         }
         .btn:hover { background: #2fb868; }
         .btn:active { transform: scale(0.97); }
         .note {
-            margin-top: 20px; font-size: 13px; color: #888;
+            margin-top: 24px; font-size: 13px; color: #888;
+        }
+        .countdown {
+            margin-top: 10px; font-size: 12px; color: #666;
         }
     </style>
 </head>
@@ -74,49 +58,23 @@
         <h1>Bid Boss</h1>
         <p class="subtitle">Converteix-te en l'ultim boss de subasta. Inspeciona unitats d'emmagatzematge, supera als rivals i descobreix el que s'amaga dentr.</p>
 
-        <div class="frame-wrap">
-            <iframe id="gameFrame" src="https://games.crazygames.com/en_US/bid-boss/index.html" allow="fullscreen"></iframe>
-            <div class="fallback" id="fallback">
-                <h2>Bid Boss no es pot carregar aquí</h2>
-                <p>Aquest joc de CrazyGames requereix que es jugui des del seu propi lloc. Pots obrir-lo en una pestanya nova:</p>
-                <a class="btn" href="https://www.crazygames.com/game/bid-boss" target="_blank" rel="noopener">▶ Jugar Bid Boss a CrazyGames</a>
-                <p class="note">El joc es desarà al compte de CrazyGames si tens sessió iniciada.</p>
-            </div>
-        </div>
+        <p>Aquest joc de CrazyGames no es pot carregar dins d'un altre lloc. S'obrirà a la seva pàgina oficial:</p>
+        <a class="btn" id="playBtn" href="https://www.crazygames.com/game/bid-boss" target="_blank" rel="noopener">▶ Jugar Bid Boss a CrazyGames</a>
+        <p class="countdown" id="countdown">S'obrirà automàticament en <span id="seconds">5</span> s…</p>
+        <p class="note">El joc es desarà al compte de CrazyGames si tens sessió iniciada.</p>
     </div>
 
     <script>
-        const frame = document.getElementById('gameFrame');
-        const fallback = document.getElementById('fallback');
-
-        /* Si el requadre no carrega el joc (perque CrazyGames desactiva
-           l'incrustacio des de dominis externs), es mostra el missatge
-           d'opertura en pestanya nova. */
-        let loaded = false;
-        frame.addEventListener('load', () => {
-            setTimeout(() => {
-                try {
-                    const doc = frame.contentDocument || frame.contentWindow.document;
-                    const text = (doc.body?.innerText || '').toLowerCase();
-                    /* Si el requadre mostra un missatge d'error o no te
-                       contingut del joc, es mostra el fallback. */
-                    if (!loaded && (!doc.body || text.includes('no es pot') || text.includes('disable') || doc.body.innerText.length < 50)) {
-                        fallback.style.display = 'flex';
-                    }
-                } catch (e) {
-                    /* Origen creuat: no podem llegir el contingut. Si
-                       despues de 5 s el fallback encara no s'ha mostrat i
-                       el requadre no te alts, assumim que no carrega. */
-                }
-                loaded = true;
-            }, 3000);
-        });
-
-        /* Net de seguretat: si despues de 8 s el requadre encara no te
-           contingut visible, es mostra el fallback. */
-        setTimeout(() => {
-            if (!loaded) fallback.style.display = 'flex';
-        }, 8000);
+        let segons = 5;
+        const el = document.getElementById('seconds');
+        const t = setInterval(() => {
+            segons--;
+            if (el) el.textContent = segons;
+            if (segons <= 0) {
+                clearInterval(t);
+                window.open('https://www.crazygames.com/game/bid-boss', '_blank', 'noopener');
+            }
+        }, 1000);
     </script>
 </body>
 </html>
