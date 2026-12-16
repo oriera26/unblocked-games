@@ -3308,5 +3308,6 @@ export const GAMES = [
     { name: "NGAHHH! Simulator v0.99", url: "vxc.html", image: "assets/images/vxc.webp", type: "accio" },
     { name: "Wily Wars", url: "wilywars.html", image: "assets/images/wilywars.webp", type: "retro" },
     { name: "Unmatched Ego 2", url: "clunmatchedego2.html", image: "assets/images/clunmatchedego2.webp", type: "esports" },
+    { name: "Bid Boss", url: "crazygames-bid-boss/index.html", image: "assets/images/crazygames-bid-boss.webp", type: "altres" },
     ...GAMES_UGS,
 ];

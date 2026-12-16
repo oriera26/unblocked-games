@@ -83,6 +83,7 @@ export function buildCatalogue(rawGames) {
  * repositori (que construeixen el catàleg amb el mateix codi).
  */
 export const PINNED_GAMES = [
+    'crazygames-bid-boss/index.html',
     'smash-karts/index.html',
     'poki-my-perfect-hotel/index.html'
 ];
