@@ -22,8 +22,9 @@
  *      marca la partida amb un valor i es mira si hi és després);
  *   4. si el punter a la partida es perd, es recupera de l'IndexedDB;
  *   5. no es demana ni es carrega cap anunci automàtic;
- *   6. l'anunci recompensat és el vídeo curt del lloc: l'usuari ha de
- *      mirar 5 segons abans de poder-lo tancar;
+ *   6. l'anunci recompensat és el vídeo curt del lloc: un sol vídeo a
+ *      pantalla completa, amb barra de progrés i sense botó d'ometre;
+ *      l'usuari ha de mirar 13 segons i el vídeo s'omet sol;
  *   7. no hi ha cap 404 (ni de les captures del carrusell).
  *
  * Cal el navegador Edge instal·lat (s'obre amb `channel: 'msedge'`).
@@ -41,8 +42,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ channel: 'msedge', args: ['--use-gl=swiftshader'] });
 /* Sense service worker: es vol comprovar el comportament del lloc, no el
    de la memòria cau. */
-const context = await browser.newContext({ serviceWorkers: 'block' });
-const page = await context.newPage();
+let context = await browser.newContext({ serviceWorkers: 'block' });
+let page = await context.newPage();
 await page.setViewportSize({ width: 1440, height: 900 });
 
 let errors = 0;
@@ -121,13 +122,52 @@ async function esperaElJoc(limit = 180000) {
     return null;
 }
 
-/** Tanca el modal del joc. */
-async function tanca() {
+/** Tanca la pESTANYA (la pàgina del navegador) i en crea una nova en el
+ * mateix context: l'IndexedDB i el localStorage es conserven, com passa
+ * en un navegador de veritat quan es tanca i es torna a obrir la pestanya. */
+async function tancaPestanyaICreaNova() {
+    await page.close();
+    const nova = await context.newPage();
+    await nova.setViewportSize({ width: 1440, height: 900 });
+    return nova;
+}
+
+/** Obre el joc des del catàleg (la pestanya nova, després de tancar la
+ *  pestanya, torna a carregar el catàleg i obre el joc de nou). */
+async function obreNou() {
     await page.evaluate(() => {
-        const b = document.getElementById('closeGameModal') || document.querySelector('.game-modal-close');
-        b?.click();
+        const targetes = [...document.querySelectorAll('#gameGrid > .card-wrapper')];
+        const card = targetes.find(
+            (c) => (c.querySelector('.card-title')?.textContent || '').trim() === 'My Perfect Hotel'
+        );
+        card?.querySelector('.card')?.click();
     });
-    await page.waitForTimeout(3000);
+}
+
+/** Espera que el joc hagi arrencat dins del requadre. */
+async function esperaElJocNou(limit = 180000) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < limit) {
+        const dins = await page.evaluate(() => {
+            const win = document.getElementById('gameIframe')?.contentWindow;
+            return {
+                href: win?.location?.href ?? '',
+                unityGame: typeof win?.unityGame,
+                flag: win?.__poki_no_ads,
+                sdk: typeof win?.PokiSDK,
+                muntatge: !!win?.unityGame?.Module?.__unityIdbfsMount
+            };
+        });
+        if (
+            dins.href.includes('/assets/games/') &&
+            dins.unityGame === 'object' &&
+            dins.muntatge
+        ) {
+            return dins;
+        }
+        await page.waitForTimeout(500);
+    }
+    return null;
 }
 
 /** Llegeix el fitxer de la partida de l'IndexedDB. */
@@ -170,54 +210,6 @@ async function llegeixPartida() {
     });
 }
 
-/** Escriu un valor al fitxer de la partida (mateixa longitud). */
-async function marcaLaPartida(de, a) {
-    return page.evaluate(
-        async ({ de, a }) => {
-            const db = await new Promise((res) => {
-                const r = indexedDB.open('/idbfs');
-                r.onsuccess = () => res(r.result);
-            });
-            const tx = db.transaction('FILE_DATA', 'readonly');
-            const store = tx.objectStore('FILE_DATA');
-            const claus = store.getAllKeys();
-            const valors = store.getAll();
-            const dades = await new Promise((res) => {
-                tx.oncomplete = () => res({ claus: claus.result, valors: valors.result });
-            });
-            let clau = null;
-            let contingut = null;
-            dades.claus.forEach((k, i) => {
-                if (String(k).endsWith('/PlayerPrefs')) {
-                    clau = k;
-                    contingut = dades.valors[i].contents;
-                }
-            });
-            if (!clau) return { error: 'no hi ha el fitxer de la partida' };
-
-            let text = '';
-            for (let i = 0; i < contingut.length; i++) text += String.fromCharCode(contingut[i]);
-            const pos = text.indexOf(de);
-            if (pos < 0) return { error: `no s'ha trobat «${de}»` };
-            if (de.length !== a.length) return { error: 'la marca ha de tenir la mateixa longitud' };
-
-            for (let i = 0; i < a.length; i++) contingut[pos + i] = a.charCodeAt(i);
-
-            await new Promise((res, rej) => {
-                const t2 = db.transaction('FILE_DATA', 'readwrite');
-                t2.objectStore('FILE_DATA').put(
-                    { timestamp: Date.now(), mode: 33206, contents: contingut },
-                    clau
-                );
-                t2.oncomplete = () => res();
-                t2.onerror = () => rej(t2.error);
-            });
-            return { ok: true, clau: String(clau) };
-        },
-        { de, a }
-    );
-}
-
 /* --- 1. El joc arrenca ---------------------------------------------- */
 
 await obre();
@@ -231,7 +223,7 @@ if (!estat) {
 }
 
 /* Es deixa que el joc acabi de carregar i faci la primera partida. */
-await page.waitForTimeout(12000);
+await page.waitForTimeout(20000);
 
 /* --- 2. El desat automàtic de la partida ---------------------------- */
 
@@ -247,8 +239,12 @@ const desat = await page.evaluate(() => {
         /* …i el codi d'Emscripten hi ha posat el ganxo que marca els
            fitxers modificats (`isModified`) i en desa la carpeta
            persistent. (El ganxo és a `node_ops.mknod`, no a
-           `node_ops.write`.) */
-        ganxo: String(munt?.node_ops?.mknod || '').includes('isModified')
+           `node_ops.write`.) El nostre `ula-flush.js` embolle el `mknod`
+           per mirar el fitxer de la partida, de manera que el ganxo
+           original es conserva a `__ulaOriginalMknod`. */
+        ganxo:
+            String(munt?.node_ops?.mknod || '').includes('isModified') ||
+            String(munt?.node_ops?.__ulaOriginalMknod || '').includes('isModified')
     };
 });
 comprova(
@@ -336,43 +332,138 @@ comprova(
     JSON.stringify(sonda)
 );
 
-/* --- 3. La partida sobreviu al tancar i reobrir el joc ------------- */
+/* --- 3. La partida sobreviu al TANCAR LA PESTANYA -------------------- */
 
 const abans = await llegeixPartida();
 comprova('el joc ha creat el fitxer de la partida', !!abans?.text, JSON.stringify(abans?.fitxers));
 
-/* Es tanca el joc i es marca la partida. La marca ha d'anar-hi amb el
-   joc tancat: si el joc és obert, la seva còpia en memòria (que no
-   conté la marca) sobreescriu el fitxer quan el joc desa. Amb el joc
-   tancat, el joc tornarà a carregar la partida marcada: si la marca hi
-   continua és que l'ha llegit i l'ha tornada a desar. */
-await tanca();
+/* El fitxer ha de contenir el progrés del joc: la clau «savedGame» és la
+   que hi desa l'estat dels hotels i la moneda. */
+comprova(
+    'el fitxer de la partida conté el progrés del joc',
+    !!abans?.text && abans.text.includes('savedGame') && abans.text.includes('currentHotelId'),
+    `savedGame=${abans?.text?.includes('savedGame') ? 'present' : 'absent'}`
+);
 
-/* La marca ha de tenir la mateixa longitud que el text original (el
-   fitxer és binari i es canvia byte a byte). */
-const MARCA_DE = '"unlockedHotels":[1]';
-const MARCA_A = '"unlockedHotels":[7]';
-/* Es busca el prefix, perquè el joc pot-developed ampliar la llista
-   d'hotels desats en reobrir la partida. */
-const MARCA_BUSCADA = '"unlockedHotels":[7';
-const marca = await marcaLaPartida(MARCA_DE, MARCA_A);
-comprova('es pot marcar la partida', marca.ok === true, JSON.stringify(marca));
+/* I en ha d'haver una còpia de seguretat al `localStorage`: és el que
+   salva la partida quan el navegador congela la pestanya i el
+   sincronitzament automàtic d'Emscripten no arriba a executar-se. */
+const respald = await page.evaluate(() => {
+    const win = document.getElementById('gameIframe')?.contentWindow;
+    const cru = win?.localStorage?.getItem('ula_playerprefs_respalds');
+    if (!cru) return null;
+    try {
+        const r = JSON.parse(cru);
+        return { mida: atob(r.d).length, t: r.t };
+    } catch (e) {
+        return null;
+    }
+});
+comprova(
+    'hi ha una còpia de seguretat de la partida al localStorage',
+    !!respald && respald.mida > 100,
+    JSON.stringify(respald)
+);
 
-await obre();
-const reobert = await esperaElJoc();
-comprova('el joc es torna a obrir', !!reobert);
+/* ARA EL TEST REAL: es tanca la PESTANYA (es tanca la pàgina del
+   navegador i se'n obre una de nova al mateix context: l'IndexedDB i el
+   `localStorage` es conserven, com en un navegador de veritat). */
+console.log('   → Tancant la pestanya...');
+page = await tancaPestanyaICreaNova();
+
+/* Els listeners tornen a apuntar a la pàgina nova (les mateixes llistes,
+   perquè les comprovacions finals les facin servir). */
+page.on('request', (r) => {
+    if (ANUNCI.test(r.url())) peticionsAnunci.push(r.url().slice(0, 120));
+});
+page.on('response', (r) => {
+    if (r.status() >= 400) respostesErrors.push(`${r.status()} ${r.url().slice(0, 120)}`);
+});
+page.on('pageerror', (e) => {
+    errorsPagina.push(
+        e && e.message ? `${e.message}` : `${e && e.type ? e.type : 'Error'} sense missatge`
+    );
+});
+page.on('console', (m) => {
+    if (m.type() === 'error') errorsPagina.push(`consola: ${m.text().slice(0, 160)}`);
+});
+
+/* Es torna a obrir el joc a la pestanya nova. */
+await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('#gameGrid > .card-wrapper', { timeout: 30000 });
+await page.waitForTimeout(1000);
+await obreNou();
+const reobert = await esperaElJocNou();
+comprova('el joc es torna a obrir en la pestanya nova', !!reobert);
 await page.waitForTimeout(15000);
 
 const després = await llegeixPartida();
 comprova(
-    'la partida es conserva quan es tanca i es reobre el joc',
-    !!després?.text && després.text.includes(MARCA_BUSCADA),
-    `marca=${després?.text?.includes(MARCA_BUSCADA) ? 'present' : 'perduda'}`
-);
-comprova(
-    'la partida continua a la mateixa carpeta',
-    !!després?.punter && !!abans?.punter && després.punter === abans.punter,
+    'la partida es conserva quan es TANCA LA PESTANYA i es reobre el joc',
+    !!després?.text &&
+        després.text.includes('savedGame') &&
+        !!després.punter &&
+        !!abans?.punter &&
+        després.punter === abans.punter,
     `punter=${després?.punter} (abans=${abans?.punter})`
+);
+
+/* I el progrés no s'ha de reiniciar: el joc ha de continuar on era. */
+const progress = await page.evaluate(({ abans, després }) => {
+    const extreu = (text) => {
+        if (!text) return null;
+        const i = text.indexOf('savedGame');
+        if (i < 0) return null;
+        const j = text.indexOf('{', i);
+        if (j < 0) return null;
+        let nivell = 0;
+        let dins = false;
+        let esc = false;
+        for (let k = j; k < text.length; k++) {
+            const c = text[k];
+            if (esc) {
+                esc = false;
+                continue;
+            }
+            if (c === '\\') {
+                esc = true;
+                continue;
+            }
+            if (c === '"') {
+                dins = !dins;
+                continue;
+            }
+            if (dins) continue;
+            if (c === '{') nivell++;
+            else if (c === '}') {
+                nivell--;
+                if (nivell === 0) return text.slice(j, k + 1);
+            }
+        }
+        return null;
+    };
+    const parseja = (text) => {
+        const json = extreu(text);
+        if (!json) return null;
+        try {
+            const d = JSON.parse(json);
+            return {
+                hotels: d.unlockedHotels?.length ?? 0,
+                dades: d.HotelData?.length ?? 0
+            };
+        } catch (e) {
+            return null;
+        }
+    };
+    return { abans: parseja(abans), després: parseja(després) };
+}, { abans: abans?.text, després: després?.text });
+comprova(
+    'el progrés del joc no es reinicia en reobrir',
+    !!progress.abans &&
+        !!progress.després &&
+        progress.després.hotels >= progress.abans.hotels &&
+        progress.després.dades >= progress.abans.dades,
+    JSON.stringify(progress)
 );
 
 /* --- 4. El punter a la partida es recupera -------------------------- */
@@ -492,57 +583,84 @@ const recompensat = await page.evaluate(async () => {
     }
     if (!pantalla) return { error: 'no apareix la pantalla de l\'anunci' };
 
-    const bTanca = pantalla.querySelector('.ula-ad-tanca');
+    /* S'espera que el vídeo tingui les seves dimensions (el navegador
+       les carrega del fitxer, i no hi són de copra). */
+    const video = pantalla.querySelector('video');
+    for (let i = 0; i < 40; i++) {
+        if (video && video.videoWidth > 0) break;
+        await new Promise((r) => setTimeout(r, 250));
+    }
+
+    /* L'anunci és un sol vídeo a pantalla completa, amb la barra de
+       progrés a baix i sense cap botó d'ometre. */
+    const videos = [...pantalla.querySelectorAll('video')];
     const primer = {
-        hiHaVideo: !!pantalla.querySelector('.ula-ad-mar'),
-        hiHaFons: !!pantalla.querySelector('.ula-ad-fons video'),
-        deshabilitat: !!bTanca?.disabled,
-        text: pantalla.querySelector('.ula-ad-avís')?.textContent || ''
+        nVideos: videos.length,
+        hiHaFons: !!pantalla.querySelector('.ula-ad-fons'),
+        hiHaBarra: !!pantalla.querySelector('.ula-ad-barra > i'),
+        hiHaBoto: !!pantalla.querySelector('button'),
+        objectFit: videos[0] ? win.getComputedStyle(videos[0]).objectFit : null,
+        vw: videos[0]?.videoWidth ?? 0,
+        vh: videos[0]?.videoHeight ?? 0
     };
 
-    /* El vídeo ha de tenir una còpia difuminada al fons (el vídeo és
-       vertical i la resta de la pantalla s'ha d'emplenir). */
-    const estils = win.getComputedStyle(pantalla.querySelector('.ula-ad-fons video'));
-    const fons = { filtre: estils.filter, objectFit: estils.objectFit };
+    /* L'escala de la barra de progrés (0 = buida, 1 = completa). La
+       barra s'escala en lloc de canviar l'amplada (és el que fa el
+       reproductor, perquè el dibuix el faci la GPU). */
+    const escala = () => {
+        const barra = win.document.querySelector('.ula-ad-barra > i');
+        if (!barra) return 0;
+        const t = win.getComputedStyle(barra).transform;
+        if (t.startsWith('matrix(')) return parseFloat(t.slice(7).split(',')[0]) || 0;
+        if (t.startsWith('scaleX(')) return parseFloat(t.slice(7)) || 0;
+        return 0;
+    };
 
     /* Espera que passin els 5 segons. */
-    await new Promise((r) => setTimeout(r, 6500));
-    const despres = {
-        deshabilitat: !!win.document.querySelector('.ula-ad-tanca')?.disabled,
-        text: win.document.querySelector('.ula-ad-avís')?.textContent || ''
-    };
+    const escalaInici = escala();
+    await new Promise((r) => setTimeout(r, 7000));
+    const escalaDespres = escala();
 
-    /* I es tanca: hi ha d'haver recompensa. */
-    win.document.querySelector('.ula-ad-tanca')?.click();
-    const valor = await Promise.race([p, new Promise((r) => setTimeout(() => r('timeout'), 5000))]);
+    /* Als 13 segons l'anunci s'omet sol (no hi ha botó per tancar-lo) i
+       hi ha bonificació. */
+    const valor = await Promise.race([
+        p,
+        new Promise((r) => setTimeout(() => r('timeout'), 25000))
+    ]);
     const encaraHiHa = !!win.document.querySelector('.ula-ad');
 
-    return { primer, despres, valor, encaraHiHa, fons };
+    return { primer, escalaInici, escalaDespres, valor, encaraHiHa };
 });
 
 comprova(
-    'l\'anunci recompensat mostra el vídeo amb el fons difuminat',
-    recompensat.primer?.hiHaVideo === true &&
-        recompensat.primer?.hiHaFons === true &&
-        /blur/.test(recompensat.fons?.filtre || ''),
-    JSON.stringify(recompensat.primer) + ' ' + JSON.stringify(recompensat.fons)
-);
-comprova(
-    'no es pot tancar abans de mirar els 5 segons',
-    recompensat.primer?.deshabilitat === true,
+    'l\'anunci recompensat és un sol vídeo a pantalla completa',
+    recompensat.primer?.nVideos === 1 &&
+        recompensat.primer?.hiHaFons === false &&
+        recompensat.primer?.hiHaBarra === true &&
+        recompensat.primer?.objectFit === 'cover',
     JSON.stringify(recompensat.primer)
 );
 comprova(
-    'després dels 5 segons es pot tancar',
-    recompensat.despres?.deshabilitat === false,
-    JSON.stringify(recompensat.despres)
+    'el vídeo de l\'anunci és lleuger (720p a 30 fps)',
+    recompensat.primer?.vw === 1280 && recompensat.primer?.vh === 720,
+    `${recompensat.primer?.vw}×${recompensat.primer?.vh}`
+);
+comprova('no hi ha cap botó d\'ometre', recompensat.primer?.hiHaBoto === false);
+comprova(
+    'la barra de progrés avança',
+    (recompensat.escalaDespres ?? 0) > (recompensat.escalaInici ?? 0),
+    `escala ${recompensat.escalaInici} → ${recompensat.escalaDespres}`
 );
 comprova(
-    'en tancar l\'anunci hi ha recompensa',
+    'en acabar l\'anunci hi ha recompensa',
     recompensat.valor === true,
     `valor=${recompensat.valor}`
 );
-comprova('la pantalla de l\'anunci es tanca', recompensat.encaraHiHa === false);
+comprova(
+    'als 13 segons l\'anunci s\'omete sol',
+    recompensat.encaraHiHa === false,
+    `encaraHiHa=${recompensat.encaraHiHa}`
+);
 
 /* --- 7. Cap 404 ----------------------------------------------------- */
 

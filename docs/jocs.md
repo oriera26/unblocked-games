@@ -81,16 +81,17 @@ Al catàleg és el primer joc de Poki que té codi publicat: el mapa
 a `poki-my-perfect-hotel/index.html`, i la resta resol a `__unavailable__/`,
 que és el que fa que sorti l'avís «encara no disponible».
 
-#### La partida no es perdu
+#### La partida no es perd
 
 El joc és un Unity WebGL i desa la partida amb el `PlayerPrefs` d'Unity,
 que viatja dins d'un fitxer del sistema de fitxers virtual
 (`/idbfs/<hash>/PlayerPrefs`) i que Emscripten desa a l'IndexedDB del
-navegador. Hi ha tres peces, totes al mirror del joc:
+navegador. Hi ha quatre peces, totes al mirror del joc:
 
 | Fitxer | Què fa |
 | --- | --- |
 | `loaders/ula-save.js` | Recupera el punter de la partida si s'ha perdut (vegeu més avall) |
+| `loaders/ula-flush.js` | Còpia de seguretat de la partida i restauració en arrencar |
 | `loaders/master-loader.js` | Espera la recuperació abans de carregar Unity i remapa `/idbfs` |
 | `index.html` | Activa `autoSyncPersistentDataPath` a la configuració de Unity |
 
@@ -101,6 +102,46 @@ que avisa a la consola). Si el joc es tanca abans, la partida es perd. Amb
 l'opció activa, Emscripten marca cada fitxer modificat i desa la carpeta
 persistent tot sol. `createUnityInstance` copia les claus de `window.config`
 al `Module`, de manera que l'opció només cal posar-la a la configuració.
+
+**Però el desat automàtic no bastava.** Emscripten desa la carpeta amb un
+temporitzador:
+
+```
+stream_ops.close → IDBFS.queuePersist → setTimeout(syncfs, 0)
+```
+
+Quan la pestanya queda en segon pla, el navegador limita els temporitzadors i,
+passats uns minuts, congela la pàgina del tot: el `setTimeout` no s'executa i
+la partida es queda a la memòria del joc, sense arribar mai a l'IndexedDB. Quan
+l'usuari tanca la pestanya, la pàgina mor i la dada es perd. En canvi, quan es
+tanca només el modal de joc, el context encara viu uns instants, el temporitzador
+s'executa i la partida arriba a l'IndexedDB — per això el problema només
+passava en tancar la pestanya.
+
+`loaders/ula-flush.js` hi posa remei, sense tocar ni el joc ni l'Emscripten:
+
+- **Captura el fitxer del joc.** Aquesta build d'Unity no exporta el `FS`
+  d'Emscripten (`Module.FS` i `Module.syncfs` són `undefined`), de manera que
+  el fitxer es localitza interceptant el `lookup`/`mknod` del muntatge IDBFS
+  (`Module.__unityIdbfsMount`), que és l'única via que hi ha. D'aquí es
+  llegeix el contingut del `PlayerPrefs` (la memòria del joc, no una còpia).
+- **En desa una còpia en dos llocs que no depenen del navegador.** A
+  l'IndexedDB, amb una escriptura pròpia (que no passa pel `setTimeout`
+  d'Emscripten, que és el que es congela), i al `localStorage`, que és síncron
+  i per tant sobreviu al tancament de la pestanya. La còpia del
+  `localStorage` es desa en base64 a la clau `ula_playerprefs_respalds`.
+- **Ho fa quan toca, no només quan canvia.** Cada 500 ms mira si el fitxer ha
+  canviat i, a més, en desa una còpia forçada quan la pestanya s'amaga
+  (`visibilitychange`) o es tanca (`pagehide`, `beforeunload`).
+- **Restaura en arrencar.** Si el `PlayerPrefs` de l'IndexedDB falta, està
+  corrupte o és més vell que la còpia del `localStorage`, hi posa la còpia
+  nova. La restauració s'encadena a `window.ulaSaveRecovery`, que el
+  carregador de Poki espera abans de carregar Unity: el joc llegeix la
+  partida nova a la primera.
+- **Valida el que desa i el que restaura.** Per guardar, exigeix la capçalera
+  `UnityPrf` dels `PlayerPrefs` d'Unity; per restaurar, a més, que hi hagi
+  alguna de les claus que hi desa el joc (`savedGame`, `SaveVersion`,
+  `currentHotelId`, `StartedHotels`, `SoftCurrencyFlowData`).
 
 **El punter de la partida.** La carpeta `/idbfs/<hash>` és el MD5 de la URL
 del directori del joc, i canvia si el joc es serveix des d'una adreça
@@ -134,26 +175,40 @@ El mirror fa dos fitxers nous al costat del carregador de Poki
   continua amb el seu botó de bonificació en lloc del mode «adblock».
 - **L'anunci recompensat és un vídeo curt.** Quan l'usuari prem el botó
   «anunci» del joc, el `rewardedBreak` del SDK mostra el vídeo de
-  `media/anunci-vertical.webm` (reserva `.mp4`): cal mirar-lo per poder-lo
-  tancar i obtenir la bonificació. Si es tanca abans (o es cancel·la), no
-  hi ha bonificació.
+  `media/anunci-vertical.webm` (reserva `.mp4`): cal mirar-lo 13 segons per
+  obtenir la bonificació. Si es cancel·la amb la tecla `Esc` abans
+  d'hora, no hi ha bonificació.
 - **Només si l'usuari ha clicat.** El codi de Unity pot demanar l'anunci
   sense que l'usuari hagi clicat res. `ula-ads.js` vigila els clics (amb un
   marge de 6 segons) i, si no n'hi ha hagut, rebutja la crida: ni vídeo ni
   bonificació. Així la bonificació sempre costa una acció explícita.
-- **El vídeo és 16:9** i la resta de la pantalla s'emplena amb una còpia
-  del mateix vídeo, difuminada (`filter: blur(46px)`), de manera que no hi
-  ha bandes negres ni marges buits. El requadre central és exactament 16:9
-  i el vídeo es hi encaixa sencer (`object-fit: contain`), de manera que no
-  es retalla res.
+- **Cap botó d'ometre.** L'anunci es tanca sol quan s'han mirat els 13
+  segons (llavors hi ha bonificació). No hi ha cap botó a la pantalla: el
+  jugador és un element de vídeo, una barra de progrés i un text.
+
+**El reproductor.** El vídeo és horitzontal (16:9) i ocupa tota la pantalla
+amb `object-fit: cover`: no hi ha bandes negres ni marges buits, i no hi ha
+cap còpia duplicada del vídeo al darrere. La barra de progrés està a baix i
+avança amb `transform: scaleX()` (la pinta el compositor de la GPU, sense
+repintar la pàgina). El rellotge va a 200 ms. Amb una sola còpia i sense
+`filter: blur()` a pantalla completa, el navegador només ha de decodificar el
+vídeo un cop: abans, en un PC sense acceleració gràfica, l'anunci s'esllavissava
+i es tallava.
 
 El vídeo de l'anunci és el definitiu de la casa («Unblocked Games by Ula»),
-13,38 s, 1920×1080. Viu al directori `media/` del joc, en dos formats:
+13,38 s. Viu al directori `media/` del joc, en dos formats:
 
 | Fitxer | Format | Per a què |
 | --- | --- | --- |
-| `media/anunci-vertical.webm` | VP9 + Opus, 1920×1080 | El que usen pràcticament tots els navegadors |
-| `media/anunci-vertical.mp4` | H.264 + AAC | La reserva per a navegadors que no tenen VP9 |
+| `media/anunci-vertical.webm` | VP9, 1280×720 a 30 fps | El que usen pràcticament tots els navegadors |
+| `media/anunci-vertical.mp4` | H.264 Main, 1280×720 a 30 fps | La reserva per a navegadors que no tenen VP9 |
+
+Els dos fitxers estan **recomprimits a 720p i 30 fps** perquè l'anunci vagi
+bé a qualsevol PC: el 1080p a 50 fps que hi havia abans trigava a
+decodificar-se (0,35× el temps real amb VP9, és a dir, que el vídeo anava a
+cua i es tallava). Ara el VP9 decodifica a 21× el temps real i l'H.264 a 6,2×.
+L'àudio del vídeo original era silenci digital (−91 dB), de manera que s'ha
+eliminat i no ocupa espai. El vídeo tampoc no té marc d'aigua.
 
 Per canviar-lo, només cal substituir aquests dos fitxers (el mateix nom i
 la mateixa relació 16:9). Si el vídeo principal no hi és o no es pot

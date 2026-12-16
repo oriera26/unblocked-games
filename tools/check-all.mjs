@@ -974,10 +974,11 @@ await check('24. El My Perfect Hotel: la partida es conserva i no hi ha anuncis 
         'el joc no està en mode «sense anuncis»'
     );
 
-    /* Els dos fitxers que ho fan possible han d\'hi ser. */
+    /* Els tres fitxers que ho fan possible han d'hi ser. */
     for (const rel of [
         'assets/games/poki-my-perfect-hotel/loaders/ula-ads.js',
-        'assets/games/poki-my-perfect-hotel/loaders/ula-save.js'
+        'assets/games/poki-my-perfect-hotel/loaders/ula-save.js',
+        'assets/games/poki-my-perfect-hotel/loaders/ula-flush.js'
     ]) {
         assert(existsSync(resolve(ROOT, rel)), `falta ${rel}`);
     }

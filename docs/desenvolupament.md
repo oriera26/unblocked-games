@@ -95,7 +95,7 @@ tools\servidor-local.bat
 | 21 | Que el workflow de release tingui la marca per saltar la release i que estigui documentada |
 | 22 | Que el lloc es recuperi sol quan el service worker es queda sense resposta |
 | 23 | Que el requadre del modal demani el referrer (`same-origin`) i que un joc del mateix origen (Smash Karts) el rebi, arribi al menú i no llenci cap URI buit |
-| 24 | Que el *My Perfect Hotel* conservi la partida quan es tanca i es reobre, que la carpeta persistent es desi sola i que no hi hagi cap anunci automàtic (només l'anunci recompensat, i només si l'usuari ha clicat) |
+| 24 | Que el *My Perfect Hotel* conservi la partida quan es tanca i es reobre, que la carpeta persistent es desi sola, que hi hagi còpia de seguretat al `localStorage` i que no hi hagi cap anunci automàtic (només l'anunci recompensat, i només si l'usuari ha clicat) |
 
 La comprovació 15 és `tools/test-layout.mjs`, que obre Edge (no cal
 Chromium) i fa cent set comprovacions de la maquetació a sis amplades de
@@ -117,6 +117,25 @@ node tools/test-game-frame.mjs
 
 Amb `--open` obre els jocs en finestres reals ( útil per mirar-los a mà);
 sense això, no obre res.
+
+La comprovació 24 és `tools/test-my-perfect-hotel.mjs`. Arrenca el servidor
+local, obre Edge (no cal Chromium) i fa dues rondes amb el *My Perfect
+Hotel*: la primera comprova que el joc arrenca, que el desat automàtic
+d'Emscripten és actiu, que la carpeta persistent es desa sola i que hi ha
+còpia de seguretat al `localStorage`; després **tanca la pestanya** (la
+pàgina del navegador, no el modal), en obre una de nova al mateix context i
+comprova que la partida hi continua i que el progrés no s'ha reiniciat. Després
+comprova que no es demani cap anunci automàtic, que l'anunci recompensat
+sigui un sol vídeo a pantalla completa de 720p amb barra de progrés i sense
+botó d'ometre, que s'omete sol als 13 segons amb bonificació, i que no hi
+hagi cap petició fallida.
+
+```bash
+node tools/test-my-perfect-hotel.mjs
+```
+
+> Aquesta prova **s'ha de fer sola**: dues finestres Unity WebGL alhora donen
+> falsos errors de càrrega (és un flake conegut del motor del joc).
 
 ### Comprovar que el que s'ha publicat funciona
 

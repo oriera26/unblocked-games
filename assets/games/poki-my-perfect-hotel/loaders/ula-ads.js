@@ -15,10 +15,18 @@
  *      l'usuari l'ha de mirar 13 segons abans de poder-lo tancar;
  *      si el tanca abans, no hi ha recompensa.
  *
- * El vídeo és horitzontal (16:9) i ocupa tota la pantalla. La resta
- * de la pantalla s'emplena amb una còpia del mateix vídeo difuminada:
- * no hi ha bandes negres ni marges buits. Hi ha una barra de progrés
- * a baix i no hi ha cap botó d'ometre: l'anunci s'omet sol quan s'acaba.
+ * El vídeo és horitzontal (16:9) i ocupa tota la pantalla: és l'únic
+ * element que es reprodueix (amb «cover», de manera que cobreix la
+ * pantalla sencer sense bandes negres ni marges buits). Hi ha una barra
+ * de progrés a baix i no hi ha cap botó d'ometre: l'anunci s'omet sol
+ * quan s'acaba.
+ *
+ * El reproductor està pensat per anar bé en qualsevol PC: un sol
+ * decodificador de vídeo (res de còpies difuminades al darrere), el
+ * vídeo ja va en una capa de la GPU, la barra s'escala en lloc de
+ * canviar l'amplada i el rellotge va a 200 ms. El fitxer de vídeo
+ * mateix és de 720p a 30 fps (vegeu «media/»), que decodifica ràpid
+ * fins i tot sense acceleració gràfica.
  *
  * Aquest fitxer el carrega l'index.html del joc abans del carregador
  * de Poki, perquè ha de poder interceptar l'assignació de
@@ -33,13 +41,14 @@
     const CONFIG = {
         /* Segons que cal mirar abans de poder tancar l'anunci. */
         segons: 13,
-        /* El vídeo principal: horitzontal (16:9). L'usuari hi posa el seu
+        /* El vídeo principal: horitzontal (16:9), 720p i 30 fps, perquè
+           decodifiqui de pressa a qualsevol PC. L'usuari hi posa el seu
            vídeo aquí; si no hi és, es provenen les reserves. */
         video: 'media/anunci-vertical.webm',
         videoAlternatiu: 'media/anunci-vertical.mp4',
         /* Si el vídeo principal no hi és (o no es pot decodificar), es
-           provenen aquests. El funcionament és el mateix: el fons
-           difuminat fa que el vídeo es vegi sempre centrat.
+           provenen aquests. El funcionament és el mateix: el vídeo
+           ocupa tota la pantalla i no hi ha cap fons addicional.
            Els vídeos de Poki no es publiquen al lloc (són massa
            grossos per al límit de GitHub Pages): es serveixen des del
            mateix repositori, que els deixa amb CORS obert. */
@@ -106,19 +115,13 @@
     user-select: none;
     overflow: hidden;
 }
-.ula-ad-fons {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-.ula-ad-fons video {
-    width: 100vw;
-    height: 100vh;
-    object-fit: cover;
-    filter: blur(46px) saturate(1.25) brightness(.5);
-    transform: scale(1.05);
-}
+/* El vídeo és l'únic element que es reprodueix: ocupa tota la pantalla
+   amb «cover» (es retalla el que sobri, mai hi ha bandes negres) i no hi
+   ha cap còpia difuminada al darrere. Amb una còpia duplicada +
+   «blur» a pantalla completa, el navegador havia de decodificar el
+   vídeo dos cops i filtrar tota la imatge: en un PC sense
+   acceleració gràfica, això era suficient per fer que l'anunci
+   «s'esllavissés» i es tallés. */
 .ula-ad-mar {
     position: absolute;
     inset: 0;
@@ -126,6 +129,11 @@
     height: 100vh;
     object-fit: cover;
     display: block;
+    background: #05070b;
+    /* El vídeo va en una capa pròpia de la GPU: el navegador no el
+       torna a pintar amb la resta de la pàgina. */
+    transform: translateZ(0);
+    backface-visibility: hidden;
 }
 .ula-ad-barra {
     position: absolute;
@@ -140,9 +148,12 @@
 .ula-ad-barra > i {
     display: block;
     height: 100%;
-    width: 0;
+    width: 100%;
+    /* La barra s'escala en lloc de canviar l'amplada: el canvi el fa
+       el compositor de la GPU i no provoca cap repintat de la pàgina. */
+    transform: scaleX(0);
+    transform-origin: left center;
     background: linear-gradient(90deg, #37d67a, #7cf2c0);
-    transition: width .12s linear;
 }
 .ula-ad-avís {
     position: absolute;
@@ -171,12 +182,10 @@
     /* --- el reproductor ---------------------------------------------- */
 
     /**
-     * Crea la pantalla de l'anunci. El vídeo s'hi posa després (quan
-     * arriba), perquè la pantalla surti de segueix: l'usuari ha de veure
-     * que el botó ha fet clic, encara que el vídeo trigui una mica a
-     * baixar.
+     * Crea la pantalla de l'anunci. Hi ha un sol element de vídeo: és
+     * l'únic que es reprodueix i ocupa tota la pantalla.
      *
-     * @returns {{element: HTMLElement, mar: HTMLVideoElement, fons: HTMLVideoElement,
+     * @returns {{element: HTMLElement, mar: HTMLVideoElement,
      *            barra: HTMLElement, avís: HTMLElement}}
      */
     function creaPantalla() {
@@ -189,27 +198,30 @@
         element.setAttribute('aria-label', 'Anunci');
 
         element.innerHTML = `
-            <div class="ula-ad-fons"><video muted playsinline loop></video></div>
-            <video class="ula-ad-mar" playsinline></video>
+            <video class="ula-ad-mar" playsinline preload="auto"></video>
             <div class="ula-ad-barra"><i></i></div>
             <p class="ula-ad-avís"></p>`;
 
-        const fons = element.querySelector('.ula-ad-fons video');
         const mar = element.querySelector('.ula-ad-mar');
         const barra = element.querySelector('.ula-ad-barra > i');
         const avís = element.querySelector('.ula-ad-avís');
 
-        return { element, mar, fons, barra, avís };
+        return { element, mar, barra, avís };
     }
 
     /**
-     * Es crea el vídeo. Si el principal no es pot decodificar, es prova
-     * el següent de la llista.
+     * Carrega el vídeo en l'element donat. Si el principal no es pot
+     * decodificar, es prova el següent de la llista.
      *
+     * Es reaprofita el mateix element de vídeo per a tots els
+     * candidats: així només hi ha un decodificador en marxa (en un PC
+     * dòbil, cada vídeo extra era un motiu de tallament).
+     *
+     * @param {HTMLVideoElement} video
      * @param {{src: string, nom?: string}[]} candidats
      * @returns {Promise<{src: string, nom?: string}>}
      */
-    function carregaVideo(candidats) {
+    function carregaVideo(video, candidats) {
         return new Promise((resolve, reject) => {
             let index = 0;
 
@@ -219,12 +231,6 @@
                     return;
                 }
                 const candidat = candidats[index++];
-                const video = document.createElement('video');
-                video.preload = 'auto';
-                video.muted = true;
-                video.playsInline = true;
-                video.loop = true;
-                video.src = candidat.src;
 
                 let resolta = false;
                 const neteja = () => {
@@ -249,6 +255,8 @@
                     neteja();
                     prova();
                 });
+
+                video.src = candidat.src;
                 video.load();
             };
 
@@ -290,13 +298,16 @@
                 document.removeEventListener('keydown', tecla, true);
                 if (pantalla) {
                     pantalla.element.remove();
-                    for (const v of [pantalla.mar, pantalla.fons]) {
-                        if (!v) continue;
+                    const v = pantalla.mar;
+                    if (v) {
                         v.pause();
                         v.removeAttribute('src');
                         v.load();
                     }
                 }
+                /* El joc torna a córrer abans de repondre: el codi de
+                   Unity espera la resposta del anunci. */
+                reprenElJoc();
                 resolve(recompensa);
             };
 
@@ -308,18 +319,22 @@
                 }
             };
 
-            carregaVideo(candidats).then(
+            /* La pantalla surt de seguida (amb el vídeo ja canviant de
+               format si cal): l'usuari ha de veure que el botó ha fet
+               clic, encara que el vídeo trigui una mica a baixar. */
+            pantalla = creaPantalla();
+            document.body.appendChild(pantalla.element);
+
+            /* Mentre l'anunci és a pantalla, el joc es pausa: el
+               processador i la targeta gràfica queden per al vídeo. */
+            pausaElJoc();
+
+            const mar = pantalla.mar;
+            const barra = pantalla.barra;
+            const avís = pantalla.avís;
+
+            carregaVideo(mar, candidats).then(
                 (video) => {
-                    pantalla = creaPantalla();
-                    document.body.appendChild(pantalla.element);
-
-                    const mar = pantalla.mar;
-                    const fons = pantalla.fons;
-                    const barra = pantalla.barra;
-                    const avís = pantalla.avís;
-
-                    fons.src = video.src;
-                    mar.src = video.src;
                     if (video.nom) mar.dataset.nom = video.nom;
 
                     /* El temps de reproducció real (no es compta mentre
@@ -337,7 +352,7 @@
 
                         /* Si el vídeo s'ha aturat, es torna a provar de
                            reproduir-lo (el navegador el pot aturar sol). */
-                        if (!sonant && mar.paused && ++intents % 10 === 0) {
+                        if (!sonant && mar.paused && ++intents % 5 === 0) {
                             mar.muted = true;
                             mar.play().catch(() => {});
                         }
@@ -358,7 +373,9 @@
 
                         const objectiu = CONFIG.segons * 1000;
                         const proporcio = Math.min(1, mirat / objectiu);
-                        barra.style.width = `${proporcio * 100}%`;
+                        /* Escala, no amplada: el dibuix el fa la GPU i
+                           el navegador no torna a pintar la pàgina. */
+                        barra.style.transform = `scaleX(${proporcio})`;
 
                         const resten = Math.max(0, Math.ceil((objectiu - mirat) / 1000));
                         if (proporcio >= 1) {
@@ -373,7 +390,7 @@
                     const rellotge = setInterval(() => {
                         mira();
                         if (resolta) clearInterval(rellotge);
-                    }, 100);
+                    }, 200);
 
                     /* Els esdeveniments es connecten al vídeo que hi ha
                        a la pantalla. */
@@ -393,7 +410,6 @@
                     });
 
                     mar.muted = false;
-                    fons.muted = true;
                     const arrenca = () => {
                         const p = mar.play();
                         if (p && typeof p.catch === 'function') {
@@ -402,7 +418,6 @@
                                 mar.play().catch(() => {});
                             });
                         }
-                        fons.play().catch(() => {});
                     };
                     arrenca();
 
@@ -418,6 +433,20 @@
                 },
                 (error) => {
                     console.error("[ula] no s'ha pogut mostrar l'anunci:", error);
+                    /* El vídeo no s'ha pogut carregar: el joc torna a
+                       córrer (l'avís d'error no ha de bloquejar-lo). */
+                    reprenElJoc();
+                    /* Es treu la pantalla (que ha quedat amb el vídeo
+                       buit) i es posa l'avís d'error. */
+                    if (pantalla) {
+                        pantalla.element.remove();
+                        const v = pantalla.mar;
+                        if (v) {
+                            v.pause();
+                            v.removeAttribute('src');
+                            v.load();
+                        }
+                    }
                     const cap = document.createElement('div');
                     cap.className = 'ula-ad';
                     cap.innerHTML = `
@@ -435,6 +464,51 @@
                 }
             );
         });
+    }
+
+    /* --- el joc es pausa mentre es mostra l'anunci --------------------- */
+
+    /* Quan l'anunci ocupa tota la pantalla, el joc no es veu: deixar-lo
+       corrent consumeix el processador i la targeta gràfica que el vídeo
+       necesita. En un PC dòbil, això era suficient perquè l'anunci
+       s'esllavissés i es tallés. Amb el joc pausat, tota la màquina va
+       a dòl per al vídeo. */
+
+    let jocPausat = false;
+
+    /**
+     * Pausa el bucle principal d'Unity (si el joc el té exposat).
+     * @returns {boolean} `true` si el joc s'ha pogut pausar
+     */
+    function pausaElJoc() {
+        try {
+            const mod = window.unityGame?.Module;
+            if (mod && typeof mod.pauseMainLoop === 'function') {
+                mod.pauseMainLoop();
+                jocPausat = true;
+                return true;
+            }
+        } catch (e) {
+            console.warn("[ula] no s'ha pogut pausar el joc:", e);
+        }
+        return false;
+    }
+
+    /**
+     * Torna a engegar el bucle principal d'Unity (només si l'havíem
+     * pausat). S'ha de fer **abans** de resoldre la promesa de
+     * l'anunci: el joc espera la resposta i la processa al bucle
+     * principal.
+     */
+    function reprenElJoc() {
+        if (!jocPausat) return;
+        jocPausat = false;
+        try {
+            const mod = window.unityGame?.Module;
+            if (mod && typeof mod.resumeMainLoop === 'function') mod.resumeMainLoop();
+        } catch (e) {
+            console.warn("[ula] no s'ha pogut reprendre el joc:", e);
+        }
     }
 
     /* --- lligat amb el SDK de Poki ----------------------------------- */

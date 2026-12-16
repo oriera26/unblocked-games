@@ -174,7 +174,7 @@ Pages no hi ha cap capçalera `Referrer-Policy`).
 ### Dins del joc: la partida i els anuncis del *My Perfect Hotel*
 
 El *My Perfect Hotel* és un Unity WebGL publicat sencer al lloc, i el seu
-mirror porta dos fitxers propis al costat del carregador de Poki
+mirror porta tres fitxers propis al costat del carregador de Poki
 (`assets/games/poki-my-perfect-hotel/loaders/`):
 
 ```
@@ -183,6 +183,7 @@ index.html
   ├─ window.config.autoSyncPersistentDataPath = true
   │                                     ← Emscripten desa la partida tot sol
   └─ loaders/ula-save.js              ← recupera el punter de la partida
+     loaders/ula-flush.js             ← còpia de seguretat i restauració de la partida
      loaders/ula-ads.js               ← el sistema d'anuncis
      loaders/master-loader.js          ← espera la recuperació i remapa /idbfs
 ```
@@ -197,6 +198,18 @@ carpeta de la partida amb la clau `savegame_idbfs_hash` del `localStorage`;
 `ula-save.js` la recupera de l'IndexedDB si s'ha perdut, i el
 `master-loader.js` n'espera la recuperació abans de carregar Unity.
 
+**La còpia de seguretat (`ula-flush.js`).** El desat automàtic
+d'Emscripten es fa amb un `setTimeout(syncfs, 0)`: quan la pestanya queda en
+segon pla, el navegador congela els temporitzadors i la sincronització no
+s'executa; en tancar la pestanya, la partida es perd. `ula-flush.js` ho
+salvarium: intercepta el `lookup`/`mknod` del muntatge IDBFS (aquesta build
+no exporta el `FS` d'Emscripten) per.agafar el `PlayerPrefs` de la memòria
+del joc i en desa una còpia a l'IndexedDB (escriptura pròpia, sense
+temporitzadors) i al `localStorage` (síncron). Quan la pestanya s'amaga o es
+tanca, en força el desat; i en arrencar, si la còpia de l'IndexedDB falta,
+està corrupta o és més vella, la restaura (dins de `window.ulaSaveRecovery`,
+que el carregador de Poki espera abans de carregar Unity).
+
 **Els anuncis.** `ula-ads.js` intercepta `window.PokiSDK` i en connecta tres
 mètodes amb un accessor (no amb una assignació simple, perquè el nucli de
 Poki els reassigna després):
@@ -207,15 +220,19 @@ Poki els reassigna després):
 | `displayAd` | Res |
 | `rewardedBreak` | Mostra el vídeo curt i concedeix la bonificació |
 
-El vídeo és 16:9 i la resta de la pantalla s'emplena amb una còpia del
-mateix vídeo difuminada. La bonificació només es concedeix si l'usuari
-ha clicat alguna cosa en els darrers sis segons: si el joc demana
-l'anunci sol, la crida es rebutja sense vídeo i sense bonificació.
+El vídeo és 16:9 i ocupa tota la pantalla amb un sol element de vídeo
+(`object-fit: cover`), sense còpies difuminades al darrere i sense cap botó
+d'ometre: la barra de progrés de baix avança amb `transform: scaleX()` i
+l'anunci s'omet sol als 13 segons, quan es concedeix la bonificació. La
+bonificació només es concedeix si l'usuari ha clicat alguna cosa en els
+darrers sis segons: si el joc demana l'anunci sol, la crida es rebutja sense
+vídeo i sense bonificació.
 
-El vídeo és l'anunci definitiu de la casa: 13,38 s, 1920×1080, en dos
-formats al directori `media/` del joc (`anunci-vertical.webm`, que és el
-que usen tots els navegadors moderns, i `anunci-vertical.mp4`, que és
-la reserva). Per canviar-lo, només cal substituir-los.
+El vídeo és l'anunci definitiu de la casa: 13,38 s, reencodejat a 1280×720
+i 30 fps (VP9 i H.264, sense àudio) al directori `media/` del joc
+(`anunci-vertical.webm`, que és el que usen tots els navegadors moderns, i
+`anunci-vertical.mp4`, que és la reserva). Per canviar-lo, només cal
+substituir-los.
 
 ### Els jocs que no viuen al lloc publicat
 Els jocs massa grossos per al límit de GitHub Pages no es publiquen: es
