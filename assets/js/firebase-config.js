@@ -34,6 +34,7 @@
 export const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCQXm65oJufX6rjMmGNXaBlxGGOh8AtFKc",
     authDomain: "unblocked-games-by-ula.firebaseapp.com",
+    databaseURL: "https://unblocked-games-by-ula-default-rtdb.firebaseio.com",
     projectId: "unblocked-games-by-ula",
     appId: "1:732759932709:web:357073866017951ace24cc",
     messagingSenderId: "732759932709",
