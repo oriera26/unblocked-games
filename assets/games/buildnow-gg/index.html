@@ -1,103 +1,83 @@
-<!doctype html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no"
-    />
-    <title>BuildNow GG</title>
-    <style>
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        height: 100%;
-        overflow: hidden;
-        background: #13141e;
-      }
-      #loading-text {
-        color: #fff;
-        font-size: 32px;
-        font-family: system-ui, sans-serif;
-        text-align: center;
-        margin-top: 20px;
-      }
-      #unity-canvas {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        outline: none;
-      }
-    </style>
-  </head>
-  <body class="noselect">
-    <div id="loading-text">LOADING...</div>
-    <canvas id="unity-canvas"></canvas>
+<!DOCTYPE html>
+<html lang="en"><head>
+<!-- <script>let slug_game="/";window.self===window.top&&window.location.replace(slug_game);</script> -->
+<title>Play Build Now GG Game Online !</title>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow, noodp, noydir" />
+<meta name="viewport" content="width=device-width, maximum-scale=1.0, initial-scale=1.0, user-scalable=no, minimal-ui" />
+<meta http-equiv="X-UA-Compatible" content="requiresActiveX=true,IE=Edge,chrome=1" />
+<meta http-equiv="Content-Language" content="en-US" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Buildnow GG"><meta property="og:type" content="game"><meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<style>
+* {margin: 0;padding: 0;box-sizing: border-box;font-family: "Helvetica Neue", "Calibri Light", Roboto, sans-serif;}
+html, body {background-color: rgba(0, 0, 0, 0.4);}
+.before-playing {position: fixed;top: 0;left: 0;right: 0;bottom: 0;background-color: #16181e;}
+.blur-background {background-image: url('/cache/data/image/imgs/buildnow-gg-poster-m156x105.png');background-repeat: no-repeat;position: absolute;background-size: cover;background-position: 50%;filter: blur(12px);opacity: .7;top: 0;left: 0;right: 0;bottom: 0;width: 100%;height: 100%;z-index: -1;}
+.preload-before-playing {padding: 20px 30px;display: flex;flex-direction: column;justify-content: center;align-items: center;flex-wrap: wrap;width: 100%;height: 100%;box-sizing: border-box;max-width: 800px;margin: 0 auto;}
+.image-thumbnail-playing {width: 156px;height: 105px;cursor: pointer;}
+.image-thumbnail-playing img {border-radius: 10px;box-shadow: 0 0 5px 2px rgb(0 0 0 / 20%);}
+.title-game-playing {display: flex;flex-direction: column;justify-content: center;align-items: center;}
+.title-game-playing span {border-radius: 20px;background-color: #000;text-transform: uppercase;padding: 4px 16px;margin-top: 16px;cursor: pointer;color: #ffffff;box-shadow: 0 2px 4px rgb(0 0 0 / 30%);background: #3637CC;background: #f15a24;background: #f12a50;color: #fff;border: 2px solid #fff;border-radius: 10px;font-size: 24px;font-weight: 600;font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;}
+@keyframes crunch {0% {transform: rotate(-2deg) scale(0.98);}50% {transform: rotate(2deg) scale(1.02);}100% {transform: rotate(-2deg) scale(1);;}}
+body.hide_footer {
+ height: calc(100% + 41px) !important;
+ overflow: hidden !important;
+ }
+</style>
+</head>
+<body>
+<div class="before-playing" id="preloading-game">
+<div class="blur-background"></div>
+<div class="preload-before-playing">
+<div class="image-thumbnail-playing"><img width="156" height="105" src="/cache/data/image/imgs/buildnow-gg-poster-m156x105.png" /></div>
+<div class="title-game-playing"><span onclick="if (!window.__cfRLUnblockHandlers) return false; start_game_frame()" data-cf-modified-94d0903be023b3837ad3d56b-="">PLAY NOW</span></div>
+</div>
+</div>
+<script type="94d0903be023b3837ad3d56b-text/javascript">
+let game_type = "IN_GAME",
+ url_game = "https://soulpeacemind.com/games/buildnow-gg-gpotty/",
+ check_load_now = "",
+ check_referrer = "",
+ check_fix = "";
 
-    <script>
-      /*
-       * BuildNow.GG, còpia local.
-       *
-       * El motor és un build de Unity (WebGL) publicat originalment a
-       * CrazyGames. Aquí no hi ha cap referència externa: el carregador,
-       * el wasm, les dades i el framework són dins d'aquesta carpeta, i
-       * elStreamingAssets (catàleg d'Addressables i configuració dels
-       * serveis d'Unity) és a la carpeta germana.
-       *
-       * Els quatre fitxers del build tenen el nom del seu hash de
-       * contingut: és el que fa Unity i no hi ha res a triar.
-       */
-      const BUILD = {
-        loader: 'Build/7a2dbded24d57e056180125b1583e7c4.loader.js',
-        data: 'Build/cdbbb83c0ef9757d51e8dedb4979dcc3.data',
-        framework: 'Build/a5be907e9d9d6bb329821c8ff1f56bfa.framework.js',
-        code: 'Build/901d99861a55e3f0d428f836413f867e.wasm',
-      };
+ document.addEventListener('DOMContentLoaded', function() {
+ if (game_type != 'EXTERNAL' && (check_load_now || game_type == 'IFRAME_HTML')) {
+ start_game_frame();
+ }
+ })
+ function start_game_frame() {
+ let frame_game = document.createElement('iframe');
+ frame_game.setAttribute('id', 'iframehtml5');
+ frame_game.setAttribute('width', '100%');
+ frame_game.setAttribute('height', '100%');
+ frame_game.setAttribute('frameborder', '0');
+ frame_game.setAttribute('border', '0');
+ frame_game.setAttribute('scrolling', 'auto');
+ frame_game.setAttribute('class', 'iframe-default');
+ frame_game.setAttribute('allowfullscreen', 'true');
+ frame_game.setAttribute('src', url_game);
+ frame_game.setAttribute('title', "Build Now GG");
+ if(!check_fix) {
+ frame_game.setAttribute("sandbox","allow-forms allow-modals allow-same-origin allow-scripts allow-pointer-lock allow-orientation-lock allow-presentation allow-downloads");
+ }
+ if (check_referrer) {
+ frame_game.setAttribute('referrerPolicy', 'no-referrer');
+ }
+ document.body.append(frame_game);
 
-      const canvas = document.querySelector('#unity-canvas');
-      const loadingText = document.getElementById('loading-text');
-
-      function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        canvas.style.width = window.innerWidth + 'px';
-        canvas.style.height = window.innerHeight + 'px';
-      }
-      window.addEventListener('load', resizeCanvas);
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      const script = document.createElement('script');
-      script.src = BUILD.loader;
-      script.onload = () => {
-        createUnityInstance(
-          canvas,
-          {
-            dataUrl: BUILD.data,
-            frameworkUrl: BUILD.framework,
-            codeUrl: BUILD.code,
-            streamingAssetsUrl: 'StreamingAssets',
-            companyName: 'BuildNow GG',
-            productName: 'BuildNow GG',
-            productVersion: '1.0.0',
-          },
-          (progress) => {
-            loadingText.innerText = `LOADING... ${Math.round(progress * 100)}%`;
-          }
-        )
-          .then((unityInstance) => {
-            loadingText.style.display = 'none';
-            window.gameInstance = unityInstance;
-          })
-          .catch((message) => {
-            loadingText.innerText = `Error: ${message}`;
-          });
-      };
-      document.body.appendChild(script);
-    </script>
-  </body>
-</html>
+ if (game_type === 'HIDE_FOOTER') {
+ document.querySelector('body').className = "hide_footer";
+ }
+ if (document.getElementById("preloading-game")) {
+ document.getElementById("preloading-game").remove();
+ }
+ }
+ function openInNewWindow() {
+ let height2 = window.innerHeight || 600;
+ let width2 = window.innerWidth || 600;
+ window.open(url_game, "", "width=" + width2 + ",height=" + height2);
+ }
+</script>
+</body></html>
