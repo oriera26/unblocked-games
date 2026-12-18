@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bid Boss · UnblockedGames by Ula</title>
     <link rel="canonical" href="https://www.crazygames.com/game/bid-boss">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+        script-src 'self' 'unsafe-inline' https://games.crazygames.com https://builds.crazygames.com https://bid-boss.game-files.crazygames.com https://sdk.crazygames.com https://fafvertizing.crazygames.com https://imasdk.googleapis.com https://securepubads.g.doubleclick.net https://solutions.cdn.optable.co https://cdn.privacy-mgmt.com https://web-platform.bytebrew.io https://d1jnah55gjr3f2.cloudfront.net https://ima3.googleapis.com;
+        style-src 'self' 'unsafe-inline' https://games.crazygames.com https://builds.crazygames.com;
+        img-src 'self' data: https://imgs.crazygames.com https://games.crazygames.com https://builds.crazygames.com https://bid-boss.game-files.crazygames.com;
+        media-src 'self' https://games.crazygames.com https://builds.crazygames.com;
+        connect-src 'self' https://games.crazygames.com https://builds.crazygames.com https://bid-boss.game-files.crazygames.com https://api.crazygames.com https://userportal.crazygames.com https://sdk.crazygames.com https://web-platform.bytebrew.io https://fafvertizing.crazygames.com https://solutions.cdn.optable.co https://cdn.privacy-mgmt.com https://securepubads.g.doubleclick.net https://d1jnah55gjr3f2.cloudfront.net https://o187844.ingest.us.sentry.io https://us.edge.optable.co;
+        frame-src 'self' https://games.crazygames.com https://bid-boss.game-files.crazygames.com https://cdn.privacy-mgmt.com;
+        worker-src 'self' blob:;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+    ">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body {
@@ -14,67 +27,177 @@
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             overflow: hidden;
         }
-        .container {
+        .game-frame-wrapper {
+            position: relative;
             width: 100%; height: 100%;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            text-align: center;
-            padding: 24px;
-        }
-        .logo {
-            width: 120px; height: 120px;
             border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,.4);
-            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+            background: #000;
         }
-        h1 {
-            font-size: 28px; font-weight: 800; letter-spacing: -0.5px;
-            margin-bottom: 8px; background: linear-gradient(90deg, #fff, #a8a8a8);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
         }
-        p.subtitle {
-            font-size: 15px; color: #b0b0b0; margin-bottom: 32px;
+        .loading-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 100;
+            transition: opacity 0.3s ease;
         }
-        .btn {
-            display: inline-flex; align-items: center; gap: 10px;
-            padding: 16px 36px; background: #37d67a; color: #062012;
-            border: none; border-radius: 999px; font-weight: 800; font-size: 17px;
-            cursor: pointer; text-decoration: none;
-            box-shadow: 0 8px 24px rgba(0,0,0,.4);
+        .loading-spinner {
+            width: 48px; height: 48px;
+            border: 3px solid #334155;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
         }
-        .btn:hover { background: #2fb868; }
-        .btn:active { transform: scale(0.97); }
-        .note {
-            margin-top: 24px; font-size: 13px; color: #888;
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text {
+            font-size: 1rem; color: #94a3b8;
         }
-        .countdown {
-            margin-top: 10px; font-size: 12px; color: #666;
+        .game-info {
+            position: absolute;
+            bottom: 1rem; left: 1rem; right: 1rem;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+        }
+        .game-info h2 {
+            font-size: 1.125rem; font-weight: 600;
+            margin-bottom: 0.5rem; color: #f1f5f9;
+        }
+        .game-info p {
+            font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;
+        }
+        .game-info .stats {
+            display: flex; gap: 1rem; font-size: 0.75rem; color: #64748b;
+        }
+        .ad-block-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 500;
+            margin-top: 0.5rem; border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        /* Oculta elements d'anunci del pare */
+        .ad-container, .advertisement, .ads, .ad-banner,
+        [id*="ad-"], [class*="ad-"], [id*="ads-"], [class*="ads-"],
+        [id*="doubleclick"], [class*="doubleclick"],
+        [id*="googletag"], [class*="googletag"],
+        [id*="adsbygoogle"], [class*="adsbygoogle"],
+        [id*="interstitial"], [class*="interstitial"] {
+            display: none !important; visibility: hidden !important;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <img class="logo" src="https://imgs.crazygames.com/bid-boss_16x9/20261214035705/bid-boss_16x9-cover.png?quality=80&width=240" alt="Bid Boss" onerror="this.style.display='none'">
-        <h1>Bid Boss</h1>
-        <p class="subtitle">Converteix-te en l'ultim boss de subasta. Inspeciona unitats d'emmagatzematge, supera als rivals i descobreix el que s'amaga dentr.</p>
+    <div class="game-frame-wrapper">
+        <div class="loading-overlay" id="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Carregant Bid Boss (sense anuncis)...</div>
+        </div>
+        <iframe
+            id="game-iframe"
+            src="https://games.crazygames.com/en_US/bid-boss/index.html?isNewUser=true&__nextLocale=en-US&isFirstSession=true&v=2.17"
+            allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+        ></iframe>
+    </div>
 
-        <p>Aquest joc de CrazyGames no es pot carregar dins d'un altre lloc. S'obrirà a la seva pàgina oficial:</p>
-        <a class="btn" id="playBtn" href="https://www.crazygames.com/game/bid-boss" target="_blank" rel="noopener">▶ Jugar Bid Boss a CrazyGames</a>
-        <p class="countdown" id="countdown">S'obrirà automàticament en <span id="seconds">5</span> s…</p>
-        <p class="note">El joc es desarà al compte de CrazyGames si tens sessió iniciada.</p>
+    <div class="game-info">
+        <h2>Bid Boss</h2>
+        <p>Converteix-te en l'ultim boss de subasta. Inspeciona unitats d'emmagatzematge, supera als rivals i descobreix el que s'amaga dentr.</p>
+        <div class="stats">
+            <span>Valoració: 8.6/10 (16.787 vots)</span>
+            <span>Publicat: Octubre 2026</span>
+            <span>Motor: HTML5 / Unity WebGL</span>
+            <span>Plataforma: Navegador</span>
+        </div>
+        <div class="ad-block-badge">Annunci bloquejat</div>
     </div>
 
     <script>
-        let segons = 5;
-        const el = document.getElementById('seconds');
-        const t = setInterval(() => {
-            segons--;
-            if (el) el.textContent = segons;
-            if (segons <= 0) {
-                clearInterval(t);
-                window.open('https://www.crazygames.com/game/bid-boss', '_blank', 'noopener');
+        const iframe = document.getElementById('game-iframe');
+        const loading = document.getElementById('loading');
+
+        iframe.addEventListener('load', function() {
+            setTimeout(() => {
+                loading.style.opacity = '0';
+                setTimeout(() => {
+                    loading.style.display = 'none';
+                }, 300);
+            }, 1000);
+        });
+
+        iframe.addEventListener('error', function() {
+            loading.querySelector('.loading-text').textContent = 'No s\'ha pogut carregar el joc. Torna-ho a provar.';
+            loading.querySelector('.loading-spinner').style.display = 'none';
+        });
+
+        // Blocageig de peticions d'anunci al nivell de xarxa (pàgina pare)
+        const AD_DOMAINS = [
+            'doubleclick.net', 'googlesyndication.com', 'googletagservices.com',
+            'ads.google.com', 'googleadservices.com', 'pagead2.googlesyndication.com',
+            'securepubads.g.doubleclick.net', 'www.googletagservices.com',
+            'adservice.google.com', 'googleads.g.doubleclick.net', 'tpc.googlesyndication.com',
+            'fafvertizing.crazygames.com', 'mafvertizing.crazygames.com',
+            'solutions.cdn.optable.co', 'cdn.privacy-mgmt.com',
+            'bytebrew.io', 'web-platform.bytebrew.io',
+            'imaSdk.googleapis.com', 'partner.googleadservices.com'
+        ];
+
+        const AD_KEYWORDS = [
+            'ad', 'ads', 'advert', 'banner', 'interstitial',
+            'doubleclick', 'googletag', 'googlesyndication',
+            'googleadservices', 'fafvertizing', 'mafvertizing',
+            'optable', 'privacy-mgmt', 'bytebrew', 'ima'
+        ];
+
+        const originalFetch = window.fetch;
+        window.fetch = async function(...args) {
+            const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url || '');
+            const shouldBlock = AD_DOMAINS.some(d => url.includes(d)) ||
+                               AD_KEYWORDS.some(k => url.toLowerCase().includes(k));
+            if (shouldBlock) {
+                console.log('Anunci bloquejat:', url);
+                return new Response('', { status: 204, statusText: 'No Content' });
             }
-        }, 1000);
+            return originalFetch.apply(this, args);
+        };
+
+        const originalXHR = window.XMLHttpRequest;
+        window.XMLHttpRequest = function() {
+            const xhr = new originalXHR();
+            const originalOpen = xhr.open;
+            xhr.open = function(method, url, ...rest) {
+                const shouldBlock = AD_DOMAINS.some(d => url.includes(d)) ||
+                                   AD_KEYWORDS.some(k => url.toLowerCase().includes(k));
+                if (shouldBlock) {
+                    console.log('XHR anunci bloquejat:', url);
+                    Object.defineProperty(xhr, 'send', {
+                        value: function() {},
+                        configurable: true
+                    });
+                }
+                return originalOpen.apply(this, [method, url, ...rest]);
+            };
+            return xhr;
+        };
+        window.XMLHttpRequest.prototype = originalXHR.prototype;
     </script>
 </body>
 </html>
