@@ -292,20 +292,30 @@
 };
 
 	
-	// Initialize Firebase
-	firebase.initializeApp(firebaseConfig);
+	// Initialize Firebase (fallback silenci si no hi ha connexió)
+	try {
+		firebase.initializeApp(firebaseConfig);
+	} catch (e) {
+		console.warn('[Smash Karts] Firebase init fallat:', e);
+	}
 
+	// No-ops per si Firebase no està disponible
+	if (typeof window.firebaseSetScreen === 'undefined') {
+		window.firebaseSetScreen = function() {};
+	}
+	if (typeof window.firebaseLogEvent === 'undefined') {
+		window.firebaseLogEvent = function() {};
+	}
 	
-
 	// (còpia local: no s'envien esdeveniments d'anàlisi a la consola original)
 	// analytics = firebase.analytics();
 	// gtag('config', 'G-1W23DRFHK9', {'cookie_flags': 'samesite=none;secure'}); 
 	
-	firebaseSetScreen("loading_start");
-	firebaseLogEvent("loading_page_start");
+	try { firebaseSetScreen("loading_start"); } catch (e) {}
+	try { firebaseLogEvent("loading_page_start"); } catch (e) {}
 
-	updateAdBlockDetected();
-	updateLoadingAdBanner();
+	try { updateAdBlockDetected(); } catch (e) {}
+	try { updateLoadingAdBanner(); } catch (e) {}
 	
 	var timerStart = Date.now();
 	var sentGameInstanceStartEvent = false;
