@@ -38,7 +38,7 @@
 
         if (!lang || lang === 'ca') return;
 
-        fetch('assets/lang/' + lang + '.json')
+        fetch('assets/lang/' + lang + '.json', { cache: 'no-store' })
             .then(function (response) {
                 return response.ok ? response.json() : null;
             })
