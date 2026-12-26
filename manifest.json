@@ -10,7 +10,7 @@
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#05060a",
-  "theme_color": "#007AFF",
+  "theme_color": "#05060a",
   "categories": ["games", "entertainment"],
   "prefer_related_applications": false,
   "icons": [

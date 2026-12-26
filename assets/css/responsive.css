@@ -289,31 +289,30 @@
     .nav-panel {
         display: none;
         position: absolute;
-        /* El full neix sota la barra (que és a dalt) i baixa fins al
-           peu de la pantalla: és un full LATERAL de la dreta, com el
-           d'iOS, no una pàgina ni un llençol a tota l'amplada. */
-        top: calc(max(10px, env(safe-area-inset-top, 0px) + 8px) + 56px + 8px);
+        /* Ocupa TOTA l'altura de la pantalla (fins al pouco de la barra
+           de navegador) i el 70 % de l'amplada, acostada a la dreta. */
+        top: 0;
         right: 0;
         bottom: 0;
         left: auto;
-        width: min(340px, 88vw);
+        width: min(70vw, 420px);
+        height: 100vh;
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
-        padding: 12px 10px calc(14px + env(safe-area-inset-bottom, 0px));
+        padding:
+            max(10px, calc(env(safe-area-inset-top, 0px) + 8px))
+            10px
+            calc(14px + env(safe-area-inset-bottom, 0px));
         background: var(--liquid-bg-strong);
+        /* Difumina el fons de la pàgina que queda al darrere. */
         backdrop-filter: var(--liquid-filter);
         -webkit-backdrop-filter: var(--liquid-filter);
-        border: 1px solid var(--liquid-border);
-        /* El costat dret és el que toca la vora de la pantalla: allà
-           no hi ha cap vora. */
-        border-right: none;
-        border-radius: var(--liquid-radius) 0 0 var(--liquid-radius);
+        border-left: 1px solid var(--liquid-border);
         box-shadow:
             var(--liquid-shadow),
             inset 0 1px 0 var(--liquid-highlight);
-        /* A una capa molt alta: per damunt del contingut, de la
-           barra de pestanyes i del vel. */
+        /* Per damunt del contingut, de la barra de pestanyes i del vel. */
         z-index: 1250;
         /* Si amb la configuració i l'idioma oberts el contingut no hi
            cap, ha de poder-se desplaçar. */

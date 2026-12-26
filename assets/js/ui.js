@@ -1240,6 +1240,12 @@ export function applyTheme(dark) {
     const button = $('themeIcon');
     if (button) button.innerHTML = iconMarkup(dark ? 'sun' : 'moon', { size: 16 });
 
+    /* El color del navegador en Android (theme-color) segueix el tema:
+       fons negre en tema fosc, blanc en tema clar. Això evita el flash
+       blau per defecte al obrir la PWA des d'Android. */
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#05060a' : '#ffffff';
+
     updateLogo();
 }
 
