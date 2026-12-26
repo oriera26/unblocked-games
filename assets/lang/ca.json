@@ -241,5 +241,19 @@
   "update.upToDate": "Ja tens la darrera versió",
   "update.available": "Hi ha una versió nova: tanca el joc i torna-ho a provar.",
   "update.error": "No s'ha pogut actualitzar",
-  "update.unavailable": "Aquesta versió no es pot actualitzar"
+  "update.unavailable": "Aquesta versió no es pot actualitzar",
+  "cat.ia": "IA",
+  "provider.poki": "Poki",
+  "provider.crazygames": "CrazyGames",
+  "provider.ula": "UlaGames",
+  "provider.ia": "IA",
+  "provider.other": "Altres",
+  "badge.aria": "Proveïdor: {provider}",
+  "badge.modal.title": "Lloc oficial",
+  "badge.modal.text.official": "{game} prové de {provider}. Vols jugar-hi des del lloc oficial? S'obrirà en una pestanya nova.",
+  "badge.modal.text.local": "{game} és un joc d'aquest lloc. Vols jugar-hi ara?",
+  "badge.modal.open": "Obrir lloc oficial",
+  "badge.modal.play": "Jugar ara",
+  "badge.modal.cancel": "Cancel·lar",
+  "accordion.more": "Mostra'n més"
 }

@@ -36,6 +36,14 @@ import { isRemoteGame, loaderUrl, rawUrl } from './remote-assets.js';
  *        o només l'url (compatibilitat amb el codi antic)
  */
 export function gameSrc(game) {
+    /* Els jocs externus (els de IA, que viuen en el seu propi domini)
+       porten l'adreça absoluta al camp `external`: es fa servir tal qual,
+       sense prefix ni extensió. `player.js` la carrega en el requadre (o en
+       una pestanya nova, si porten `noFrame`). */
+    if (game && typeof game === 'object' && typeof game.external === 'string' && /^https?:\/\//i.test(game.external)) {
+        return game.external;
+    }
+
     const url = typeof game === 'string' ? game : game.url;
     const offline =
         typeof game === 'object' &&

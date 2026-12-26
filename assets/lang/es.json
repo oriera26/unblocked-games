@@ -225,5 +225,19 @@
   "nav.back": "Volver",
   "nav.sync": "Sincroniza",
   "nav.filters": "Categorías",
-  "nav.profileShort": "Perfil"
+  "nav.profileShort": "Perfil",
+  "cat.ia": "IA",
+  "provider.poki": "Poki",
+  "provider.crazygames": "CrazyGames",
+  "provider.ula": "UlaGames",
+  "provider.ia": "IA",
+  "provider.other": "Otros",
+  "badge.aria": "Proveedor: {provider}",
+  "badge.modal.title": "Sitio oficial",
+  "badge.modal.text.official": "{game} proviene de {provider}. ¿Quieres jugarlo desde el sitio oficial? Se abrirá en una pestaña nueva.",
+  "badge.modal.text.local": "{game} es un juego de este sitio. ¿Quieres jugarlo ahora?",
+  "badge.modal.open": "Abrir sitio oficial",
+  "badge.modal.play": "Jugar ahora",
+  "badge.modal.cancel": "Cancelar",
+  "accordion.more": "Mostrar más"
 }

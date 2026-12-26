@@ -582,6 +582,67 @@ html[dir="rtl"] .lang-menu {
 .offline-btn[data-offline-state="downloading"] { background: rgba(0, 0, 0, 0.7); }
 .offline-percent { font-size: 11px; font-weight: 700; letter-spacing: 0.2px; }
 
+/* --- Badge del proveïdor ------------------------------------------
+   Botó rodó, només amb la icona del proveïdor (sense text i sense fons):
+   Poki, CrazyGames, els jocs de la casa, la IA (amb el logotip del model)
+   i, per a la resta, un globus. És independent de la targeta: pitjar-lo
+   no llança el joc, obre el modal del lloc oficial. Mentres la icona no
+   està muntada (fase 2, vegeu `badges.js`), el badge ensenya un esquelet. */
+.provider-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 15;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.95;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.provider-badge svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    /* Una ombra subtil fa que la icona ressalti sobre qualsevol portada
+       sense necessitat de cap placa de fons (el brief demana sense fons). */
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+.provider-badge:hover { transform: scale(1.14); opacity: 1; }
+.provider-badge:active { transform: scale(1.04); }
+.provider-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Esquelet: un cercle que polsa suaument fins que la icona és muntada. */
+.provider-badge.is-loading { cursor: default; }
+.provider-badge.is-loading::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: rgba(127, 127, 137, 0.30);
+    animation: badge-pulse 1.1s ease-in-out infinite;
+}
+body.dark-theme .provider-badge.is-loading::before { background: rgba(255, 255, 255, 0.18); }
+@keyframes badge-pulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.88); }
+    50% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .provider-badge.is-loading::before { animation: none; opacity: 0.7; }
+}
+
+/* Mides adaptatives: més gran a les targetes 2x2 i a les de la casa. */
+.card-wrapper.featured .provider-badge { width: 30px; height: 30px; }
+.hero-card .provider-badge { width: 28px; height: 28px; top: 10px; left: 10px; }
+
 .card-title {
     margin-top: 10px; font-size: 11px; font-weight: 600;
     opacity: 0.85; text-align: center;
@@ -1654,6 +1715,79 @@ td:last-child {
 }
 .auth-link:hover { text-decoration: underline; }
 .auth-link:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+
+/* --- Modal del proveïdor (el que obre el badge) --------------------
+   Un diàleg de confirmació petit: pregunta si es vol jugar des del lloc
+   oficial del proveïdor. Reutilitza l'estructura `.modal`/`.modal-content`
+   i en té una targeta pròpia (`provider-card`), com l'autenticació. */
+.provider-card {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    max-height: calc(100% - 30px);
+    padding: 30px 24px 22px;
+    background: var(--glass-menu-bg);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.provider-card .close-modal { top: 12px; right: 12px; width: 34px; height: 34px; }
+.provider-card .close-modal svg { width: 18px; height: 18px; }
+.provider-card-badge {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.provider-card-badge svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.30)); }
+.provider-card-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    margin-bottom: 8px;
+    color: var(--text-main);
+}
+.provider-card-text {
+    font-size: 13.5px;
+    line-height: 1.45;
+    opacity: 0.8;
+    margin-bottom: 18px;
+}
+.provider-card-primary {
+    display: block;
+    width: 100%;
+    background: var(--accent);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    padding: 12px 18px;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+.provider-card-primary:hover { transform: translateY(-1px); }
+.provider-card-primary:active { transform: scale(0.99); }
+.provider-card-cancel {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    color: var(--text-main);
+    opacity: 0.7;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.provider-card-cancel:hover { opacity: 1; background: var(--glass-bg-soft); }
 
 /* El botó de Google va blanc de fàbrica: les normes de la marca no
    permeten canviar-li el fons ni el logo. El text sí que és el del

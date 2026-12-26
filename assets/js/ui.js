@@ -24,6 +24,7 @@ import { isOfflineGame, stateOf } from './offline-games.js';
 import { isPokiAvailable, isPokiGame } from './poki-status.js';
 import { isRemoteVideo, rawUrl } from './remote-assets.js';
 import { isPinned, pinnedFirst } from './catalogue.js';
+import { buildProviderBadge, mountBadgesIn, openProviderModal } from './badges.js';
 
 /**
  * L'adreça d'un vídeo.
@@ -71,6 +72,22 @@ function categoryText(category) {
  * cada píldora és un <button>, que ja és focusable i ja té el
  * comportament d'Espai i Retorn de gratuït.
  */
+/**
+ * Context de l'acordió de categories del mòbil: el catàleg sencer i el
+ * callback que llança un joc. `main.js` el fixa un cop (setAccordionContext)
+ * i l'acordió el fa servir per construir, en desplegar una categoria, la
+ * llista de jocs d'aquella categoria.
+ */
+let accordionCtx = { games: [], onLaunchGame: null };
+
+/** Fixa el catàleg i el llançador de l'acordió mòbil. */
+export function setAccordionContext(ctx) {
+    if (ctx && Array.isArray(ctx.games)) accordionCtx = ctx;
+}
+
+/** Quants jocs es mostren per tanda a l'acordió abans de «Mostra'n més». */
+const ACCORDION_CHUNK = 40;
+
 export function renderCategories(onSelect) {
     const wrapper = $('pillWrapper');
     const list = $('filterList');
@@ -85,8 +102,6 @@ export function renderCategories(onSelect) {
     activeBg.className = 'category-active-bg';
     activeBg.id = 'activePill';
     wrapper?.appendChild(activeBg);
-
-    list?.replaceChildren();
 
     for (const category of CATEGORIES) {
         const active = category.id === filters.category;
@@ -103,30 +118,139 @@ export function renderCategories(onSelect) {
 
             wrapper.appendChild(pill);
         }
-
-        /* La fila del full lateral del mòbil: icona, nom i fletxa.
-           L'activa és la que es veu en blau i en negreta. */
-        if (list) {
-            const row = document.createElement('button');
-            row.type = 'button';
-            row.className = 'filter-row';
-            row.dataset.category = category.id;
-            row.setAttribute('aria-pressed', String(active));
-            row.innerHTML =
-                `<span class="filter-row-icon">${iconMarkup(category.icon, { size: 18 })}</span>` +
-                `<span class="filter-row-label">${categoryText(category)}</span>` +
-                '<svg class="filter-row-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" ' +
-                'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
-                'stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-            row.addEventListener('click', () => onSelect(category.id));
-
-            list.appendChild(row);
-        }
     }
+
+    /* El full lateral del mòbil: les categories, en acordió. Cada una es
+       desplega i ensenya la llista de jocs d'aquella categoria (es
+       construeix per tandes, només en obrir-la). */
+    if (list) buildCategoryAccordion(list, onSelect);
 
     watchPills();
     watchCategoryScroll();
-    syncFilterRows();
+}
+
+/**
+ * Construeix l'acordió de categories dins del full lateral del mòbil.
+ *
+ * Cada categoria és una capçalera (icona, nom i fletxa) que en prémer-la
+ * es desplega i mostra els seus jocs. Només n'hi ha una d'oberta alhora:
+ * en obrir-ne una, les altres es tanquen. En desplegar-ne una també es
+ * aplica el filtre de categoria, perquè la graella que queda darrere
+ * mostri el mateix que l'acordió ensenya.
+ *
+ * @param {HTMLElement} list  el contenidor #filterList
+ * @param {(categoryId: string) => void} onSelect
+ */
+function buildCategoryAccordion(list, onSelect) {
+    list.replaceChildren();
+    list.classList.add('cat-accordion');
+
+    for (const category of CATEGORIES) {
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'cat-acc-header';
+        header.dataset.category = category.id;
+        header.setAttribute('aria-expanded', 'false');
+        header.innerHTML =
+            `<span class="cat-acc-icon">${iconMarkup(category.icon, { size: 18 })}</span>` +
+            `<span class="cat-acc-label">${categoryText(category)}</span>` +
+            '<svg class="cat-acc-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ' +
+            'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ' +
+            'stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+        const panel = document.createElement('div');
+        panel.className = 'cat-acc-panel';
+        panel.hidden = true;
+
+        let built = false;
+
+        const close = () => {
+            panel.hidden = true;
+            header.setAttribute('aria-expanded', 'false');
+            header.classList.remove('open');
+        };
+
+        header.addEventListener('click', () => {
+            const wasOpen = !panel.hidden;
+            // Una sola categoria oberta alhora.
+            for (const other of list.querySelectorAll('.cat-acc-header.open')) {
+                if (other === header) continue;
+                other.classList.remove('open');
+                other.setAttribute('aria-expanded', 'false');
+                const otherPanel = other.nextElementSibling;
+                if (otherPanel) otherPanel.hidden = true;
+            }
+            if (wasOpen) {
+                close();
+                return;
+            }
+            if (!built) {
+                buildAccordionGames(category, panel);
+                built = true;
+            }
+            panel.hidden = false;
+            header.setAttribute('aria-expanded', 'true');
+            header.classList.add('open');
+            // sincronitza el filtre de la graella amb la categoria oberta
+            onSelect(category.id);
+        });
+
+        list.appendChild(header);
+        list.appendChild(panel);
+    }
+}
+
+/**
+ * Omple el panell d'una categoria amb els seus jocs, per tandes.
+ *
+ * Les categories grosses (els de Poki en són de milers) no es poden
+ * renderitzar totes de cop: es mostren les primeres `ACCORDION_CHUNK` i,
+ * si'n queden més, un botó «Mostra'n més» que-ne afegeix unes altres tantes.
+ *
+ * @param {object} category
+ * @param {HTMLElement} panel
+ */
+function buildAccordionGames(category, panel) {
+    const isAll = category.id === 'tots';
+    const games = accordionCtx.games.filter((g) =>
+        isAll ? true : (g.type ?? '').toLowerCase() === category.id
+    );
+
+    panel.replaceChildren();
+    let shown = 0;
+
+    const renderChunk = () => {
+        const slice = games.slice(shown, shown + ACCORDION_CHUNK);
+        const frag = document.createDocumentFragment();
+        for (const game of slice) {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'cat-acc-game';
+            row.textContent = game.name;
+            row.addEventListener('click', () => {
+                if (accordionCtx.onLaunchGame) accordionCtx.onLaunchGame(game);
+                // Tanca el full lateral: el que es volia era jugar.
+                document.dispatchEvent(new CustomEvent('ula:close-drawer'));
+            });
+            frag.appendChild(row);
+        }
+        shown += slice.length;
+
+        const oldMore = panel.querySelector('.cat-acc-more');
+        if (oldMore) oldMore.remove();
+        panel.appendChild(frag);
+
+        if (shown < games.length) {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'cat-acc-more';
+            more.textContent = t('accordion.more');
+            more.addEventListener('click', renderChunk);
+            panel.appendChild(more);
+        }
+    };
+
+    renderChunk();
 }
 
 /**
@@ -525,6 +649,12 @@ function buildCard(game, globalIndex = Infinity) {
     title.className = 'card-title';
     title.textContent = game.name;
 
+    /* El badge del proveïdor: un botó independent (icona + skeleton). Va
+       dins de `.card` perquè quedi sobre la portada; `bindGrid` el tracta
+       com a acció pròpia (obre el modal del lloc oficial, no el joc). */
+    const providerBadge = buildProviderBadge(game);
+    media.appendChild(providerBadge);
+
     wrapper.append(favButton, media, title);
     return wrapper;
 }
@@ -561,6 +691,9 @@ function buildHeroCard(game, globalIndex = Infinity) {
         credit.textContent = game.credit;
         cover.appendChild(credit);
     }
+
+    // El badge del proveïdor, sobre la portada de la card de la casa.
+    cover.appendChild(buildProviderBadge(game));
 
     const title = document.createElement('h3');
     title.className = 'hero-card__title';
@@ -773,13 +906,22 @@ export function bindGrid({ onLaunch, onFavorite }) {
         const card = event.target.closest('.card-wrapper, .hero-card');
         if (!card || !grid.contains(card)) return;
 
+        const game = visibleGames.find((g) => g.url === card.dataset.url);
+
+        // El badge del proveïdor és una acció independent: obre el modal
+        // del lloc oficial en lloc de llançar el joc.
+        if (event.target.closest('[data-action="provider"]')) {
+            event.stopPropagation();
+            if (game) openProviderModal(game);
+            return;
+        }
+
         if (event.target.closest('[data-action="favorite"]')) {
             event.stopPropagation();
             onFavorite(card.dataset.url);
             return;
         }
 
-        const game = visibleGames.find((g) => g.url === card.dataset.url);
         if (game) onLaunch(game);
     });
 
@@ -903,6 +1045,9 @@ export function loadMore() {
             fresh[i].style.transitionDelay = `${i * REVEAL_STAGGER}ms`;
             fresh[i].classList.add('visible');
         }
+        /* Fase 2 dels badges: la icona s'injecta ara (no en construir la
+           targeta) perquè l'apèndix del fragment no pagui tants SVG. */
+        mountBadgesIn(grid);
     });
 
     pruneGrid();

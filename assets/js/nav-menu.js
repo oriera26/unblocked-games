@@ -76,10 +76,12 @@ export function initNavMenu() {
 
     burger.addEventListener('click', toggle);
 
-    /* Triar un filtre tanca el full: el que es volia era filtrar, i
-       el resultat ha de poder-se veure. Es tanca en el torn següent
-       perquè el filtrat s'apliqui primer. */
-    document.getElementById('filterList')?.addEventListener('click', () => {
+    /* L'acordió de categories del full lateral: les capçaleres només
+       despleguen la llista de jocs (no tanquen el full), i cada joc que
+       es pitja es llança i tanca el full per aquest esdeveniment (el
+       llança `ui.js`). Així el dit pot navegar per categories sense
+       perdre el full de vista. */
+    document.addEventListener('ula:close-drawer', () => {
         setTimeout(close, 0);
     });
 

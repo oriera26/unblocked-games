@@ -154,11 +154,29 @@ const IMGBB_IMAGES = ['https://i.ibb.co', 'https://*.ibb.co'];
  * Els GTA que necessiten fils compartits (San Andreas i Liberty City
  * Stories) substitueixen el document del requadre per la pàgina del
  * joc: sense aquests orígens a `frame-src`, el navegador el bloqueja.
+ *
+ * Els jocs fets amb IA (categoria `ia`) viuen en el seu propi domini i
+ * s'encuen directament: cal afegir-los aquí i al meta CSP d'index.html,
+ * que el navegador aplica les dues capçaleres a la vegada. (Els que
+ * porten `noFrame` —Konoha i la galeria d'Astra— s'obren en una pestanya
+ * nova i no calen aquí.)
  */
 const GAME_FRAME_ORIGINS = [
     'https://ported2browser.app',
     'https://ported2browser.pages.dev',
-    'https://gamea.azgame.io'
+    'https://gamea.azgame.io',
+    // Jocs IA (iframe): els mateixos orígens del meta CSP d'index.html.
+    'https://bikenyc.netlify.app',
+    'https://mrdoob.github.io',
+    'https://rainriot.app',
+    'https://tinyaigames.com',
+    'https://starknightt.github.io',
+    'https://playoffshore.vercel.app',
+    'https://ammosu.github.io',
+    'https://kyrob321.github.io',
+    'https://hasham.online',
+    'https://bustan-al-naseem.n200n.chatgpt.site',
+    'https://shuto-edenfall.tokengremlin.chatgpt.site'
 ];
 
 /**

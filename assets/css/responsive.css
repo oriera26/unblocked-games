@@ -325,6 +325,14 @@
     }
     nav.menu-open .nav-panel { display: flex; }
 
+    /* Disposition nova del full: les OPCIONS de configuració a dalt i
+       l'ACORDIÓ de categories a baix. L'ordre al DOM és sheet-head,
+       filter-list, nav-center, nav-right; amb `order` posem les opcions
+       (nav-right) davant de les categories (filter-list). */
+    nav.menu-open .sheet-head { order: 0; }
+    nav.menu-open .nav-right { order: 1; }
+    nav.menu-open .filter-list { order: 2; }
+
     /* L'entrada: el full llisca des de la dreta, com el full lateral
        d'iOS. Sense moviment, la plataforma. */
     @keyframes nav-sheet-in {
@@ -362,22 +370,48 @@
         color: var(--text-main);
     }
 
-    /* --- ELS FILTRES: una llista de veritat ---------------------
-       Les categories, com a iOS: icona a l'esquerra, el nom al costat
-       i la fletxa a la dreta. L'activa es veu en blau i en negreta,
-       que és el que diu al ull «ara estàs filtrant per això». */
-    nav.menu-open .filter-list {
+    /* --- LES OPCIONS (part superior del full) --------------------
+       El nav-right és, ara, la secció de dalt: les opcions de
+       configuració com a files netes (icona + text, sense vores ni
+       caixes). Va la primera perquè `order: 1` el posa davant de les
+       categories. */
+    nav.menu-open .nav-right {
         display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 2px;
+        padding-top: 2px;
     }
-    .filter-row {
+    /* El perfil NO és una fila del full: al mòbil és una pestanya
+       de la píl·la del fons (`.tab-bar`), amb la foto de perfil. */
+    nav.menu-open #accountBtn { display: none; }
+    /* Les files, en ordre: cerca, sincronitzar, tema i, al final, les
+       opcions de configuració (l'idioma, el rendiment, etc.), que ara
+       es veuen sempre obertes dins del propi full. */
+    nav.menu-open #searchContainer { order: 1; }
+    nav.menu-open #updateWrap { order: 2; }
+    nav.menu-open .theme-btn { order: 3; }
+    nav.menu-open #settingsBtn { display: none; }
+    nav.menu-open .settings-menu { order: 4; display: block; }
+
+    /* --- LES CATEGORIES: un acordió (part inferior del full) -----
+       Cada categoria és una capçalera (icona, nom i fletxa) que en
+       prémer-la es desplega i ensenya la llista de jocs d'aquella
+       categoria. Disseny net: sense caixes, icona + text + fletxa. */
+    nav.menu-open .filter-list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--glass-border-soft);
+    }
+    .cat-acc-header {
         display: flex;
         align-items: center;
         gap: 12px;
-        /* 44 px: el mínim tactil d'Apple. */
-        min-height: 44px;
+        min-height: 46px;
         width: 100%;
         padding: 0 12px;
         border: none;
@@ -386,70 +420,91 @@
         color: var(--text-main);
         font-family: inherit;
         font-size: 16px;
-        font-weight: 500;
+        font-weight: 600;
         text-align: left;
         cursor: pointer;
         -webkit-appearance: none;
         appearance: none;
         transition: background 0.18s ease, color 0.18s ease;
     }
-    .filter-row:active { background: var(--glass-bg-soft); }
-
-    .filter-row-icon {
+    .cat-acc-header:active { background: var(--glass-bg-soft); }
+    .cat-acc-icon {
         display: grid;
         place-items: center;
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         flex: none;
-        border-radius: 9px;
-        background: var(--glass-bg-soft);
-        border: 1px solid var(--glass-border-soft);
         color: var(--text-main);
-        opacity: 0.85;
+        opacity: 0.8;
     }
-    .filter-row-label {
+    .cat-acc-icon svg { width: 20px; height: 20px; }
+    .cat-acc-label {
         flex: 1 1 auto;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .filter-row-chevron {
+    .cat-acc-chevron {
         flex: none;
-        width: 15px;
-        height: 15px;
-        opacity: 0.35;
+        width: 16px;
+        height: 16px;
+        opacity: 0.4;
+        transition: transform 0.22s ease, opacity 0.2s ease;
     }
+    .cat-acc-header.open { color: var(--accent); }
+    .cat-acc-header.open .cat-acc-chevron { transform: rotate(90deg); opacity: 0.75; }
 
-    /* L'activa: blau i negreta, com demana el disseny. */
-    .filter-row.active {
-        color: var(--accent);
-        font-weight: 700;
-    }
-    .filter-row.active .filter-row-icon {
-        color: #fff;
-        background: var(--accent);
-        border-color: rgba(255, 255, 255, 0.25);
-        opacity: 1;
-        box-shadow: 0 3px 10px rgba(var(--glow-color-rgb), 0.35);
-    }
-    .filter-row.active .filter-row-chevron { opacity: 0.6; }
-    nav.menu-open .nav-right {
+    /* El panell de jocs: amagat fins que la categoria es desplega. */
+    .cat-acc-panel {
         display: flex;
         flex-direction: column;
-        align-items: stretch;
-        gap: 2px;
-        padding-top: 8px;
-        border-top: 1px solid var(--glass-border-soft);
+        gap: 1px;
+        padding: 2px 0 8px;
     }
-    /* El perfil NO és una fila del full: al mòbil és una pestanya
-       de la píl·la del fons (`.tab-bar`), amb la foto de perfil. */
-    nav.menu-open #accountBtn { display: none; }
-    nav.menu-open #searchContainer { order: 2; }
-    nav.menu-open #updateWrap { order: 3; }
-    nav.menu-open .theme-btn { order: 4; }
-    nav.menu-open #settingsBtn { order: 5; }
-    nav.menu-open .settings-menu { order: 6; }
+    .cat-acc-panel[hidden] { display: none; }
+    .cat-acc-game {
+        display: block;
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 12px 9px 50px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        opacity: 0.82;
+        -webkit-appearance: none;
+        appearance: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .cat-acc-game:hover,
+    .cat-acc-game:active { background: var(--glass-bg-soft); opacity: 1; }
+    .cat-acc-more {
+        display: block;
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 12px 9px 50px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--accent);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    .cat-acc-more:active { background: var(--glass-bg-soft); }
 
     /* Cada fila: icona, text i el que calgui a la dreta.
        44 px d'alçada és el mínim tactil d'Apple (i de qualsevol
@@ -613,31 +668,27 @@
     }
 
     /* --- La cerca, dins del menú ------------------------------
-       Al mòbil la cerca és una fila del menú, no una barra que
-       s'obre i es tanca: el camp ja hi és, expandit fins al final.
-       En tacte no hi ha hover, i el botó de la lupa no té sentit:
-       el que es fa és posar la lupa al principi de la fila i el
-       camp al costat, ocupant tot l'espai que queda. */
+       Al mòbil la cerca és la primera fila de les opcions: una fila
+       neta (lupa + camp), sense caixa ni vora, com la resta. En táctil
+       no hi ha hover, i el botó de la lupa no té sentit: la lupa va al
+       principi de la fila i el camp ocupa la resta. */
     nav.menu-open .search-container {
         position: static;
         inset: auto;
         z-index: auto;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         width: 100%;
         height: auto;
         min-height: 44px;
-        padding: 10px 12px;
+        padding: 0 12px;
+        border: none;
         border-radius: 12px;
-        background: var(--glass-bg-soft);
-        border: 1px solid var(--glass-border-soft);
+        background: transparent;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
-        /* Un separador entre la llista de filtres i la cerca: sense
-           ell, les dues seccions del full semblen una de sola. */
-        margin-top: 12px;
-        box-shadow: 0 -1px 0 var(--glass-border-soft), 0 -8px 12px -8px rgba(0, 0, 0, 0.45);
+        box-shadow: none;
     }
     nav.menu-open .search-container .search-trigger {
         order: -2;
@@ -648,12 +699,10 @@
         border-color: transparent;
         opacity: 0.8;
     }
+    /* L'etiqueta «Cerca» és redundant amb el placeholder del camp: la
+       fila queda neta (lupa + camp). */
     nav.menu-open .search-container .nav-search-label {
-        order: -1;
-        flex: none;
-        font-size: 13px;
-        font-weight: 700;
-        opacity: 0.75;
+        display: none;
     }
     nav.menu-open .search-container .search-bar {
         order: 0;
@@ -750,93 +799,73 @@
     td { padding: 10px 6px; font-size: 13px; }
     .game-badge { margin-left: 4px; }
 
-    /* --- Menú de configuració dins la pantalla ----------------
-       La configuració és un desplegable dins del desplegable: el
-       panell de configuració no penja del botó (el botó és al mig
-       de la fila i un panell de 320px ancorat a ell sortiria per
-       la vora de la pantalla), sinó que ocupa tota l'amplada del
-       desplegable, a sota de la fila de botons.
-
-       `display: contents` fa el treball: el contenidor del botó
-       desapareix com a caixa i el panell es converteix en un
-       element més de la fila, que ocupa una fila sencera
-       (`flex: 1 0 100%`). El desplegable creix perquè hi cabgui,
-       de manera que res no queda fora de la targeta. */
+    /* --- Les opcions de configuració, sempre obertes ------------
+       Al mòbil la configuració ja no és un desplegable dins d'un
+       desplegable: les seves opcions (idioma, mode rendiment,
+       restablir, neteja) viuen dins del propi full, com files netes
+       (icona + text, sense caixes ni vores). `display: contents` fa
+       que el contenidor del botó desapareixi i el panell es converteix
+       en un element més de la columna d'opcions. */
     .settings-wrap { display: contents; }
     .settings-menu {
         position: static;
-        flex: 1 0 100%;
+        flex: none;
         display: none;
         min-width: 0;
-        width: auto;
+        width: 100%;
         max-width: none;
         transform: none;
         opacity: 1;
-        background: var(--glass-bg-soft);
-        border-radius: 18px;
-    }
-    .settings-menu.open {
-        display: block;
-        transform: none;
-    }
-
-    /* Els textos de les opcions no es tallen: al mòbil el panell és
-       ample i hi ha lloc per a tot el text (a l'escriptori el
-       límit és perquè el menú és estret i flotant). */
-    nav.menu-open .settings-item-desc { max-width: none; }
-
-    /* --- La configuració, un desplegable dins del desplegable ---
-       En prémer «Configuració», tot el desplegable es converteix en
-       la configuració: les files del menú s'amaguen i només queda el
-       panell, amb el botó de plegar a dalt per tornar enrere. La
-       barra del nav, com sempre, no canvia de mida. */
-    nav.menu-open.config-open .nav-center,
-    nav.menu-open.config-open .filter-list,
-    nav.menu-open.config-open .sheet-head { display: none; }
-    nav.menu-open.config-open .nav-right {
-        display: block;
-        padding-top: 0;
-        border-top: 0;
-    }
-    nav.menu-open.config-open .nav-right > *:not(.settings-wrap) { display: none; }
-    nav.menu-open.config-open #settingsBtn { display: none; }
-    nav.menu-open.config-open .settings-menu {
-        display: block;
-        flex: none;
-        width: 100%;
-    }
-    nav.menu-open.config-open .settings-menu-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 4px 2px 8px;
-    }
-    nav.menu-open.config-open .settings-fold {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 26px;
-        height: 26px;
-        flex: none;
-        margin-left: -4px;
+        background: transparent;
+        border-radius: 0;
         padding: 0;
-        border-radius: 8px;
-        background: var(--glass-bg-soft);
-        border: 1px solid var(--glass-border-soft);
-        color: var(--text-main);
-        cursor: pointer;
+        box-shadow: none;
     }
-    nav.menu-open.config-open .settings-fold svg { width: 15px; height: 15px; }
+    /* El títol «Configuració» i el botó de plegar ja no calen: les
+       opcions es veuen sempre dins del full. */
+    nav.menu-open .settings-menu-title { display: none; }
 
-    /* El panell apareix i desapareix amb `display`, de manera que no
-       pot fer la transició de l'escriptori. El que es veu és una
-       entrada curta, que és el que diu que s'ha desplegat. */
+    /* Cada opció: una fila neta d'icona + text (+ l'interruptor o la
+       fletxa que calgui). La descripció curta s'amaga: el disseny demana
+       només icona i text. */
+    nav.menu-open .settings-item {
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 12px;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+    nav.menu-open .settings-item:active { background: var(--glass-bg-soft); }
+    nav.menu-open .settings-item-desc { display: none; }
+    nav.menu-open .settings-item svg { opacity: 0.85; }
+    nav.menu-open .settings-item-label { font-size: 16px; font-weight: 600; }
+    nav.menu-open .settings-item-left { gap: 12px; }
+    nav.menu-open .settings-item-left svg { width: 20px; height: 20px; }
+
+    /* El selector d'idioma, dins la fila neta: sense caixa, només el
+       valor actual i la fletxa (la llista s'obre a sota de la fila). */
+    nav.menu-open .lang-trigger {
+        background: transparent;
+        border: none;
+        padding: 0;
+        width: auto;
+        min-width: 96px;
+        justify-content: flex-end;
+        font-size: 15px;
+        color: var(--text-main);
+        opacity: 0.9;
+    }
+    nav.menu-open .lang-trigger:hover { background: transparent; }
+
+    /* El panell apareix amb una entrada curta (es veu que s'ha
+       desplegat). */
     @keyframes nav-subpanel {
         from { opacity: 0; transform: translateY(-8px); }
         to { opacity: 1; transform: translateY(0); }
     }
     @media (prefers-reduced-motion: no-preference) {
-        .settings-menu.open { animation: nav-subpanel 0.2s ease; }
+        nav.menu-open .settings-menu { animation: nav-subpanel 0.2s ease; }
         .lang-select.open .lang-menu { animation: nav-subpanel 0.18s ease; }
     }
 

@@ -21,6 +21,7 @@ import {
     resetGrid,
     retryCovers,
     setActiveCategory,
+    setAccordionContext,
     setVisibleGames,
     updateLogo,
     updateOfflineCard,
@@ -40,6 +41,7 @@ import { initI18n, onLangChange, t } from './i18n.js';
 import { initPlayerMenu } from './volume.js';
 import { initModalControls } from './modal-controls.js';
 import { initNavMenu, initTabBar } from './nav-menu.js';
+import { initProviderModal } from './badges.js';
 import { initGridFit } from './grid-fit.js';
 import { initUpdate } from './update.js';
 import { hideBootScreen } from './boot-screen.js';
@@ -703,6 +705,10 @@ async function start() {
     // La ratxa s'ha de comptar un sol cop per sessió, quan arribem.
     checkStreak();
 
+    // L'acordió de categories del mòbil necessita el catàleg i el llançador
+    // per construir, en desplegar una categoria, la llista de jocs.
+    setAccordionContext({ games: GAMES, onLaunchGame: launch });
+
     renderCategories(onCategorySelect);
     // Marca la categoria activa (per defecte, Tots) un cop les píndoles
     // existeixen: si es fa abans, no hi ha cap element on posar-hi la
@@ -718,6 +724,9 @@ async function start() {
     bindSearchShift();
     bindTheme();
     bindModal();
+    // El modal del badge del proveïdor: el botó «Jugar ara» dels jocs
+    // locals llança el joc amb el mateix `launch` que la targeta.
+    initProviderModal(launch);
     bindFavorites();
     bindInfiniteScroll();
     bindWheelForwarding();

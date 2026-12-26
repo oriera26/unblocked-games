@@ -138,6 +138,7 @@ const PRECACHE_URLS = [
     './assets/js/boot-watch.js',
     './assets/vendor/lucide-icons.min.js',
     './assets/images/orb-blurred.webp',
+    './assets/images/orb-blurred.avif',
     './assets/icons/icon-256x256.png',
     './assets/icons/icon-512x512.png',
     './assets/icons/icon-large-dark.webp',

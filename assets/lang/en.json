@@ -241,5 +241,19 @@
   "update.upToDate": "You're up to date",
   "update.available": "A new version is available: close the game and try again.",
   "update.error": "Couldn't update",
-  "update.unavailable": "This version can't be updated"
+  "update.unavailable": "This version can't be updated",
+  "cat.ia": "AI",
+  "provider.poki": "Poki",
+  "provider.crazygames": "CrazyGames",
+  "provider.ula": "UlaGames",
+  "provider.ia": "AI",
+  "provider.other": "Other",
+  "badge.aria": "Provider: {provider}",
+  "badge.modal.title": "Official site",
+  "badge.modal.text.official": "{game} comes from {provider}. Do you want to play it from the official site? It will open in a new tab.",
+  "badge.modal.text.local": "{game} is a game from this site. Do you want to play it now?",
+  "badge.modal.open": "Open official site",
+  "badge.modal.play": "Play now",
+  "badge.modal.cancel": "Cancel",
+  "accordion.more": "Show more"
 }

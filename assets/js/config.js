@@ -87,6 +87,7 @@ export const CATEGORIES = [
     { id: 'gta', label: "GTA's", key: 'cat.gta', icon: 'rockstar' },
     { id: 'offline', label: 'Offline', key: 'cat.offline', icon: 'download' },
     { id: 'ula', label: 'Ula', key: 'cat.ula', icon: 'volleyball' },
+    { id: 'ia', label: 'IA', key: 'cat.ia', icon: 'bot' },
     { id: 'altres', label: 'Altres', key: 'cat.altres', icon: 'more-horizontal' }
 ];
 

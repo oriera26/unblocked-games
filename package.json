@@ -100,6 +100,7 @@
           "assets/images/*-150.webp",
           "assets/images/lqip/**/*",
           "assets/images/orb-blurred.webp",
+          "assets/images/orb-blurred.avif",
           "!assets/fonts/*.OTF",
           "!assets/fonts/*.otf",
           "!assets/vendor/lucide.min.js",

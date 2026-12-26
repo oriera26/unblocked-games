@@ -135,7 +135,9 @@ body {
     pointer-events: none;
     z-index: 0;
     opacity: var(--orb-opacity);
-    /* ⚡ OPT #2: PNG pre-desenfocat en comptes de filter: blur(90px) */
+    /* ⚡ OPT #2: imatge pre-desenfocat en comptes de filter: blur(90px).
+       El WebP és la reserva; els navegadors amb suport d'`image-set()`
+       trien l'AVIF (43 % més lleuger) — vegeu el @supports de sota. */
     background-image: url('../images/orb-blurred.webp');
     background-size: contain;
     background-repeat: no-repeat;
@@ -143,6 +145,19 @@ body {
     /* ⚡ OPT #11: animació CSS en comptes de JS */
     animation: orbPath 60s ease-in-out infinite;
     backface-visibility: hidden;
+}
+
+/* L'orbe en AVIF per als navegadors que entenen `image-set()`: pesa la
+   meitat que el WebP i estalvia xarxa i memòria. Si el navegador no
+   suporta `image-set()`, es queda amb el WebP de dalt; si el suporta
+   però no l'AVIF, `image-set()` li dóna el WebP. */
+@supports (background-image: image-set(url("x.webp") type("image/webp"))) {
+    #orb-1 {
+        background-image: image-set(
+            url('../images/orb-blurred.avif') type("image/avif"),
+            url('../images/orb-blurred.webp') type("image/webp")
+        );
+    }
 }
 
 @keyframes orbPath {

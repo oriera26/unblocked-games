@@ -501,6 +501,15 @@ export async function launch(game) {
        del disc: és més ràpida i el joc queda al mateix origen. */
     let loadSrc = localSrc;
     let remote = false;
+
+    /* Els jocs que bloquegen els requadres (`frame-ancestors`, com els de
+       IA que s'obren en una pestanya nova) no es poden jugar dins: s'obren
+       directament en una pestanya nova, amb l'adreça externa. */
+    if (game && game.noFrame === true) {
+        openInTab(game, loadSrc);
+        return;
+    }
+
     if (isRemote(localSrc)) {
         if (await isAvailable(localSrc)) {
             loadSrc = localSrc;
