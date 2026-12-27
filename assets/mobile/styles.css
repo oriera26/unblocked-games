@@ -90,6 +90,7 @@ body.light-theme .edge-fade-bottom {
 .mob-brand {
     background: transparent; border: 0; padding: 0; cursor: pointer;
     display: inline-flex; align-items: center;
+    touch-action: manipulation;
 }
 .mob-logo {
     height: 30px; width: auto; display: block;
@@ -134,6 +135,7 @@ body.light-theme .edge-fade-bottom {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
+    touch-action: pan-y;
 }
 .pager::-webkit-scrollbar { display: none; }
 
@@ -235,6 +237,7 @@ body.light-theme .mob-search-input::placeholder { color: rgba(0,0,0,.38); }
     text-align: left;
     transition: transform .14s ease;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 body.light-theme .mob-game-card { background: rgba(0,0,0,.05); }
 .mob-game-card:active { transform: scale(.96); }
@@ -356,6 +359,7 @@ body.light-theme .mob-stat-card { background: rgba(0,0,0,.045); }
     -webkit-tap-highlight-color: transparent;
     border: 0;
     box-shadow: none;
+    touch-action: manipulation;
 }
 body.light-theme .mob-cat-card { background: rgba(0,0,0,.05); }
 .mob-cat-card:active { transform: scale(.96); }
@@ -822,6 +826,7 @@ body.light-theme .dock-indicator {
     cursor: pointer;
     transition: color .18s ease, transform .16s ease;
     text-shadow: 0 1px 10px rgba(0, 0, 0, .8);
+    touch-action: manipulation;
 }
 .dock-tab .dock-label {
     max-width: 100%;
@@ -913,6 +918,7 @@ body.light-theme .dock-tab {
     color: #fff;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    touch-action: manipulation;
 }
 .mob-game-modal .close-modal:active { transform: scale(.9); }
 
@@ -1039,6 +1045,7 @@ html[dir="rtl"] #langSelect .lang-menu {
     cursor: pointer;
     transition: all .15s ease;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 body.light-theme .mob-social-seg-btn {
     border-color: rgba(0,0,0,.12);
@@ -1091,6 +1098,19 @@ body.light-theme .mob-social-avatar { background: rgba(0,0,0,.08); color: #0b0b0
    amb currentView() === 'social' sense pintar res fora del seu panell. */
 #view-arcade, #view-social { display: none !important; }
 #accountBtn[hidden] { display: none !important; }
+
+/* ---------- Millora sensibilitat tàctil ---------- */
+/* Elimina el delay de 300ms del doble clic en mòbil als elements interactius */
+button,
+.mob-game-card,
+.mob-cat-card,
+.mob-set-row,
+.dock-tab,
+.mob-brand,
+.mob-game-modal .close-modal,
+.mob-social-seg-btn {
+    touch-action: manipulation;
+}
 
 /* ---------- Respecte prefers-reduced-motion ---------- */
 @media (prefers-reduced-motion: reduce) {
