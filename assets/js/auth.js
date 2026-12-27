@@ -93,7 +93,6 @@ const byId = (id) => document.getElementById(id);
 /** Els elements que toca aquest mòdul, tots junts i amb nom. */
 function findUi() {
     const btn = byId('accountBtn');
-    if (!btn) return null;
 
     return {
         btn,
@@ -197,38 +196,40 @@ function render() {
 
     const signedIn = Boolean(account);
 
-    ui.btn.classList.toggle('is-signed-in', signedIn);
+    if (ui.btn) {
+        ui.btn.classList.toggle('is-signed-in', signedIn);
 
-    if (signedIn) {
-        const name = account.displayName?.trim() || account.email || '?';
-        if (ui.icon) {
-            ui.icon.textContent = name.charAt(0).toUpperCase();
-            ui.icon.classList.add('ula-initial');
+        if (signedIn) {
+            const name = account.displayName?.trim() || account.email || '?';
+            if (ui.icon) {
+                ui.icon.textContent = name.charAt(0).toUpperCase();
+                ui.icon.classList.add('ula-initial');
+            }
+            if (ui.tabAvatar) {
+                ui.tabAvatar.textContent = name.charAt(0).toUpperCase();
+                ui.tabAvatar.classList.add('ula-initial');
+            }
+            // El correu, al `title` i a `data-account`: qui té dos comptes
+            // ha de poder veure de seguida en quin està sense obrir res.
+            ui.btn.title = account.email ?? '';
+            ui.btn.dataset.account = account.email ?? '';
+        } else {
+            if (ui.icon) {
+                ui.icon.innerHTML = ui.iconMarkup;
+                ui.icon.classList.remove('ula-initial');
+            }
+            if (ui.tabAvatar) {
+                ui.tabAvatar.innerHTML = ui.tabMarkup;
+                ui.tabAvatar.classList.remove('ula-initial');
+            }
+            ui.btn.removeAttribute('title');
+            delete ui.btn.dataset.account;
         }
-        if (ui.tabAvatar) {
-            ui.tabAvatar.textContent = name.charAt(0).toUpperCase();
-            ui.tabAvatar.classList.add('ula-initial');
-        }
-        // El correu, al `title` i a `data-account`: qui té dos comptes
-        // ha de poder veure de seguida en quin està sense obrir res.
-        ui.btn.title = account.email ?? '';
-        ui.btn.dataset.account = account.email ?? '';
-    } else {
-        if (ui.icon) {
-            ui.icon.innerHTML = ui.iconMarkup;
-            ui.icon.classList.remove('ula-initial');
-        }
-        if (ui.tabAvatar) {
-            ui.tabAvatar.innerHTML = ui.tabMarkup;
-            ui.tabAvatar.classList.remove('ula-initial');
-        }
-        ui.btn.removeAttribute('title');
-        delete ui.btn.dataset.account;
     }
 
-    ui.guest.hidden = signedIn;
-    ui.account.hidden = !signedIn;
-    if (signedIn) ui.userEmail.textContent = account.email ?? '';
+    if (ui.guest) ui.guest.hidden = signedIn;
+    if (ui.account) ui.account.hidden = !signedIn;
+    if (signedIn && ui.userEmail) ui.userEmail.textContent = account.email ?? '';
 }
 
 function openModal() {
@@ -428,16 +429,18 @@ async function signOutNow() {
    ================================================================ */
 
 function bindUi() {
-    ui.btn.addEventListener('click', () => {
-        if (ui.modal.classList.contains('active')) closeModal();
-        else openModal();
-    });
+    if (ui.btn) {
+        ui.btn.addEventListener('click', () => {
+            if (ui.modal.classList.contains('active')) closeModal();
+            else openModal();
+        });
+    }
 
     ui.close?.addEventListener('click', closeModal);
-    ui.form.addEventListener('submit', emailEntry);
-    ui.toggle.addEventListener('click', () => setMode(ui.toggle.dataset.i18n === 'auth.link.create'));
-    ui.google.addEventListener('click', googleEntry);
-    ui.signOut.addEventListener('click', signOutNow);
+    ui.form?.addEventListener('submit', emailEntry);
+    ui.toggle?.addEventListener('click', () => setMode(ui.toggle.dataset.i18n === 'auth.link.create'));
+    ui.google?.addEventListener('click', googleEntry);
+    ui.signOut?.addEventListener('click', signOutNow);
 
     // Clicar el fons tanca, com a la resta de modals. La comparació amb
     // el propi modal és el que evita que un clic dins la targeta el
@@ -450,7 +453,7 @@ function bindUi() {
         if (event.key !== 'Escape') return;
         if (!ui.modal.classList.contains('active')) return;
         closeModal();
-        ui.btn.focus();
+        ui.btn?.focus();
     });
 }
 
@@ -475,7 +478,7 @@ export function initAuth() {
     }
 
     ui = findUi();
-    if (!ui) {
+    if (!ui?.modal) {
         markReady(null);
         return;
     }
