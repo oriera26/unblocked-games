@@ -486,19 +486,15 @@ export function initAuth() {
     bindUi();
     render();
 
-    // El SDK només es carrega si hi ha rastre d'una sessió: qui no ha
-    // entrat mai no paga els 300 kB fins que prem un botó.
-    if (signedInHint()) {
-        loadSdk().catch(() => {
-            // Si el SDK no es pot carregar (sense xarxa, fitxer
-            // corrupte), es queda com un convidat i es neteja el
-            // rastre per no tornar-ho a provar a cada visita.
-            remember(null);
-            markReady(null);
-        });
-    } else {
+    // Es carrega el SDK sempre que hi ha configuració i interfície de
+    // compte: cal que `onAuthStateChanged` s'executi després d'un
+    // `signInWithRedirect` (PWA / iPhone) per recuperar la sessió.
+    loadSdk().catch(() => {
+        // Si el SDK no es pot carregar (sense xarxa, fitxer corrupte),
+        // es queda com un convidat i es neteja el rastre.
+        remember(null);
         markReady(null);
-    }
+    });
 }
 
 /* ================================================================
