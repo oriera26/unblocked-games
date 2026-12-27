@@ -32,6 +32,11 @@ let loaderTimeout = null;
 let fallbackTimeout = null;
 let hideTimeout = null;
 
+/** Mínim de temps que es mostra l'animació del loader (ms), perquè sempre
+ *  es vegi la animació d'entrada fins que el joc hagi carregat. */
+const MIN_LOADER_MS = 2000;
+let loaderStartTime = 0;
+
 /** Quan s'ha obert el joc actual, i quin és. */
 let sessionStart = null;
 let currentGame = null;
@@ -65,6 +70,7 @@ function showLoader() {
         hideTimeout = null;
     }
 
+    loaderStartTime = Date.now();
     overlay.style.display = 'flex';
     overlay.style.opacity = '1';
 }
@@ -710,11 +716,18 @@ function openGame(game, loadSrc, remote) {
         iframe.removeEventListener('load', onIframeLoad);
         onIframeLoad = null;
         cancelTimers();
-        hideLoader();
-        // Assegura el pedaç de volum i li passa el valor desat.
-        syncVolumeGame();
-        // El document del joc és nou: torna-hi a escoltar les interaccions.
-        bindPlaytimeFrame(iframe);
+
+        // El loader ha de fer visible l’animació almenys MIN_LOADER_MS,
+        // fins que el joc hagi carregat (l’iframe fa `load`).
+        const elapsed = Date.now() - loaderStartTime;
+        const remaining = Math.max(0, MIN_LOADER_MS - elapsed);
+        setTimeout(() => {
+            hideLoader();
+            // Assegura el peda de volum i li passa el valor desat.
+            syncVolumeGame();
+            // El document del joc s nou: torna-hi a escoltar les interaccions.
+            bindPlaytimeFrame(iframe);
+        }, remaining);
     };
     iframe.addEventListener('load', onIframeLoad);
 

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carregant joc · ulaGames</title>
+    <style>
+        :root {
+            --cycle: 2.6s;
+            /* Escala base que el script adapta dinàmicament a la mida real del contenidor */
+            --slot-scale: 1;
+            --mini-scale: 1;
+            --bg: #050506;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .loader {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: clamp(12px, 3vmin, 32px);
+        }
+
+        /* Fons de portada difuminat */
+        .loader-cover {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.08);
+            filter: blur(22px) brightness(.5) saturate(1.15);
+            transition: opacity .45s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .loader-cover.ready { opacity: .32; }
+
+        /* Graella pixel molt subtil + vinyeta per centrar la mirada */
+        .pixel-grid {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, .075) 1px, transparent 1px);
+            background-size: clamp(14px, 2.2vmin, 22px) clamp(14px, 2.2vmin, 22px);
+            -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, .95) 20%, transparent 82%);
+            mask-image: radial-gradient(circle at center, rgba(0, 0, 0, .95) 20%, transparent 82%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 18%, rgba(0, 0, 0, .7) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Capa de decoracions 3D pixel art */
+        .deco-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .deco-slot {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 0;
+            height: 0;
+            perspective: 820px;
+            will-change: transform, opacity;
+            animation: slotPulse var(--cycle) cubic-bezier(.22, 1, .36, 1) infinite both;
+            animation-delay: var(--delay, 0s);
+        }
+
+        /* Posicions equilibrades per a escriptori i pantalles ultra-amples */
+        .slot-tl { top: 17%; left: max(12%, calc(50% - 450px)); --delay: 0s; }
+        .slot-tr { top: 19%; right: max(12%, calc(50% - 450px)); --delay: .12s; }
+        .slot-bl { bottom: 17%; left: max(13%, calc(50% - 430px)); --delay: .2s; }
+        .slot-br { bottom: 19%; right: max(13%, calc(50% - 430px)); --delay: .28s; }
+
+        .slot-m1 { top: 42%; left: max(8%, calc(50% - 540px)); --delay: .08s; }
+        .slot-m2 { top: 37%; right: max(9%, calc(50% - 520px)); --delay: .24s; }
+        .slot-m3 { bottom: 39%; left: max(10%, calc(50% - 500px)); --delay: .34s; }
+        .slot-m4 { bottom: 41%; right: max(9%, calc(50% - 520px)); --delay: .16s; }
+
+        @keyframes slotPulse {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(calc(var(--slot-scale) * .58));
+            }
+            18% {
+                opacity: .94;
+                transform: translateY(-2px) scale(calc(var(--slot-scale) * 1.05));
+            }
+            30% {
+                opacity: .9;
+                transform: translateY(0) scale(var(--slot-scale));
+            }
+            56% {
+                opacity: .9;
+                transform: translateY(-9px) scale(var(--slot-scale));
+            }
+            82% {
+                opacity: .85;
+                transform: translateY(-2px) scale(calc(var(--slot-scale) * 1.02));
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-16px) scale(calc(var(--slot-scale) * .58));
+            }
+        }
+
+        /* Escena i cubs voxel CSS 3D */
+        .voxel-rig {
+            position: relative;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .spin-heart { animation: spinHeart var(--cycle) cubic-bezier(.37, 0, .63, 1) infinite both; animation-delay: var(--delay, 0s); }
+        .spin-gem   { animation: spinGem var(--cycle) cubic-bezier(.37, 0, .63, 1) infinite both; animation-delay: var(--delay, 0s); }
+        .spin-l     { animation: spinL var(--cycle) cubic-bezier(.37, 0, .63, 1) infinite both; animation-delay: var(--delay, 0s); }
+        .spin-cube  { animation: spinCube var(--cycle) cubic-bezier(.37, 0, .63, 1) infinite both; animation-delay: var(--delay, 0s); }
+        .spin-micro { animation: spinMicro var(--cycle) linear infinite both; animation-delay: var(--delay, 0s); }
+
+        @keyframes spinHeart {
+            0%   { transform: rotateX(-16deg) rotateY(-45deg) rotateZ(-4deg); }
+            100% { transform: rotateX(-12deg) rotateY(315deg) rotateZ(4deg); }
+        }
+        @keyframes spinGem {
+            0%   { transform: rotateX(-24deg) rotateY(25deg) rotateZ(12deg); }
+            100% { transform: rotateX(336deg) rotateY(205deg) rotateZ(12deg); }
+        }
+        @keyframes spinL {
+            0%   { transform: rotateX(22deg) rotateY(-30deg) rotateZ(-14deg); }
+            100% { transform: rotateX(22deg) rotateY(330deg) rotateZ(22deg); }
+        }
+        @keyframes spinCube {
+            0%   { transform: rotateX(-28deg) rotateY(45deg); }
+            100% { transform: rotateX(-28deg) rotateY(405deg); }
+        }
+        @keyframes spinMicro {
+            0%   { transform: rotateX(25deg) rotateY(0deg); }
+            100% { transform: rotateX(385deg) rotateY(360deg); }
+        }
+
+        .voxel {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+        }
+
+        .face {
+            position: absolute;
+            left: 0;
+            top: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .26), inset -2px -2px 0 rgba(0, 0, 0, .22);
+        }
+
+        /* Nucli central minimalista sense barra de progrés */
+        .loader-core {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1rem, 3vmin, 1.65rem);
+            text-align: center;
+            animation: coreIn .5s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        @keyframes coreIn {
+            from { opacity: 0; transform: translateY(8px) scale(.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .loader-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(.55rem, 1.6vmin, .9rem);
+        }
+
+        .loader-logo {
+            width: clamp(54px, 11vmin, 80px);
+            height: clamp(54px, 11vmin, 80px);
+            border-radius: clamp(13px, 2.8vmin, 20px);
+            box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .24), 0 14px 36px rgba(0, 0, 0, .5);
+        }
+
+        .loader-brand-text {
+            color: #fff;
+            font-size: clamp(.78rem, 2.2vmin, 1.08rem);
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+            text-shadow: 0 2px 14px rgba(255, 255, 255, .24);
+            max-width: 82vw;
+            line-height: 1.25;
+        }
+
+        .loader-brand-img {
+            display: block;
+            width: clamp(160px, 46vw, 320px);
+            max-width: 85vw;
+            height: auto;
+            object-fit: contain;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        /* Indicador minimalista: 3 mini cubs 3D més visibles */
+        .mini-cubes {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(18px, 3.2vmin, 28px);
+            height: clamp(32px, 5.5vmin, 46px);
+            transform: scale(var(--mini-scale));
+            transform-origin: center;
+        }
+
+        .mini-cube-slot {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 300px;
+            animation: miniHop var(--cycle) cubic-bezier(.34, 1.4, .64, 1) infinite;
+            animation-delay: calc(var(--i) * .14s);
+        }
+
+        .mini-rig {
+            animation: miniSpin var(--cycle) cubic-bezier(.45, 0, .2, 1) infinite;
+            animation-delay: calc(var(--i) * .14s);
+        }
+
+        @keyframes miniHop {
+            0%, 100% { transform: translateY(0); opacity: .72; }
+            22%      { transform: translateY(-10px); opacity: 1; }
+            46%      { transform: translateY(0); opacity: .9; }
+            72%      { transform: translateY(0); opacity: .8; }
+        }
+
+        @keyframes miniSpin {
+            0%        { transform: rotateX(-26deg) rotateY(45deg); }
+            42%, 100% { transform: rotateX(-26deg) rotateY(405deg); }
+        }
+
+        /* Adaptacions responsives segons orientació i mida (CSS base + reforç amb data-layout) */
+        @media (max-width: 600px) {
+            :root { --slot-scale: .78; --mini-scale: .88; }
+            .slot-tl { top: 13%; left: 17%; }
+            .slot-tr { top: 14%; right: 17%; }
+            .slot-bl { bottom: 13%; left: 18%; }
+            .slot-br { bottom: 14%; right: 18%; }
+            .slot-m1 { top: 31%; left: 11%; }
+            .slot-m2 { top: 29%; right: 11%; }
+            .slot-m3 { bottom: 31%; left: 11%; }
+            .slot-m4 { bottom: 29%; right: 11%; }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            :root { --slot-scale: .76; --mini-scale: .86; }
+            .slot-tl { top: 22%; left: max(10%, calc(50% - 360px)); }
+            .slot-tr { top: 24%; right: max(10%, calc(50% - 360px)); }
+            .slot-bl { bottom: 22%; left: max(11%, calc(50% - 340px)); }
+            .slot-br { bottom: 24%; right: max(11%, calc(50% - 340px)); }
+            .slot-m1 { top: 50%; left: max(5%, calc(50% - 430px)); }
+            .slot-m2 { top: 50%; right: max(5%, calc(50% - 430px)); }
+            .slot-m3, .slot-m4 { display: none; }
+        }
+
+        /* Estats precisos aplicats per ResizeObserver (especialment útil dins iframes) */
+        .loader[data-layout="portrait"] .slot-tl { top: 13%; left: 17%; }
+        .loader[data-layout="portrait"] .slot-tr { top: 14%; right: 17%; }
+        .loader[data-layout="portrait"] .slot-bl { bottom: 13%; left: 18%; }
+        .loader[data-layout="portrait"] .slot-br { bottom: 14%; right: 18%; }
+        .loader[data-layout="portrait"] .slot-m1 { top: 31%; left: 11%; }
+        .loader[data-layout="portrait"] .slot-m2 { top: 29%; right: 11%; }
+        .loader[data-layout="portrait"] .slot-m3 { bottom: 31%; left: 11%; }
+        .loader[data-layout="portrait"] .slot-m4 { bottom: 29%; right: 11%; }
+
+        .loader[data-layout="landscape"] .slot-tl { top: 22%; left: max(10%, calc(50% - 360px)); }
+        .loader[data-layout="landscape"] .slot-tr { top: 24%; right: max(10%, calc(50% - 360px)); }
+        .loader[data-layout="landscape"] .slot-bl { bottom: 22%; left: max(11%, calc(50% - 340px)); }
+        .loader[data-layout="landscape"] .slot-br { bottom: 24%; right: max(11%, calc(50% - 340px)); }
+        .loader[data-layout="landscape"] .slot-m1 { top: 50%; left: max(5%, calc(50% - 430px)); }
+        .loader[data-layout="landscape"] .slot-m2 { top: 50%; right: max(5%, calc(50% - 430px)); }
+        .loader[data-layout="landscape"] .slot-m3,
+        .loader[data-layout="landscape"] .slot-m4 { display: none; }
+
+        .loader[data-layout="compact"] .slot-tl { top: 16%; left: 14%; }
+        .loader[data-layout="compact"] .slot-tr { top: 18%; right: 14%; }
+        .loader[data-layout="compact"] .slot-bl { bottom: 16%; left: 14%; }
+        .loader[data-layout="compact"] .slot-br { bottom: 18%; right: 14%; }
+        .loader[data-layout="compact"] .slot-m1,
+        .loader[data-layout="compact"] .slot-m2,
+        .loader[data-layout="compact"] .slot-m3,
+        .loader[data-layout="compact"] .slot-m4 { display: none; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .deco-slot, .voxel-rig, .mini-cube-slot, .mini-rig, .loader-core {
+                animation: none !important;
+            }
+            .deco-slot { opacity: .72; transform: scale(var(--slot-scale)); }
+            .voxel-rig, .mini-rig { transform: rotateX(-24deg) rotateY(45deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loaderRoot" role="status" aria-live="polite" aria-label="Carregant joc">
+        <img class="loader-cover" src="" alt="" aria-hidden="true">
+        <div class="pixel-grid" aria-hidden="true"></div>
+        <div class="vignette" aria-hidden="true"></div>
+
+        <div class="deco-layer" aria-hidden="true">
+            <div class="deco-slot slot-tl"><div class="voxel-rig spin-heart" id="decoHeart"></div></div>
+            <div class="deco-slot slot-tr"><div class="voxel-rig spin-gem" id="decoGem"></div></div>
+            <div class="deco-slot slot-bl"><div class="voxel-rig spin-l" id="decoL"></div></div>
+            <div class="deco-slot slot-br"><div class="voxel-rig spin-cube" id="decoCube"></div></div>
+
+            <div class="deco-slot slot-m1"><div class="voxel-rig spin-micro" id="decoM1"></div></div>
+            <div class="deco-slot slot-m2"><div class="voxel-rig spin-micro" id="decoM2"></div></div>
+            <div class="deco-slot slot-m3"><div class="voxel-rig spin-micro" id="decoM3"></div></div>
+            <div class="deco-slot slot-m4"><div class="voxel-rig spin-micro" id="decoM4"></div></div>
+        </div>
+
+        <div class="loader-core">
+            <div class="loader-brand">
+                <img class="loader-logo" src="../icons/icon-large-dark.webp" alt="Unblocked Games by Ula" onerror="this.style.display='none'">
+                <img class="loader-brand-img" src="https://raw.githubusercontent.com/oriera26/unblocked-games/ccf1637447e90132a3c0b92db6d9cb10f1707053/assets/icons/icon-large-dark.png" alt="Unblocked Games by Ula" onerror="this.style.display='none'">
+            </div>
+            <div class="mini-cubes" id="miniCubes" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /**
+             * Llegeix la portada del joc des del paràmetre URL ?cover=...
+             * i gestiona errors silenciosament perquè no aparegui cap icona trencada.
+             */
+            function initCover() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const cover = params.get('cover');
+                    const coverImg = document.querySelector('.loader-cover');
+                    if (!cover || !coverImg) return;
+
+                    coverImg.addEventListener('load', () => coverImg.classList.add('ready'));
+                    coverImg.addEventListener('error', () => {
+                        coverImg.classList.remove('ready');
+                        coverImg.removeAttribute('src');
+                    });
+                    coverImg.src = cover;
+                } catch (err) {
+                    console.warn('No s\'ha pogut carregar la portada:', err);
+                }
+            }
+
+            /**
+             * Calcula i aplica l'escala responsiva dels voxels i el tipus de distribució
+             * en funció de les dimensions reals del contenidor (ideal tant a pantalla
+             * completa com dins d'un iframe amb proporcions variades).
+             */
+            function initResponsiveScaling() {
+                const root = document.getElementById('loaderRoot');
+                if (!root) return;
+
+                const updateMetrics = () => {
+                    const w = root.clientWidth || window.innerWidth;
+                    const h = root.clientHeight || window.innerHeight;
+                    const baseDim = Math.min(w, h);
+                    const aspect = h > 0 ? w / h : 1;
+
+                    // Escala fluida per a les peces decoratives (més grans i sempre dins el marc)
+                    const slotScale = Math.min(1.55, Math.max(0.54, 0.30 + baseDim / 780));
+                    // Escala suau per als 3 mini-cubs centrals
+                    const miniScale = Math.min(1.24, Math.max(0.76, 0.64 + baseDim / 1280));
+
+                    document.documentElement.style.setProperty('--slot-scale', slotScale.toFixed(3));
+                    document.documentElement.style.setProperty('--mini-scale', miniScale.toFixed(3));
+
+                    if (baseDim < 280) {
+                        root.dataset.layout = 'compact';
+                    } else if (h < 500 && aspect > 1.35) {
+                        root.dataset.layout = 'landscape';
+                    } else if (aspect < 0.8) {
+                        root.dataset.layout = 'portrait';
+                    } else {
+                        root.dataset.layout = 'regular';
+                    }
+                };
+
+                updateMetrics();
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    const observer = new ResizeObserver(updateMetrics);
+                    observer.observe(root);
+                } else {
+                    window.addEventListener('resize', updateMetrics, { passive: true });
+                }
+            }
+
+            // Paletes mat amb ombrejat direccional per cada cara del voxel
+            const PALETTES = {
+                pearl: { top: '#ffffff', front: '#e4e4e7', left: '#d4d4d8', right: '#a1a1aa', back: '#71717a', bottom: '#52525b' },
+                coral: { top: '#fda4af', front: '#fb7185', left: '#f43f5e', right: '#e11d48', back: '#be123c', bottom: '#881337' },
+                sky:   { top: '#e0f2fe', front: '#7dd3fc', left: '#38bdf8', right: '#0ea5e9', back: '#0284c7', bottom: '#075985' },
+                gold:  { top: '#fef08a', front: '#fde047', left: '#facc15', right: '#eab308', back: '#ca8a04', bottom: '#854d0e' }
+            };
+
+            const FACES = [
+                { name: 'front',  dx: 0,  dy: 0,  dz: 1,  rot: '' },
+                { name: 'back',   dx: 0,  dy: 0,  dz: -1, rot: 'rotateY(180deg) ' },
+                { name: 'right',  dx: 1,  dy: 0,  dz: 0,  rot: 'rotateY(90deg) ' },
+                { name: 'left',   dx: -1, dy: 0,  dz: 0,  rot: 'rotateY(-90deg) ' },
+                { name: 'top',    dx: 0,  dy: -1, dz: 0,  rot: 'rotateX(90deg) ' },
+                { name: 'bottom', dx: 0,  dy: 1,  dz: 0,  rot: 'rotateX(-90deg) ' }
+            ];
+
+            /**
+             * Construeix un únic cub voxel CSS 3D, ometent les cares internes tapades
+             * per millorar el rendiment de renderització.
+             */
+            function createVoxel(x, y, z, cx, cy, cz, size, palette, filled) {
+                const voxel = document.createElement('div');
+                voxel.className = 'voxel';
+                voxel.style.width = size + 'px';
+                voxel.style.height = size + 'px';
+                voxel.style.marginLeft = (-size / 2) + 'px';
+                voxel.style.marginTop = (-size / 2) + 'px';
+                voxel.style.transform = `translate3d(${(x - cx) * size}px, ${(y - cy) * size}px, ${(z - cz) * size}px)`;
+
+                const half = size / 2;
+                for (const f of FACES) {
+                    if (filled.has(`${x + f.dx},${y + f.dy},${z + f.dz}`)) continue;
+                    const face = document.createElement('div');
+                    face.className = 'face';
+                    face.style.width = size + 'px';
+                    face.style.height = size + 'px';
+                    face.style.backgroundColor = palette[f.name];
+                    face.style.transform = `${f.rot}translateZ(${half}px)`;
+                    voxel.appendChild(face);
+                }
+                return voxel;
+            }
+
+            /**
+             * Centra i muntatge una figura composta de voxels dins del seu contenidor.
+             */
+            function buildShape(id, coords, size, palette) {
+                const host = document.getElementById(id);
+                if (!host) return;
+
+                const filled = new Set(coords.map(c => c.join(',')));
+                const xs = coords.map(c => c[0]);
+                const ys = coords.map(c => c[1]);
+                const zs = coords.map(c => c[2]);
+                const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+                const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+                const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+
+                const frag = document.createDocumentFragment();
+                for (const [x, y, z] of coords) {
+                    frag.appendChild(createVoxel(x, y, z, cx, cy, cz, size, palette, filled));
+                }
+                host.appendChild(frag);
+            }
+
+            /**
+             * Genera totes les figures 3D pixel art i els 3 mini-cubs centrals.
+             */
+            function initVoxels() {
+                try {
+                    // Cor 5x5 estil retro (mida augmentada a 14px per voxel)
+                    buildShape('decoHeart', [
+                        [1,0,0], [3,0,0],
+                        [0,1,0], [1,1,0], [2,1,0], [3,1,0], [4,1,0],
+                        [0,2,0], [1,2,0], [2,2,0], [3,2,0], [4,2,0],
+                        [1,3,0], [2,3,0], [3,3,0],
+                        [2,4,0]
+                    ], 14, PALETTES.coral);
+
+                    // Cristall 3D simètric (16px)
+                    buildShape('decoGem', [
+                        [0,0,0], [1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]
+                    ], 16, PALETTES.sky);
+
+                    // Peça L tipus Tetris (16px)
+                    buildShape('decoL', [
+                        [0,0,0], [0,1,0], [0,2,0], [1,2,0]
+                    ], 16, PALETTES.gold);
+
+                    // Bloc arquitectònic 2x2x2 sense una cantonada (16px)
+                    buildShape('decoCube', [
+                        [0,0,0], [1,0,0], [0,1,0], [1,1,0],
+                        [0,0,1], [0,1,1], [1,1,1]
+                    ], 16, PALETTES.pearl);
+
+                    // Micro-voxels flotants minimalistes (10px i 8px)
+                    buildShape('decoM1', [[0,0,0]], 10, PALETTES.pearl);
+                    buildShape('decoM2', [[0,0,0]], 8, PALETTES.sky);
+                    buildShape('decoM3', [[0,0,0]], 8, PALETTES.gold);
+                    buildShape('decoM4', [[0,0,0]], 10, PALETTES.pearl);
+
+                    // 3 mini cubs 3D centrals sincronitzats (14px)
+                    const miniWrap = document.getElementById('miniCubes');
+                    if (miniWrap) {
+                        const singleFilled = new Set(['0,0,0']);
+                        const frag = document.createDocumentFragment();
+                        for (let i = 0; i < 3; i++) {
+                            const slot = document.createElement('div');
+                            slot.className = 'mini-cube-slot';
+                            slot.style.setProperty('--i', i);
+                            const rig = document.createElement('div');
+                            rig.className = 'voxel-rig mini-rig';
+                            rig.appendChild(createVoxel(0, 0, 0, 0, 0, 0, 14, PALETTES.pearl, singleFilled));
+                            slot.appendChild(rig);
+                            frag.appendChild(slot);
+                        }
+                        miniWrap.appendChild(frag);
+                    }
+                } catch (err) {
+                    console.warn('Error inicialitzant els elements 3D:', err);
+                }
+            }
+
+            initCover();
+            initResponsiveScaling();
+            initVoxels();
+        })();
+    </script>
+</body>
+</html>

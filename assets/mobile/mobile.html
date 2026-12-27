@@ -103,6 +103,16 @@
                 <!-- Graella de jocs -->
                 <div class="mob-grid" id="gameGrid" hidden></div>
 
+                <!-- Skeleton loader mentre es carrega la graella -->
+                <div class="mob-game-skeleton" id="gameSkeleton" hidden>
+                    <div class="mob-skeleton-card"><div class="mob-skeleton-cover"></div><div class="mob-skeleton-title"></div><div class="mob-skeleton-badge"></div></div>
+                    <div class="mob-skeleton-card"><div class="mob-skeleton-cover"></div><div class="mob-skeleton-title"></div><div class="mob-skeleton-badge"></div></div>
+                    <div class="mob-skeleton-card"><div class="mob-skeleton-cover"></div><div class="mob-skeleton-title"></div><div class="mob-skeleton-badge"></div></div>
+                    <div class="mob-skeleton-card"><div class="mob-skeleton-cover"></div><div class="mob-skeleton-title"></div><div class="mob-skeleton-badge"></div></div>
+                    <div class="mob-skeleton-card"><div class="mob-skeleton-cover"></div><div class="mob-skeleton-title"></div><div class="mob-skeleton-badge"></div></div>
+                    <div class="mob-skeleton-card"><div class="mob-skeleton-cover"></div><div class="mob-skeleton-title"></div><div class="mob-skeleton-badge"></div></div>
+                </div>
+
                 <!-- Estat buit -->
                 <div class="mob-empty" id="gameEmpty" hidden>
                     <div class="mob-empty-ico">
@@ -448,14 +458,8 @@
                     allow="autoplay; fullscreen; gamepad; cross-origin-isolated"
                     referrerpolicy="same-origin" title="Joc"></iframe>
             <div class="game-loader-overlay" id="loaderOverlay">
-                <div class="game-loader">
-                    <img class="game-loader-cover" src="" alt="">
-                    <div class="game-loader-brand">
-                        <img class="game-loader-logo" src="../icons/icon-large-dark.webp" alt="Unblocked Games by Ula">
-                        <span class="game-loader-brand-text">unblocked games by ula</span>
-                    </div>
-                    <div class="game-loader-spinner"></div>
-                </div>
+                <iframe class="game-loader-iframe" id="loaderIframe" src="loader.html"
+                        allow="autoplay" referrerpolicy="no-referrer"></iframe>
             </div>
             <div id="gameUnavailable" class="game-unavailable" hidden>
                 <div class="game-unavailable-card">

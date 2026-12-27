@@ -758,6 +758,7 @@ body.light-theme .mob-week-card { background: rgba(0,0,0,.04); }
     align-items: center;
     padding: .2rem;
     border-radius: 9999px;
+    overflow: hidden;
     background: rgba(10, 10, 12, .05);
     backdrop-filter: blur(var(--mob-dock-blur)) saturate(220%) contrast(1.05) brightness(1.04);
     -webkit-backdrop-filter: blur(var(--mob-dock-blur)) saturate(220%) contrast(1.05) brightness(1.04);
@@ -778,18 +779,23 @@ body.light-theme .glass-dock {
 
 .dock-indicator {
     position: absolute;
-    top: .1rem;
-    bottom: .1rem;
-    left: .2rem;
-    width: calc((100% - 0.4rem) / 5);
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 20%;
     border-radius: 9999px;
     background: rgba(255, 255, 255, .13);
-    border: 1px solid rgba(255, 255, 255, .26);
     box-shadow:
         0 4px 16px -4px rgba(0, 0, 0, .45),
         inset 0 1px 0 rgba(255, 255, 255, .28);
     will-change: transform;
     pointer-events: none;
+}
+body.dark-theme .dock-indicator {
+    background: rgba(255, 255, 255, .08);
+    box-shadow:
+        0 4px 16px -4px rgba(0, 0, 0, .4),
+        inset 0 1px 0 rgba(255, 255, 255, .1);
 }
 body.light-theme .dock-indicator {
     background: rgba(255, 255, 255, .55);
@@ -1112,6 +1118,13 @@ body.light-theme .mob-social-avatar { background: rgba(0,0,0,.08); color: #0b0b0
     background: #000;
     z-index: 8;
 }
+.game-loader-iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #000;
+}
 .game-loader {
     position: relative;
     width: 100%;
@@ -1170,3 +1183,57 @@ body.light-theme .mob-social-avatar { background: rgba(0,0,0,.08); color: #0b0b0
 /* El botó de tancar ha d'anar per sobre del loader i del blur */
 .mob-game-modal .close-modal { z-index: 12; }
 .mob-game-modal .game-menu-wrap { z-index: 12; }
+
+/* ---------- Skeleton loader de la graella de jocs ---------- */
+.mob-game-skeleton {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding: 0 1rem;
+}
+.mob-skeleton-card {
+    height: 220px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.05);
+    position: relative;
+    overflow: hidden;
+}
+body.light-theme .mob-skeleton-card { background: rgba(0,0,0,.04); }
+.mob-skeleton-cover {
+    height: 150px;
+    background: linear-gradient(90deg, rgba(255,255,255,.08) 25%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.08) 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s linear infinite;
+}
+body.light-theme .mob-skeleton-cover { background: linear-gradient(90deg, rgba(0,0,0,.04) 25%, rgba(0,0,0,.10) 50%, rgba(0,0,0,.04) 75%); }
+.mob-skeleton-title, .mob-skeleton-badge {
+    height: 16px;
+    border-radius: 6px;
+    background: rgba(255,255,255,.08);
+    margin: 0.8rem 1rem 0 1rem;
+}
+body.light-theme .mob-skeleton-title,
+body.light-theme .mob-skeleton-badge { background: rgba(0,0,0,.08); }
+.mob-skeleton-badge { width: 40%; height: 14px; margin-top: 0.6rem; }
+
+@keyframes skeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Animació POP i crossfade quan la imatge real apareix */
+.mob-game-card {
+    animation: mobPop .45s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.mob-game-cover img {
+    opacity: 0;
+    transition: opacity .35s ease;
+}
+.mob-game-cover img.loaded {
+    opacity: 1;
+}
+@keyframes mobPop {
+    0% { transform: scale(.85); opacity: 0; }
+    70% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}

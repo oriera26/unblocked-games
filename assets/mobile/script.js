@@ -182,7 +182,16 @@ function renderGrid() {
     appendGridBatch();
 }
 
-/* Carrusel de carátules per a cada targeta de categoria (canvi cada 3s, en bucle) */
+/* Pre-carrega una carátula a la cache del navegador sense mostrar-la. */
+function preloadCover(src) {
+    if (!src) return;
+    const img = new Image();
+    img.src = src;
+}
+
+/* Carrusel de carátules per a cada targeta de categoria.
+   Canvia només quan la següent imatge s'ha carregat i pre-carrega
+   fins a 5 imatges de ventatge per evitar talls de cobertura. */
 const catCarouselIntervals = new Map();
 
 function getCategoryCovers(games) {
@@ -204,13 +213,13 @@ function startCategoryCarousel(cardEl, games) {
     const covers = getCategoryCovers(games);
     if (covers.length === 0) return;
 
-    // Velocitat diferent per categoria (2s - 4.8s), calculada determinísticament
+    // Velocitat diferent per categoria (0.8s - 2.8s), calculada determinísticament
     let hash = 0;
     for (let i = 0; i < catId.length; i++) {
         hash = ((hash << 5) - hash) + catId.charCodeAt(i);
         hash |= 0;
     }
-    const speedMs = 2000 + (Math.abs(hash) % 2800);
+    const speedMs = 800 + (Math.abs(hash) % 2000);
 
     // Neteja qualsevol imatge previa del cover
     cover.innerHTML = '';
@@ -222,21 +231,34 @@ function startCategoryCarousel(cardEl, games) {
     img.alt = '';
     cover.appendChild(img);
 
-    const interval = setInterval(() => {
+    // Pre-carrega les següents 5 imatges de ventatge
+    for (let k = 1; k <= 5; k++) preloadCover(covers[(idx + k) % covers.length]);
+
+    const interval = setInterval(async () => {
         idx = (idx + 1) % covers.length;
         const next = document.createElement('img');
         next.className = 'mob-cat-img mob-cat-fade';
         next.src = covers[idx];
         next.alt = '';
         cover.appendChild(next);
+
+        // Espera a que la següent imatge s'hagi carregat abans del crossfade
+        await new Promise((resolve) => {
+            if (next.complete && next.naturalWidth) resolve();
+            else next.addEventListener('load', resolve, { once: true });
+        });
+
         requestAnimationFrame(() => {
             next.classList.remove('mob-cat-fade');
             img.classList.add('mob-cat-fade');
-            setTimeout(() => {
-                if (cover.contains(img)) cover.removeChild(img);
-                img = next;
-            }, 500);
         });
+        setTimeout(() => {
+            if (cover.contains(img)) cover.removeChild(img);
+            img = next;
+        }, 500);
+
+        // Pre-carrega les següents 5 imatges de ventatge
+        for (let k = 1; k <= 5; k++) preloadCover(covers[(idx + k) % covers.length]);
     }, speedMs);
 
     catCarouselIntervals.set(catId, interval);
@@ -658,8 +680,9 @@ function syncDockActive(idx = currentPanel) {
 
 function positionIndicator(idx) {
     const indicator = $('#dockIndicator');
-    if (!indicator) return;
-    const columnWidth = indicator.offsetWidth || 1;
+    const dock = $('#glassDock');
+    if (!indicator || !dock) return;
+    const columnWidth = dock.clientWidth / 5;
     indicator.style.transform = `translateX(${idx * columnWidth}px)`;
 }
 
@@ -837,7 +860,7 @@ function setupPagerAndDock() {
         const w = pager.clientWidth;
         if (!w) return;
         const progress = pager.scrollLeft / w;
-        const columnWidth = indicator.offsetWidth || Math.max(1, (dock.clientWidth - 8) / tabs.length);
+        const columnWidth = dock.clientWidth / tabs.length;
         indicator.style.transform = `translateX(${progress * columnWidth}px)`;
         const activeIdx = Math.max(0, Math.min(tabs.length - 1, Math.round(progress)));
         if (activeIdx !== currentPanel) {
@@ -859,6 +882,9 @@ function setupPagerAndDock() {
     tabs.forEach((tab, i) => {
         tab.addEventListener('click', () => goToPanel(i));
     });
+
+    // Posiciona l'indicador al tab actiu en carregar
+    positionIndicator(currentPanel);
 
     pager.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight' && currentPanel < tabs.length - 1) {
