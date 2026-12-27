@@ -4,6 +4,7 @@
  */
 
 import { SERVICE_WORKER_URL, STORAGE_KEYS } from './config.js';
+import { siteUrl } from './site-root.js';
 import { LANGS, currentLang, onLangChange, setLang, t } from './i18n.js';
 
 /* ================================================================
@@ -371,7 +372,7 @@ export function registerServiceWorker(isDesktop) {
             // còpia HTTP de service-worker.js: GitHub Pages el cacheja
             // deu minuts i, sense això, una correcció del SW podia trigar
             // a arribar justament quan més falta feia.
-            .register(SERVICE_WORKER_URL, { updateViaCache: 'none' })
+            .register(siteUrl(SERVICE_WORKER_URL), { updateViaCache: 'none' })
             .then((registration) => {
                 console.info('[ula] service worker registrat a', registration.scope);
                 // Si hi ha una versió nova esperant, que prenga el relleu.

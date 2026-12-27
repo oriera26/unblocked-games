@@ -21,7 +21,7 @@
 import { firestore } from './social-db.js';
 
 /** Clau de proves en local. A producció mana `config/imgbb` de Firestore. */
-export const IMGBB_API_KEY = '';
+export const IMGBB_API_KEY = '930699f7ced6cf25effa9b49e3d6e3db';
 
 /** La clau llegida de Firestore, per no anar-hi a cada pujada. */
 let configKey = '';

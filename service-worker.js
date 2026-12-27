@@ -854,7 +854,61 @@ function wantsIsolatedShell(rawUrl) {
 }
 
 /**
+ * Detecta si el dispositiu és un mòbil utilitzar user agent hints.
+ *
+ * @returns {boolean}
+ */
+function isMobileDevice() {
+    if (typeof navigator !== 'undefined') {
+        const ua = navigator.userAgent || '';
+
+        // Android (telèfon o tauleta) i iOS/iPadOS.
+        if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+
+        // iPadOS 13+ en mode «escriptori»: sembla un Mac, però es toca.
+        if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) return true;
+
+        // Client Hints: la resposta del navegador, que és la que mana.
+        const hints = navigator.userAgentData;
+        if (hints && typeof hints.mobile === 'boolean') return hints.mobile;
+
+        return false;
+    }
+    return false;
+}
+
+/**
  * La carcassa del lloc (`index.html`) és la pàgina de dalt de tots els
+ * jocs que s'juguen dins del modal.
+ *
+ * @param {string} rawUrl
+ * @returns {boolean} si l'adreça és la pàgina principal del lloc
+ */
+/**
+ * Detecta si el dispositiu és un mòbil utilitzar user agent hints.
+ *
+ * @returns {boolean}
+ */
+function isMobileDevice() {
+    if (typeof navigator !== 'undefined') {
+        const ua = navigator.userAgent || '';
+
+        // Android (telèfon o tauleta) i iOS/iPadOS.
+        if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+
+        // iPadOS 13+ en mode «escriptori»: sembla un Mac, però es toca.
+        if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) return true;
+
+        // Client Hints: la resposta del navegador, que és la que mana.
+        const hints = navigator.userAgentData;
+        if (hints && typeof hints.mobile === 'boolean') return hints.mobile;
+
+        return false;
+    }
+    return false;
+}
+
+/* La carcassa del lloc (`index.html`) és la pàgina de dalt de tots els
  * jocs que s'juguen dins del modal.
  *
  * @param {string} rawUrl

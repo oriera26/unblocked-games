@@ -23,6 +23,7 @@
  */
 
 import { OFFLINE_CACHE_NAME } from './config.js';
+import { siteUrl } from './site-root.js';
 import { gameSrc } from './game-path.js';
 import { offlineSource } from './offline-sources.js';
 
@@ -81,7 +82,7 @@ function srcOf(game) {
 }
 
 function absOf(game) {
-    return new URL(srcOf(game), document.baseURI).href;
+    return siteUrl(srcOf(game));
 }
 
 function stateEntry(url) {

@@ -1,0 +1,1172 @@
+/* ==========================================================================
+   mobile/styles.css · estils de la nova experiència mòbil (redisseny).
+   Navbar: logo esquerra + nom de pestanya a la dreta.
+   Categories: dues columnes amb cards.
+   Llista: compacta amb cover + nom.
+   Estàtiques, configuració i perfil inclosos.
+   ========================================================================== */
+
+/* ---------- Variables locals ---------- */
+:root {
+    --mob-dock-blur: 42px;
+    --mob-header-h: 56px;
+    --mob-dock-h: 68px;
+    --mob-safe-top: env(safe-area-inset-top, 0px);
+    --mob-safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+/* Respecta --accent de main.css si existeix */
+:root:not(:where([style*="--accent"])) {
+    --accent: #3b82f6;
+}
+
+/* ---------- Base ---------- */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--bg, #05060a);
+}
+body.dark-theme  { color-scheme: dark;  }
+body.light-theme { color-scheme: light; background: #f4f5f8; color: #0b0b0d; }
+
+/* Pantalla de càrrega */
+.boot-screen { transition: opacity .35s ease, visibility .35s ease; }
+.boot-screen.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ---------- Vores desenfocades ---------- */
+.edge-fade-top, .edge-fade-bottom {
+    position: fixed; left: 0; right: 0; z-index: 20; pointer-events: none;
+}
+.edge-fade-top {
+    top: 0;
+    height: calc(var(--mob-header-h) + var(--mob-safe-top) + 12px);
+    background: linear-gradient(to bottom,
+        rgba(5,6,10,1) 0%,
+        rgba(5,6,10,.92) 55%,
+        rgba(5,6,10,0) 100%);
+}
+.edge-fade-bottom {
+    bottom: 0;
+    height: calc(var(--mob-dock-h) + var(--mob-safe-bot) + 28px);
+    background: linear-gradient(to top,
+        rgba(5,6,10,1) 0%,
+        rgba(5,6,10,.88) 50%,
+        rgba(5,6,10,0) 100%);
+}
+body.light-theme .edge-fade-top {
+    background: linear-gradient(to bottom,
+        rgba(244,245,248,1) 0%,
+        rgba(244,245,248,.9) 55%,
+        rgba(244,245,248,0) 100%);
+}
+body.light-theme .edge-fade-bottom {
+    background: linear-gradient(to top,
+        rgba(244,245,248,1) 0%,
+        rgba(244,245,248,.86) 50%,
+        rgba(244,245,248,0) 100%);
+}
+
+/* ---------- Navbar nova (logo esquerra + nom pestanya dreta) ---------- */
+.mob-navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: calc(var(--mob-safe-top) + .55rem) max(.9rem, env(safe-area-inset-right)) .5rem max(.9rem, env(safe-area-inset-left));
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    pointer-events: none;
+}
+.mob-nav-left, .mob-nav-right { pointer-events: auto; }
+
+.mob-brand {
+    background: transparent; border: 0; padding: 0; cursor: pointer;
+    display: inline-flex; align-items: center;
+}
+.mob-logo {
+    height: 30px; width: auto; display: block;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,.55));
+    transition: transform .18s ease;
+}
+.mob-brand:active .mob-logo { transform: scale(.96); }
+
+.mob-tab-name {
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: -.02em;
+    color: inherit;
+    padding-right: .25rem;
+}
+/* Text "beta" sempre visible al lloc del nom de la pestanya: degradat animat
+   d'esquerra a dreta, blau cian → blau índigo, en bucle. */
+.mob-tab-name-beta {
+    background: linear-gradient(90deg, #06b6d4, #4f46e5, #06b6d4);
+    background-size: 200% auto;
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: mobBetaGradient 4s linear infinite;
+}
+@keyframes mobBetaGradient {
+    0% { background-position: 200% center; }
+    100% { background-position: -200% center; }
+}
+
+/* ---------- Pager: 5 panells amb swipe ---------- */
+.pager {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+.pager::-webkit-scrollbar { display: none; }
+
+.page-panel {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding-top: calc(var(--mob-header-h) + var(--mob-safe-top) + .85rem);
+    padding-bottom: calc(var(--mob-dock-h) + var(--mob-safe-bot) + .7rem);
+}
+.panel-inner {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+.mob-panel-title { margin-bottom: .8rem; }
+
+/* ---------- Cerca mòbil ---------- */
+.mob-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: .9rem;
+}
+.mob-search-ico {
+    position: absolute; left: .95rem;
+    color: rgba(255,255,255,.55);
+    pointer-events: none;
+}
+body.light-theme .mob-search-ico { color: rgba(0,0,0,.45); }
+.mob-search-input {
+    width: 100%;
+    padding: .85rem 2.6rem .85rem 2.6rem;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    background: rgba(255,255,255,.06);
+    color: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    outline: none;
+    transition: border-color .15s ease, background .15s ease;
+    -webkit-appearance: none;
+}
+body.light-theme .mob-search-input { background: rgba(0,0,0,.05); }
+.mob-search-input:focus {
+    border-color: var(--accent);
+    background: rgba(255,255,255,.09);
+}
+.mob-search-input::placeholder { color: rgba(255,255,255,.38); }
+body.light-theme .mob-search-input::placeholder { color: rgba(0,0,0,.38); }
+.mob-search-clear {
+    position: absolute; right: .55rem;
+    width: 30px; height: 30px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px;
+    border: 0;
+    background: rgba(255,255,255,.12);
+    color: inherit;
+    cursor: pointer;
+}
+.mob-search-clear:active { transform: scale(.9); }
+.mob-search-clear[hidden] { display: none; }
+/* La creu nativa de WebKit duplicaria el botó de netejar propi. */
+.mob-search-input::-webkit-search-cancel-button,
+.mob-search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+.mob-search-input::-ms-clear { display: none; width: 0; height: 0; }
+
+/* ---------- Graella de jocs (inici) ---------- */
+.mob-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+}
+@media (min-width: 420px) {
+    .mob-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.mob-game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(255,255,255,.05);
+    color: inherit;
+    text-align: left;
+    transition: transform .14s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+body.light-theme .mob-game-card { background: rgba(0,0,0,.05); }
+.mob-game-card:active { transform: scale(.96); }
+
+.mob-game-cover {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+.mob-game-cover::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 55%);
+}
+.mob-game-caption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: .55rem .65rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,.85);
+    z-index: 1;
+}
+.mob-game-title {
+    font-size: .74rem;
+    font-weight: 800;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+/* Badge del proveïdor a la targeta d'inici (Poki, CrazyGames, UlaGames, IA, altre) */
+.mob-provider-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.62);
+    border: 1px solid rgba(255,255,255,.22);
+    overflow: hidden; pointer-events: none;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    flex: none;
+    margin-left: .5rem;
+}
+body.light-theme .mob-provider-badge {
+    background: rgba(0,0,0,.5);
+    border-color: rgba(0,0,0,.18);
+}
+.mob-provider-badge svg { width: 14px; height: 14px; display: block; }
+
+/* ---------- Estadístiques ---------- */
+.mob-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+    margin-bottom: 1.2rem;
+}
+.mob-stat-card {
+    padding: .95rem 1rem;
+    border-radius: 18px;
+    background: rgba(255,255,255,.05);
+}
+body.light-theme .mob-stat-card { background: rgba(0,0,0,.045); }
+.mob-stat-label {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 800;
+    opacity: .55;
+    margin-bottom: .4rem;
+}
+.mob-stat-value {
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+}
+.mob-stat-emoji { font-size: 1.1rem; }
+
+.mob-section-title {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-weight: 900;
+    opacity: .55;
+    margin: 1.5rem 0 .7rem;
+}
+
+.mob-stat-list {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+/* ---------- Categories: dues columnes amb cards ---------- */
+.mob-cat-cols {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .8rem;
+}
+.mob-cat-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(255,255,255,.05);
+    color: inherit;
+    cursor: pointer;
+    transition: transform .14s ease;
+    -webkit-tap-highlight-color: transparent;
+    border: 0;
+    box-shadow: none;
+}
+body.light-theme .mob-cat-card { background: rgba(0,0,0,.05); }
+.mob-cat-card:active { transform: scale(.96); }
+
+.mob-cat-cover {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+}
+.mob-cat-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 1;
+    transition: opacity .5s ease;
+}
+.mob-cat-cover img.mob-cat-fade { opacity: 0; position: absolute; inset: 0; }
+.mob-cat-cover::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 62%);
+}
+body.light-theme .mob-cat-cover::after {
+    background: linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 62%);
+}
+.mob-cat-info {
+    padding: .6rem .75rem;
+}
+.mob-cat-name {
+    font-weight: 900;
+    font-size: .85rem;
+    letter-spacing: -.01em;
+    margin: 0;
+}
+.mob-cat-count {
+    font-size: .68rem;
+    opacity: .55;
+    margin-top: .1rem;
+}
+
+/* ---------- Llista compacta de jocs ---------- */
+.mob-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+.mob-list-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem .9rem;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(255,255,255,.04);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+body.light-theme .mob-list-row { background: rgba(0,0,0,.04); }
+.mob-list-row:active { background: rgba(255,255,255,.06); }
+body.light-theme .mob-list-row:active { background: rgba(0,0,0,.06); }
+
+.mob-list-cover {
+    width: 56px; height: 56px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    flex-shrink: 0;
+}
+.mob-list-cover::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 55%);
+}
+.mob-list-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .22rem;
+    text-align: left;
+}
+.mob-list-name {
+    font-weight: 800;
+    font-size: .88rem;
+    letter-spacing: -.01em;
+    margin: 0;
+    width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+}
+
+/* Capçalera de la llista d'una categoria: enrere + títol */
+.mob-list-head {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .25rem;
+}
+.mob-list-head .mob-panel-title { margin-bottom: .55rem; }
+.mob-list-back-btn {
+    width: 38px;
+    height: 38px;
+    margin-bottom: .35rem;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06);
+    color: inherit;
+    cursor: pointer;
+    transition: transform .14s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+body.light-theme .mob-list-back-btn {
+    border-color: rgba(0,0,0,.12);
+    background: rgba(0,0,0,.05);
+}
+.mob-list-back-btn:active { transform: scale(.92); }
+.mob-list-chev { flex: none; opacity: .35; }
+.mob-list-row.mob-stat-row { cursor: default; }
+.mob-list-row.mob-stat-row:active { background: rgba(255,255,255,.04); }
+.mob-stat-when { flex: none; font-size: .66rem; opacity: .5; font-weight: 700; white-space: nowrap; }
+.mob-list-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: .68rem;
+    font-weight: 800;
+    padding: .15rem .5rem;
+    border-radius: 999px;
+    background: rgba(59,130,246,.15);
+    color: var(--accent);
+    border: 1px solid rgba(59,130,246,.35);
+}
+body.light-theme .mob-list-badge {
+    background: rgba(59,130,246,.1);
+    color: #2563eb;
+    border-color: rgba(59,130,246,.45);
+}
+
+/* ---------- Estat buit ---------- */
+.mob-empty {
+    text-align: center;
+    padding: 3rem 1.2rem;
+    border: 2px dashed rgba(255,255,255,.14);
+    border-radius: 22px;
+}
+body.light-theme .mob-empty { border-color: rgba(0,0,0,.14); }
+.mob-empty-ico {
+    width: 56px; height: 56px;
+    margin: 0 auto .9rem;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+}
+.mob-empty-title { font-size: 1.05rem; font-weight: 800; margin: 0; }
+.mob-empty-desc  { font-size: .8rem; opacity: .62; margin: .35rem 0 1.1rem; }
+.mob-empty-btn {
+    border: 0;
+    padding: .7rem 1.2rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.mob-empty-btn:active { transform: scale(.95); }
+
+/* ---------- Perfil + Configuració (estil Ajustos) ---------- */
+.mob-settings-panel { padding-bottom: 1.5rem; }
+
+/* Targetes translúcides que agrupen files, com a Ajustos */
+.mob-set-card {
+    border-radius: 22px;
+    background: rgba(255,255,255,.06);
+    margin-bottom: 1rem;
+    padding: .2rem 1rem;
+}
+body.light-theme .mob-set-card { background: rgba(0,0,0,.04); }
+
+/* Targeta de perfil de dalt: obre la configuració del perfil */
+.mob-set-profile {
+    display: flex;
+    align-items: center;
+    gap: .95rem;
+    padding: 1rem 1.05rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s ease, transform .12s ease;
+}
+.mob-set-profile:active { transform: scale(.985); background: rgba(255,255,255,.1); }
+body.light-theme .mob-set-profile:active { background: rgba(0,0,0,.06); }
+.mob-set-avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+    border: 1px solid rgba(255,255,255,.14);
+    color: inherit;
+}
+body.light-theme .mob-set-avatar {
+    background: linear-gradient(145deg, rgba(0,0,0,.07), rgba(0,0,0,.03));
+    border-color: rgba(0,0,0,.08);
+}
+.mob-set-avatar svg { width: 32px; height: 32px; opacity: .8; }
+.mob-avatar-photo { width: 62px; height: 62px; object-fit: cover; display: block; }
+.mob-profile-initial {
+    font-weight: 900;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--accent);
+}
+.mob-set-profile-text { flex: 1; min-width: 0; }
+.mob-set-profile-name {
+    font-weight: 900;
+    font-size: 1.22rem;
+    letter-spacing: -.02em;
+    margin: 0 0 .15rem;
+    color: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.mob-set-profile-sub {
+    font-size: .8rem;
+    font-weight: 600;
+    opacity: .55;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.mob-set-chev { flex: none; opacity: .32; }
+
+/* Files de configuració: icona de color + etiqueta + control */
+.mob-set-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    width: 100%;
+    min-height: 52px;
+    padding: .62rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mob-set-row + .mob-set-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 2.6rem;
+    right: 0;
+    height: 1px;
+    background: rgba(255,255,255,.14);
+}
+body.light-theme .mob-set-row + .mob-set-row::before { background: rgba(0,0,0,.08); }
+.mob-set-row:active { background: rgba(255,255,255,.05); }
+body.light-theme .mob-set-row:active { background: rgba(0,0,0,.04); }
+.mob-set-row[hidden] { display: none !important; }
+.mob-set-row:focus-visible,
+.mob-set-profile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mob-set-ico {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+}
+.mob-set-ico svg { width: 18px; height: 18px; }
+.mob-set-ico.is-blue   { background: linear-gradient(180deg, #3b9bff, #0a7cff); }
+.mob-set-ico.is-indigo { background: linear-gradient(180deg, #7d7aff, #5856d6); }
+.mob-set-ico.is-green  { background: linear-gradient(180deg, #4cd964, #248a3d); }
+.mob-set-ico.is-orange { background: linear-gradient(180deg, #ff9f0a, #ff7a00); }
+.mob-set-ico.is-gray   { background: linear-gradient(180deg, #a1a1aa, #71717a); }
+.mob-set-ico.is-red    { background: linear-gradient(180deg, #ff5f57, #e5352b); }
+
+.mob-set-label {
+    flex: 1;
+    min-width: 0;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.25;
+}
+.mob-set-row-danger .mob-set-label { color: #ff5f57; }
+body.light-theme .mob-set-row-danger .mob-set-label { color: #e5352b; }
+.mob-set-row .toggle,
+.mob-set-row .mob-set-chev { margin-left: auto; }
+
+/* Estat «encès» del toggle dins les files mòbil (el CSS compartit
+   només el reconeix a .settings-item.on i .game-menu-action.on). */
+.mob-set-row.on .toggle {
+    background: var(--accent);
+    border-color: rgba(255,255,255,.25);
+}
+.mob-set-row.on .toggle::after { transform: translateX(16px); }
+
+/* Fila d'idioma: el selector comparteix fila amb la icona i l'etiqueta */
+.mob-set-row-lang { cursor: default; }
+.mob-set-row-lang:active { background: transparent; }
+.mob-set-row-lang .lang-select { margin-left: auto; }
+
+.mob-version {
+    text-align: center;
+    font-size: .68rem;
+    opacity: .4;
+    font-weight: 600;
+    margin: .2rem 0 0;
+}
+.mob-set-section-title { margin-top: 1.25rem; }
+
+.mob-week-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .8rem;
+}
+.mob-week-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    padding: 1rem .75rem;
+    border-radius: 16px;
+    background: rgba(255,255,255,.04);
+    color: inherit;
+}
+body.light-theme .mob-week-card { background: rgba(0,0,0,.04); }
+.mob-week-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.08);
+    display: flex; align-items: center; justify-content: center;
+}
+.mob-week-icon svg { width: 20px; height: 20px; opacity: .7; }
+.mob-week-label {
+    font-size: .72rem;
+    font-weight: 800;
+    margin: 0;
+}
+.mob-week-value {
+    font-size: .8rem;
+    font-weight: 900;
+    margin: 0;
+    opacity: .8;
+    text-align: center;
+}
+.mob-week-sub {
+    display: block;
+    margin-top: .15rem;
+    font-size: .62rem;
+    font-weight: 700;
+    opacity: .7;
+}
+
+/* ---------- Dock Liquid Glass ---------- */
+.dock-shell {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--mob-safe-bot) + .5rem);
+    transform: translateX(-50%);
+    z-index: 40;
+    width: min(calc(100vw - 1.25rem), 28rem);
+}
+
+.glass-dock {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding: .2rem;
+    border-radius: 9999px;
+    background: rgba(10, 10, 12, .05);
+    backdrop-filter: blur(var(--mob-dock-blur)) saturate(220%) contrast(1.05) brightness(1.04);
+    -webkit-backdrop-filter: blur(var(--mob-dock-blur)) saturate(220%) contrast(1.05) brightness(1.04);
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow:
+        0 20px 46px -12px rgba(0, 0, 0, .65),
+        inset 0 1px 0 rgba(255, 255, 255, .26),
+        inset 0 -1px 0 rgba(255, 255, 255, .06);
+}
+body.light-theme .glass-dock {
+    background: rgba(255, 255, 255, .05);
+    border-color: rgba(255, 255, 255, .45);
+    box-shadow:
+        0 18px 42px -12px rgba(0, 0, 0, .2),
+        inset 0 1px 0 rgba(255, 255, 255, .72),
+        inset 0 -1px 0 rgba(255, 255, 255, .16);
+}
+
+.dock-indicator {
+    position: absolute;
+    top: .1rem;
+    bottom: .1rem;
+    left: .2rem;
+    width: calc((100% - 0.4rem) / 5);
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, .13);
+    border: 1px solid rgba(255, 255, 255, .26);
+    box-shadow:
+        0 4px 16px -4px rgba(0, 0, 0, .45),
+        inset 0 1px 0 rgba(255, 255, 255, .28);
+    will-change: transform;
+    pointer-events: none;
+}
+body.light-theme .dock-indicator {
+    background: rgba(255, 255, 255, .55);
+    border-color: rgba(255, 255, 255, .85);
+}
+
+.dock-tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .08rem;
+    padding: .4rem .05rem;
+    min-width: 0;
+    border-radius: 9999px;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .72);
+    font-size: .56rem;
+    font-weight: 900;
+    letter-spacing: -.015em;
+    cursor: pointer;
+    transition: color .18s ease, transform .16s ease;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .8);
+}
+.dock-tab .dock-label {
+    max-width: 100%;
+    white-space: nowrap;
+}
+/* Icones de la barra de navegació (dock): unes punxades i una mica mes grosses */
+.glass-dock .dock-tab svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2.8px;
+}
+/* Contenidor de la icona: la pestanya Perfil hi posa la foto (o la
+   inicial) quan hi ha sessió; la resta hi tenen el seu SVG. */
+.dock-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border-radius: 50%;
+}
+.dock-ico svg { width: 20px; height: 20px; }
+.dock-avatar-img {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,.55);
+}
+.dock-avatar-initial {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: none;
+}
+body.light-theme .dock-avatar-img { box-shadow: 0 0 0 1.5px rgba(0,0,0,.18); }
+@media (max-width: 380px) {
+    .dock-tab { font-size: .5rem; }
+    .dock-ico svg { width: 18px; height: 18px; }
+}
+body.light-theme .dock-tab {
+    color: rgba(0, 0, 0, .74);
+    text-shadow: 0 1px 8px rgba(255, 255, 255, .65);
+}
+.dock-tab.is-active {
+    color: var(--accent);
+    text-shadow: none;
+}
+.dock-tab:active { transform: scale(.92); }
+
+/* ---------- Modal de joc (mòbil) ---------- */
+.mob-game-modal {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    background: #000;
+    padding: 0;
+    overflow: hidden;
+}
+.mob-game-modal iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #000;
+}
+.mob-game-modal .close-modal {
+    position: absolute;
+    top: calc(var(--mob-safe-top) + .55rem);
+    right: max(.7rem, env(safe-area-inset-right));
+    z-index: 5;
+    width: 40px; height: 40px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .55);
+    border: 1px solid rgba(255, 255, 255, .22);
+    color: #fff;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.mob-game-modal .close-modal:active { transform: scale(.9); }
+
+/* Reposiciona el menú del reproductor al modal pantalla plena del mòbil. */
+.mob-game-modal .game-menu-wrap {
+    top: calc(var(--mob-safe-top) + .55rem) !important;
+    right: calc(max(.7rem, env(safe-area-inset-right)) + 52px) !important;
+}
+
+.mob-game-error {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    background: rgba(0, 0, 0, .75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 6;
+}
+.mob-game-error-card {
+    max-width: 340px;
+    text-align: center;
+    padding: 1.6rem 1.3rem;
+    border-radius: 22px;
+    background: rgba(30, 30, 34, .96);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: #fff;
+}
+body.light-theme .mob-game-error-card { border-color: rgba(0,0,0,.08); }
+.mob-game-error-ico {
+    width: 52px; height: 52px;
+    margin: 0 auto .9rem;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .08);
+}
+.mob-game-error-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 .35rem; }
+.mob-game-error-text  { font-size: .82rem; opacity: .7; margin: 0 0 1rem; }
+.mob-game-error-btn {
+    border: 0;
+    padding: .7rem 1.2rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: .8rem;
+    cursor: pointer;
+}
+
+/* ---------- Mode rendiment ---------- */
+body.perf-mode .glass-dock,
+body.perf-mode .dock-indicator,
+body.perf-mode .mob-game-modal .close-modal,
+body.performance-mode .glass-dock,
+body.performance-mode .dock-indicator,
+body.performance-mode .mob-game-modal .close-modal {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+body.perf-mode .mob-game-card,
+body.perf-mode .mob-skel,
+body.performance-mode .mob-game-card,
+body.performance-mode .mob-skel {
+    transition: none !important;
+    animation: none !important;
+}
+
+/* ---------- Desplegable d'idioma (mòbil) ----------
+   responsive.css (≤640px) pensa en el menú de l'escriptori i fa
+   display:contents al contenidor i static a la llista; aquí es recupera
+   el desplegable flotant del component compartit. */
+#langSelect.lang-select {
+    display: block;
+    position: relative;
+    width: auto;
+    flex: none;
+}
+#langSelect .lang-trigger {
+    width: 128px;
+    padding: 8px 10px;
+    font-size: .75rem;
+    border-radius: 12px;
+}
+#langSelect .lang-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    width: min(220px, 68vw);
+    max-height: 264px;
+    flex: none;
+    transform-origin: top right;
+    z-index: 60;
+}
+html[dir="rtl"] #langSelect .lang-menu {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+}
+
+/* ---------- Pàgina Social dins el panell mòbil ---------- */
+.mob-social-inner { padding-top: .1rem; }
+#socialRoot .social-page { padding-bottom: 8px; }
+#socialRoot .social-header { margin-top: 0; }
+#socialRoot .soc-chat { height: min(56vh, 470px); }
+#socialRoot .social-header h2 { font-size: 26px; }
+
+/* Segment superior de Social: Amics / Lligues / Xat (compacte, bold) */
+.mob-social-segment {
+    display: flex;
+    gap: .4rem;
+    margin-bottom: .6rem;
+    padding: 0 .4rem;
+}
+.mob-social-seg-btn {
+    flex: 1;
+    padding: .4rem .25rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    color: rgba(255,255,255,.72);
+    font-size: .75rem;
+    font-weight: 900;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    transition: all .15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+body.light-theme .mob-social-seg-btn {
+    border-color: rgba(0,0,0,.12);
+    background: rgba(0,0,0,.05);
+    color: rgba(0,0,0,.74);
+}
+.mob-social-seg-btn.is-active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.2);
+}
+.mob-social-seg-btn:active { transform: scale(.96); }
+
+/* Llistat d'amistats i lligues (segments Social) */
+.mob-social-friend, .mob-social-league {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem .9rem;
+    border-radius: 14px;
+    background: rgba(255,255,255,.04);
+    color: inherit;
+    margin-bottom: .5rem;
+    cursor: pointer;
+    transition: background .12s ease;
+}
+body.light-theme .mob-social-friend,
+body.light-theme .mob-social-league { background: rgba(0,0,0,.04); }
+.mob-social-friend:active, .mob-social-league:active { background: rgba(255,255,255,.06); }
+body.light-theme .mob-social-friend:active,
+body.light-theme .mob-social-league:active { background: rgba(0,0,0,.06); }
+.mob-social-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 1rem;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.mob-social-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.light-theme .mob-social-avatar { background: rgba(0,0,0,.08); color: #0b0b0d; }
+.mob-social-name { font-weight: 800; font-size: .9rem; line-height: 1; }
+.mob-social-sub { font-size: .75rem; opacity: .6; margin-left: auto; }
+
+/* Vistes ocultes del router compartit: el Social continua funcionant
+   amb currentView() === 'social' sense pintar res fora del seu panell. */
+#view-arcade, #view-social { display: none !important; }
+#accountBtn[hidden] { display: none !important; }
+
+/* ---------- Respecte prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .mob-game-card, .dock-tab, .mob-icon-btn { transition: none; }
+    .pager { scroll-behavior: auto; }
+}
+
+/* Ocultar barra de scroll però mantenir el scroll (nomès mòbil) */
+#pager, .page-panel, .mob-panel-inner, #glassDock {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+#pager::-webkit-scrollbar, .page-panel::-webkit-scrollbar,
+.mob-panel-inner::-webkit-scrollbar, #glassDock::-webkit-scrollbar {
+    display: none;
+}
+
+/* ---------- Loader de joc (portada + logotip Ula + loader bold) ---------- */
+.game-loader-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    z-index: 8;
+}
+.game-loader {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.game-loader-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: .35;
+    filter: blur(16px) brightness(.6);
+    z-index: 1;
+}
+.game-loader-brand {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: 1rem;
+}
+.game-loader-logo {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.35);
+}
+.game-loader-brand-text {
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(255,255,255,.35);
+}
+.game-loader-spinner {
+    position: relative;
+    z-index: 3;
+    width: 44px; height: 44px;
+    border: 4px solid rgba(255,255,255,.18);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: gameLoaderSpin 1s linear infinite;
+}
+@keyframes gameLoaderSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* El botó de tancar ha d'anar per sobre del loader i del blur */
+.mob-game-modal .close-modal { z-index: 12; }
+.mob-game-modal .game-menu-wrap { z-index: 12; }

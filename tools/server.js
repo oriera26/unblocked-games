@@ -529,7 +529,7 @@ export function createStaticServer() {
  * @returns {Promise<{server: import('node:http').Server, port: number, url: string, close: () => Promise<void>}>}
  */
 export function startServer(options = {}) {
-    const { port = DEFAULT_PORT, host = '127.0.0.1', quiet = false } = options;
+    const { port = DEFAULT_PORT, host = '0.0.0.0', quiet = false } = options;
 
     return new Promise((resolvePromise, reject) => {
         const server = createStaticServer();

@@ -62,7 +62,7 @@ import { gameSrc } from './game-path.js';
  * carrega player.js per provar-lo), i allà `document` no existeix.
  */
 function patchSrc() {
-    return new URL('assets/js/game-volume.js', document.baseURI).href;
+    return new URL('./game-volume.js', import.meta.url).href;
 }
 
 /** Id del `<script>` que hi posa el pedaç: evita ficar-lo dues vegades. */

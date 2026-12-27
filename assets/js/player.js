@@ -13,6 +13,7 @@
  */
 
 import { FALLBACK_DURATION, LOADER_DURATION, OFFLINE_URL } from './config.js';
+import { siteUrl } from './site-root.js';
 import { filters, getGamePerformance, getPlayerZoom, recordPlay } from './state.js';
 import { bindPlaytimeFrame, startPlaytime, stopPlaytime } from './playtime.js';
 import { bindVolumeGame, clearVolumeGame, gameKeyOf, syncVolumeGame, watchVolumeGame } from './volume.js';
@@ -208,8 +209,8 @@ function opensInTab(game) {
 /** Obre el joc en una pestanya nova. */
 function openInTab(game, loadSrc) {
     const url = loadSrc || gameSrc(game);
-    const win = window.open(url, '_blank', 'noopener');
-    if (!win) window.location.href = url;
+    const win = window.open(siteUrl(url), '_blank', 'noopener');
+    if (!win) window.location.href = siteUrl(url);
 }
 
 /**
@@ -482,10 +483,10 @@ function modalSrc(game, loadSrc) {
 /** Obre el joc aïllat en una pestanya nova. */
 function openIsolated(game, loadSrc) {
     const url = isolatedSrc(game, loadSrc);
-    const win = window.open(url, '_blank', 'noopener');
+    const win = window.open(siteUrl(url), '_blank', 'noopener');
     // Si el navegador bloqueja la pestanya nova, es deixa el joc en la
     // pestanya actual: la pàgina detecta que no és aïllada i avisa.
-    if (!win) window.location.href = url;
+    if (!win) window.location.href = siteUrl(url);
 }
 
 export async function launch(game) {
@@ -653,7 +654,7 @@ function openGame(game, loadSrc, remote) {
 
     // Els jocs aïllats s'open a la pàgina del joc, que és on el navegador
     // els deixa fer fils compartits dins del requadre.
-    iframe.src = modalSrc(game, loadSrc);
+    iframe.src = siteUrl(modalSrc(game, loadSrc));
     modal.classList.add('active');
     showLoader();
 
@@ -723,7 +724,7 @@ function openGame(game, loadSrc, remote) {
 
 function showOffline() {
     const iframe = document.getElementById('gameIframe');
-    if (iframe) iframe.src = OFFLINE_URL;
+    if (iframe) iframe.src = siteUrl(OFFLINE_URL);
     cancelTimers();
     hideLoader();
     // El joc no s'ha carregat: no té sentit comptar-hi temps.
@@ -806,7 +807,7 @@ function hideUnavailable() {
  * finestra de dalt, popups i descàrregues fora de control).
  */
 const GAME_SANDBOX =
-    'allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock ' +
+    'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock ' +
     'allow-orientation-lock allow-modals allow-downloads allow-presentation';
 
 function createGameIframe() {

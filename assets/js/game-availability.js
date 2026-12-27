@@ -1,3 +1,5 @@
+import { siteUrl } from './site-root.js';
+
 /**
  * game-availability.js · sap si un joc es pot jugar de veritat.
  *
@@ -37,7 +39,7 @@ export async function isAvailable(src) {
 
     let ok;
     try {
-        const res = await fetch(src, { method: 'HEAD', cache: 'no-store' });
+        const res = await fetch(siteUrl(src), { method: 'HEAD', cache: 'no-store' });
         ok = res.ok;
     } catch {
         /* Sense xarxa no es pot saber. No es bloqueja el joc: potser
