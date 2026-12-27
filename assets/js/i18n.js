@@ -170,7 +170,7 @@ const listeners = new Set();
 
 async function loadDict(code) {
     try {
-        const response = await fetch(new URL(`../lang/${code}.json`, import.meta.url).href, { cache: 'no-cache' });
+        const response = await fetch(`../lang/${code}.json`, { cache: 'no-cache' });
         if (!response.ok) return null;
         const data = await response.json();
         return data && typeof data === 'object' ? data : null;
