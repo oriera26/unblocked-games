@@ -136,12 +136,27 @@ function makeGridCard(game) {
     const cover = getCoverUrl(game);
     const providerBadge = providerBadgeHtml(resolveProvider(game).icon);
     card.innerHTML = `
-        <div class="mob-game-cover"${coverStyle(cover)}>${cover ? '' : fallbackSvg()}</div>
+        <div class="mob-game-cover"${coverStyle(cover)}>
+            ${cover ? '' : fallbackSvg()}
+            <div class="mob-game-cover-skeleton">
+                <div class="mob-skeleton-cover"></div>
+            </div>
+        </div>
         <div class="mob-game-caption">
             <div class="mob-game-title">${escapeHtml(game.name || game.id || 'Joc')}</div>
             ${providerBadge}
         </div>
     `;
+
+    // Skeleton individual mentre la cover es carrega
+    if (cover) {
+        const img = new Image();
+        img.src = cover;
+        img.onload = () => card.classList.add('cover-loaded');
+        img.onerror = () => card.classList.add('cover-loaded');
+    } else {
+        card.classList.add('cover-loaded');
+    }
 
     card.addEventListener('click', () => launch(game));
     return card;
@@ -161,6 +176,7 @@ function appendGridBatch() {
 function renderGrid() {
     const grid = $('#gameGrid');
     const empty = $('#gameEmpty');
+    const skeleton = $('#gameSkeleton');
     if (!grid) return;
 
     filters.category = CATEGORY_ALL;
@@ -169,6 +185,7 @@ function renderGrid() {
 
     grid.hidden = false;
     empty.hidden = true;
+    if (skeleton) skeleton.hidden = true;
     grid.replaceChildren();
     gridList.items = list;
     gridList.shown = 0;

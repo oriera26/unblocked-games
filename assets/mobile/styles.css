@@ -1241,6 +1241,28 @@ body.light-theme .mob-skeleton-badge { background: rgba(0,0,0,.08); }
     100% { background-position: -200% 0; }
 }
 
+/* Skeleton individual per cada targeta de joc mentre es carrega la cover */
+.mob-game-cover-skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: rgba(255,255,255,.05);
+    pointer-events: none;
+}
+body.light-theme .mob-game-cover-skeleton { background: rgba(0,0,0,.04); }
+.mob-game-cover-skeleton .mob-skeleton-cover {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255,255,255,.08) 25%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.08) 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s linear infinite;
+}
+body.light-theme .mob-game-cover-skeleton .mob-skeleton-cover { background: linear-gradient(90deg, rgba(0,0,0,.04) 25%, rgba(0,0,0,.10) 50%, rgba(0,0,0,.04) 75%); }
+
+/* Quan la cover s'ha carregat, s'amaga el skeleton individual */
+.mob-game-card.cover-loaded .mob-game-cover-skeleton {
+    display: none;
+}
+
 /* Animació POP i crossfade quan la imatge real apareix */
 .mob-game-card {
     animation: mobPop .45s cubic-bezier(.34, 1.56, .64, 1) both;
