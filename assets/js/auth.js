@@ -488,8 +488,22 @@ export function initAuth() {
 
     // Es carrega el SDK sempre que hi ha configuració i interfície de
     // compte: cal que `onAuthStateChanged` s'executi després d'un
-    // `signInWithRedirect` (PWA / iPhone) per recuperar la sessió.
-    loadSdk().catch(() => {
+    // `signInWithRedirect` (PWA / iPhone) per recuperar la sessió, i
+    // `getRedirectResult()` per capturar el resultat quan la pàgina
+    // recarrega després del redirect de Google.
+    loadSdk().then(async ({ auth, api }) => {
+        try {
+            const result = await api.getRedirectResult(auth);
+            if (result?.user) {
+                account = result.user;
+                remember(result.user);
+                render();
+            }
+        } catch {
+            // Sense resultat de redirect: segueix com convidat fins que
+            // `onAuthStateChanged` digui alguna cosa.
+        }
+    }).catch(() => {
         // Si el SDK no es pot carregar (sense xarxa, fitxer corrupte),
         // es queda com un convidat i es neteja el rastre.
         remember(null);

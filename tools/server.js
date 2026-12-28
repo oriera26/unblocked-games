@@ -278,9 +278,10 @@ const FRAMABLE_SECURITY_HEADERS = {
 
 /** Capçaleres que toquen a un fitxer servit (offline.html és el cas especial). */
 function securityHeadersFor(filePath) {
-    return basename(filePath).toLowerCase() === 'offline.html'
-        ? FRAMABLE_SECURITY_HEADERS
-        : APP_SECURITY_HEADERS;
+    const name = basename(filePath).toLowerCase();
+    if (name === 'offline.html' || name === 'mobile.html' || name === 'loader.html')
+        return FRAMABLE_SECURITY_HEADERS;
+    return APP_SECURITY_HEADERS;
 }
 
 /* Els jocs són codi de tercers: una CSP estricta els trencaria (inline,
