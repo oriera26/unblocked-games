@@ -15,25 +15,25 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "assets/icons/icon-192x192.png",
+      "src": "https://i.ibb.co/jPPDLyv0/13-F2892-A-DBE7-4368-B7-DC-97751-B20-FF95.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icons/icon-256x256.png",
+      "src": "https://i.ibb.co/jPPDLyv0/13-F2892-A-DBE7-4368-B7-DC-97751-B20-FF95.png",
       "sizes": "256x256",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icons/icon-512x512.png",
+      "src": "https://i.ibb.co/jPPDLyv0/13-F2892-A-DBE7-4368-B7-DC-97751-B20-FF95.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/icons/icon_1024x1024.png",
+      "src": "https://i.ibb.co/jPPDLyv0/13-F2892-A-DBE7-4368-B7-DC-97751-B20-FF95.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -44,13 +44,13 @@
       "name": "Jocs",
       "short_name": "Jocs",
       "url": "./?view=arcade",
-      "icons": [{ "src": "assets/icons/icon-256x256.png", "sizes": "256x256" }]
+      "icons": [{ "src": "https://i.ibb.co/jPPDLyv0/13-F2892-A-DBE7-4368-B7-DC-97751-B20-FF95.png", "sizes": "256x256" }]
     },
     {
       "name": "Estadístiques",
       "short_name": "Stats",
       "url": "./?view=stats",
-      "icons": [{ "src": "assets/icons/icon-256x256.png", "sizes": "256x256" }]
+      "icons": [{ "src": "https://i.ibb.co/jPPDLyv0/13-F2892-A-DBE7-4368-B7-DC-97751-B20-FF95.png", "sizes": "256x256" }]
     }
   ]
 }
